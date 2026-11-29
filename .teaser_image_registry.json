@@ -82,5 +82,12 @@
     "target_filename": "weekly112326cap.jpg",
     "original_filename": "rat-race-artwork-by-david-regone-v0-opciaqkehr3f1.webp",
     "blogpics_dir": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics"
+  },
+  "113026": {
+    "source_path": "C:\\Users\\colin\\Videos\\temp\\UPDATESITEDB\\images.jpg",
+    "target_filepath": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics\\weekly113026cap.jpg",
+    "target_filename": "weekly113026cap.jpg",
+    "original_filename": "images.jpg",
+    "blogpics_dir": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics"
   }
 }
