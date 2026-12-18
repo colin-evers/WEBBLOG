@@ -103,5 +103,12 @@
     "target_filename": "weekly121426cap.jpg",
     "original_filename": "crisis-management-business-concept-as-tightrope-walker-walking-out-confused-tangled-chaos-wires-breaking-free-to-clear-40214269.webp",
     "blogpics_dir": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics"
+  },
+  "122126": {
+    "source_path": "C:\\Users\\colin\\Videos\\temp\\UPDATESITEDB\\200.webp",
+    "target_filepath": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics\\weekly122126cap.jpg",
+    "target_filename": "weekly122126cap.jpg",
+    "original_filename": "200.webp",
+    "blogpics_dir": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics"
   }
 }
