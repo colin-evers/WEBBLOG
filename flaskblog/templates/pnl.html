@@ -1,36 +1,1404 @@
 {% extends "layout.html" %}
 {% block content %}
-<div class="intro-page" style="height:82vh;"> 
-  <div class="intro-inner-div">
-      <div class="intro-pic"></div>
-      <span class="welcome-caption", style="margin-top:50px;">  Welcome to P&L....  &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</span>
-      <span class="welcome-caption">  &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;....Page under construction</span>
+<style>
+  /* Scoped strictly to .pnl-v2 — matches intro.html, methods.html, trades.html & post.html */
+  .pnl-v2 {
+    font-family: 'Roboto', Arial, 'Helvetica Neue', Helvetica, sans-serif;
+    color: #2b2f36;
+    font-size: 14px;
+    line-height: 1.55;
+  }
 
-      <br><br><br><br>
-      Dorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus imperdiet, nulla et dictum interdum, nisi lorem egestas odio, vit Dorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus imperdiet, nulla et dictum interdum, nisi lorem egestas odio, vitae scelerisque enim ligula venenatis dolor. Maecenas nisl est, ultrices nec congue eget, auctor vitae massa. Fusce luctus vestibulum augue ut aliquet. Mauris ante ligula, facilisis sed ornare eu, lobortis in odio. Praesent convallis urna a lacus interdum ut hendrerit risus congue. Nunc sagittis dictum nisi, sed ullamcorper ipsum dignissim ac. In at libero sed nunc venenatis imperdiet sed ornare turpis. Donec vitae dui eget tellus gravida venenatis. Integer fringilla congue eros non fermentum. Sed dapibus pulvinar nibh tempor porta. Cras ac leo purus. Mauris quis diam velit.
+  /* Midnightblue / steel summary & filter bar */
+  .pnl-v2 .pv2-hero-bar {
+    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    color: #ffffff;
+    border: 1px solid #000000;
+    border-radius: 6px;
+    padding: 15px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .pnl-v2 .pv2-hero-meta {
+    max-width: 540px;
+    color: #e6ecf5;
+    font-size: 13.5px;
+  }
+  .pnl-v2 .pv2-hero-meta strong {
+    color: #ffffff;
+  }
+  .pnl-v2 .pv2-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pnl-v2 .pv2-pill-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 5px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .pnl-v2 .pv2-yr-btn {
+    background: transparent;
+    color: #e2e8f0;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 11px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  .pnl-v2 .pv2-yr-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+  .pnl-v2 .pv2-yr-btn.active {
+    background: #ffffff;
+    color: #191970;
+  }
+  .pnl-v2 .pv2-action-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .pnl-v2 .pv2-action-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+    border-color: #ffffff;
+  }
 
-      <div style="display:block;">
-        <p><br><br><br>Welcome to Trading the Dow Mini Futures!</p>
-        <p>This example demonstrates a 50%/50% split on small, medium and large devices. On extra small devices, it will stack (100% width).</p>
-        <p>Resize the browser window to see the effect.</p>
+  /* 6-card KPI Grid */
+  .pnl-v2 .pv2-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .pnl-v2 .pv2-kpi-card {
+    background: #ffffff;
+    border: 1px solid #000000;
+    border-top: 4px solid #191970;
+    border-radius: 5px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 6px rgba(25, 25, 112, 0.06);
+  }
+  .pnl-v2 .pv2-kpi-card.pos { border-top-color: #15803d; }
+  .pnl-v2 .pv2-kpi-card.neg { border-top-color: #b91c1c; }
+  .pnl-v2 .pv2-kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .pnl-v2 .pv2-kpi-val {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 21px;
+    font-weight: 700;
+    color: #191970;
+    line-height: 1.2;
+  }
+  .pnl-v2 .pv2-kpi-val.pos { color: #15803d; }
+  .pnl-v2 .pv2-kpi-val.neg { color: #b91c1c; }
+  .pnl-v2 .pv2-kpi-sub {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: #64748b;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+
+  /* Dashboard Cards */
+  .pnl-v2 .pv2-card {
+    background: #ffffff;
+    border: 1px solid #000000;
+    border-radius: 5px;
+    margin-bottom: 18px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(25, 25, 112, 0.06);
+  }
+  .pnl-v2 .pv2-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    border-bottom: 1px solid #333333;
+  }
+  .pnl-v2 .pv2-card-head h3 {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #191970;
+  }
+  .pnl-v2 .pv2-card-sub {
+    font-size: 12px;
+    color: #334155;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+  .pnl-v2 .pv2-card-body {
+    padding: 14px 16px;
+  }
+
+  .pnl-v2 .pv2-seg-group {
+    display: inline-flex;
+    border: 1px solid #191970;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .pnl-v2 .pv2-seg-btn {
+    background: #ffffff;
+    color: #191970;
+    border: none;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pnl-v2 .pv2-seg-btn.active {
+    background: #191970;
+    color: #ffffff;
+  }
+
+  /* Charts */
+  .pnl-v2 .pv2-chart-box {
+    position: relative;
+    height: 300px;
+    width: 100%;
+  }
+  .pnl-v2 .pv2-chart-box.tall {
+    height: 320px;
+  }
+  .pnl-v2 .pv2-chart-box.med {
+    height: 265px;
+  }
+
+  .pnl-v2 .pv2-two-col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 980px) {
+    .pnl-v2 .pv2-two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Long/Short balance meter */
+  .pnl-v2 .pv2-ls-wrap {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .pnl-v2 .pv2-ls-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .pnl-v2 .pv2-ls-bar {
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+    background: #e2e8f0;
+  }
+  .pnl-v2 .pv2-ls-long { background: #15803d; }
+  .pnl-v2 .pv2-ls-short { background: #b91c1c; }
+
+  /* Hedge-Fund Year x Month Heatmap Matrix */
+  .pnl-v2 .pv2-table-scroll {
+    overflow-x: auto;
+  }
+  .pnl-v2 table.pv2-matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+  }
+  .pnl-v2 table.pv2-matrix th {
+    background: #191970;
+    color: #ffffff;
+    padding: 7px 6px;
+    text-align: center;
+    border: 1px solid #334155;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pnl-v2 table.pv2-matrix td {
+    padding: 7px 6px;
+    text-align: right;
+    border: 1px solid #cbd5e1;
+    white-space: nowrap;
+  }
+  .pnl-v2 table.pv2-matrix td.yr-col {
+    background: #f1f5f9;
+    color: #191970;
+    font-weight: 700;
+    text-align: center;
+  }
+  .pnl-v2 table.pv2-matrix tr.yr-active td.yr-col {
+    background: #191970;
+    color: #ffffff;
+  }
+  .pnl-v2 table.pv2-matrix td.mo-cell {
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .pnl-v2 table.pv2-matrix td.mo-cell:hover {
+    outline: 2px solid #191970;
+    outline-offset: -2px;
+    font-weight: 700;
+  }
+  .pnl-v2 table.pv2-matrix td.mo-selected {
+    outline: 2.5px solid #191970;
+    outline-offset: -2px;
+    font-weight: 700;
+  }
+  .pnl-v2 table.pv2-matrix td.mo-empty {
+    background: #f8fafc;
+    color: #94a3b8;
+    text-align: center;
+  }
+  .pnl-v2 table.pv2-matrix td.ytd-col {
+    font-weight: 700;
+    background: #f8fafc;
+  }
+
+  /* Drill-Down Bar & Data Tables */
+  .pnl-v2 .pv2-drill-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .pnl-v2 .pv2-select {
+    border: 1px solid #191970;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #191970;
+    background: #ffffff;
+  }
+  .pnl-v2 .pv2-nav-btn {
+    background: #191970;
+    color: #ffffff;
+    border: 1px solid #191970;
+    border-radius: 4px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pnl-v2 .pv2-nav-btn:hover:not(:disabled) {
+    background: #2c3e6b;
+  }
+  .pnl-v2 .pv2-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .pnl-v2 .pv2-mini-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pnl-v2 .pv2-mini-kpi {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid #191970;
+    border-radius: 4px;
+    padding: 7px 10px;
+  }
+  .pnl-v2 .pv2-mini-kpi .lbl {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .pnl-v2 .pv2-mini-kpi .val {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .pnl-v2 table.pv2-ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+  .pnl-v2 table.pv2-ledger th {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 7px 9px;
+    text-align: right;
+    border: 1px solid #334155;
+    white-space: nowrap;
+  }
+  .pnl-v2 table.pv2-ledger th:first-child,
+  .pnl-v2 table.pv2-ledger th:nth-child(2),
+  .pnl-v2 table.pv2-ledger th:last-child {
+    text-align: left;
+  }
+  .pnl-v2 table.pv2-ledger td {
+    padding: 6px 9px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .pnl-v2 table.pv2-ledger td:first-child,
+  .pnl-v2 table.pv2-ledger td:nth-child(2),
+  .pnl-v2 table.pv2-ledger td:last-child {
+    text-align: left;
+  }
+  .pnl-v2 table.pv2-ledger tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  .pnl-v2 table.pv2-ledger tbody tr:hover {
+    background: #eef2ff;
+  }
+  .pnl-v2 table.pv2-ledger tbody tr.clickable {
+    cursor: pointer;
+  }
+  .pnl-v2 .val-pos { color: #15803d; font-weight: 700; }
+  .pnl-v2 .val-neg { color: #b91c1c; font-weight: 700; }
+  .pnl-v2 .val-muted { color: #64748b; }
+
+  .pnl-v2 .pv2-link-btn {
+    display: inline-block;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 3px;
+    text-decoration: none;
+    background: #191970;
+    color: #ffffff !important;
+    margin-right: 4px;
+  }
+  .pnl-v2 .pv2-link-btn:hover {
+    background: #2c3e6b;
+    text-decoration: none;
+  }
+  .pnl-v2 .pv2-link-btn.pdf {
+    background: #475569;
+  }
+  .pnl-v2 .pv2-link-btn.pdf:hover {
+    background: #334155;
+  }
+
+  .pnl-v2 .pv2-note {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 8px;
+  }
+</style>
+
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div pnl-v2" style="height: 79vh;">
+    <br>
+    <span class="welcome-caption" style="margin-top: 10px;">Performance Analytics</span>
+    <h1 class="hero-header" style="text-align: center;">Monthly &amp; Cumulative P&amp;L</h1>
+    <hr>
+
+    <!-- Hero Summary & Filter Controls -->
+    <div class="pv2-hero-bar">
+      <div class="pv2-hero-meta">
+        <strong>Live Ledger Analytics ({{ summary.date_start }} &rarr; {{ summary.date_end }}):</strong>
+        Computed directly from all archived weekly trade reports. Filter by year or click any month bar / matrix cell to drill into daily sessions.
       </div>
-      <div class="row">
-        <div class="newspaper">
-          Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum.
-          Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum.
-          Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum.
-          Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum.
-          Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum.
-          Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum.
-          Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum.
+      <div class="pv2-controls">
+        <div class="pv2-pill-group" id="yearPills">
+          <button type="button" class="pv2-yr-btn active" data-year="ALL">All Years</button>
+          {% for yr in pnl_data.years|reverse %}
+            <button type="button" class="pv2-yr-btn" data-year="{{ yr }}">{{ yr }}</button>
+          {% endfor %}
+        </div>
+        <button type="button" class="pv2-action-btn" id="btnExportMonthly" title="Download Monthly P&L Summary CSV">Monthly CSV</button>
+        <button type="button" class="pv2-action-btn" id="btnExportDaily" title="Download Daily P&L Ledger CSV">Daily CSV</button>
+      </div>
+    </div>
+
+    <!-- 6 Live KPI Cards -->
+    <div class="pv2-kpi-grid">
+      <div class="pv2-kpi-card pos" id="kpiCardNet">
+        <div class="pv2-kpi-label">Total Net P&amp;L</div>
+        <div class="pv2-kpi-val pos" id="kpiTotalNet">${{ "{:,.2f}".format(summary.total_net) }}</div>
+        <div class="pv2-kpi-sub" id="kpiAvgSub">Avg ${{ "{:,.0f}".format(summary.avg_month) }}/mo &bull; ${{ "{:,.0f}".format(summary.avg_day) }}/day</div>
+      </div>
+      <div class="pv2-kpi-card">
+        <div class="pv2-kpi-label">Monthly Win Rate</div>
+        <div class="pv2-kpi-val" id="kpiMonthWin">{{ summary.month_win_rate }}%</div>
+        <div class="pv2-kpi-sub" id="kpiMonthWinSub">{{ summary.win_months }} / {{ summary.total_months }} winning months</div>
+      </div>
+      <div class="pv2-kpi-card">
+        <div class="pv2-kpi-label">Daily Win Rate</div>
+        <div class="pv2-kpi-val" id="kpiDayWin">{{ summary.day_win_rate }}%</div>
+        <div class="pv2-kpi-sub" id="kpiDayWinSub">{{ summary.win_days }} / {{ summary.total_days }} days &bull; PF {{ summary.profit_factor if summary.profit_factor else '&infin;' }}</div>
+      </div>
+      <div class="pv2-kpi-card pos">
+        <div class="pv2-kpi-label">Best Month</div>
+        <div class="pv2-kpi-val pos" id="kpiBestMonth">${{ "{:,.2f}".format(summary.best_month_net) }}</div>
+        <div class="pv2-kpi-sub" id="kpiBestMonthSub">{{ summary.best_month_label }}</div>
+      </div>
+      <div class="pv2-kpi-card">
+        <div class="pv2-kpi-label">Trade Activity</div>
+        <div class="pv2-kpi-val" id="kpiTrades">{{ "{:,}".format(summary.total_trades) }}</div>
+        <div class="pv2-kpi-sub" id="kpiTradesSub">{{ "{:,}".format(summary.total_contracts) }} contracts</div>
+      </div>
+      <div class="pv2-kpi-card neg">
+        <div class="pv2-kpi-label">Max Drawdown</div>
+        <div class="pv2-kpi-val neg" id="kpiMaxDD">${{ "{:,.2f}".format(summary.max_monthly_dd) }}</div>
+        <div class="pv2-kpi-sub" id="kpiMaxDDSub">Monthly cumulative peak-to-trough</div>
+      </div>
+    </div>
+
+    <!-- Chart 1: Cumulative Equity Curve -->
+    <div class="pv2-card">
+      <div class="pv2-card-head">
+        <div>
+          <h3>Cumulative Equity Curve</h3>
+          <span class="pv2-card-sub" id="equityChartSub">All-time running net P&amp;L across {{ summary.total_months }} months</span>
+        </div>
+        <div class="pv2-seg-group">
+          <button type="button" class="pv2-seg-btn active" id="btnEqMonthly">Monthly</button>
+          <button type="button" class="pv2-seg-btn" id="btnEqDaily">Daily</button>
         </div>
       </div>
-      <div style="display:block;">
-        <p>
-          <br>This example demonstrates a 50%/50% split on small, medium and large devices. On extra small devices, it will stack (100% width).
-          <br>Resize the browser window to see the effect.
-        </p>
-      </div> 
+      <div class="pv2-card-body">
+        <div class="pv2-chart-box tall">
+          <canvas id="equityChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Monthly Net P&L Bar Chart -->
+    <div class="pv2-card">
+      <div class="pv2-card-head">
+        <div>
+          <h3>Monthly Net P&amp;L</h3>
+          <span class="pv2-card-sub">Click any month bar to inspect its daily breakdown below</span>
+        </div>
+        <span class="pv2-card-sub" id="monthlyBarScope">Scope: All Years</span>
+      </div>
+      <div class="pv2-card-body">
+        <div class="pv2-chart-box">
+          <canvas id="monthlyBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts 3 & 4: Year-over-Year Comparison + Weekday Edge -->
+    <div class="pv2-two-col">
+      <div class="pv2-card">
+        <div class="pv2-card-head">
+          <h3>Year-over-Year Monthly Trajectory</h3>
+          <span class="pv2-card-sub">Jan &ndash; Dec comparison</span>
+        </div>
+        <div class="pv2-card-body">
+          <div class="pv2-chart-box med">
+            <canvas id="yoyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="pv2-card">
+        <div class="pv2-card-head">
+          <h3>Day-of-Week Edge &amp; Direction</h3>
+          <span class="pv2-card-sub" id="dowSub">Avg Daily P&amp;L</span>
+        </div>
+        <div class="pv2-card-body">
+          <div class="pv2-chart-box med" style="height: 215px;">
+            <canvas id="dowChart"></canvas>
+          </div>
+          <div class="pv2-ls-wrap">
+            <div class="pv2-ls-labels">
+              <span class="val-pos" id="lsLongLabel">Long: --</span>
+              <span class="val-neg" id="lsShortLabel">Short: --</span>
+            </div>
+            <div class="pv2-ls-bar">
+              <div class="pv2-ls-long" id="lsLongBar" style="width: 50%;"></div>
+              <div class="pv2-ls-short" id="lsShortBar" style="width: 50%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: Year x Month Heatmap Matrix -->
+    <div class="pv2-card">
+      <div class="pv2-card-head">
+        <h3>Year &times; Month Performance Matrix</h3>
+        <span class="pv2-card-sub">Click any cell to open that month's daily charts &amp; trade log</span>
+      </div>
+      <div class="pv2-card-body">
+        <div class="pv2-table-scroll">
+          <table class="pv2-matrix" id="matrixTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: Interactive Monthly Drill-Down -->
+    <div class="pv2-card" id="drillCard">
+      <div class="pv2-card-head">
+        <div>
+          <h3 id="drillTitle">Monthly Drill-Down</h3>
+          <span class="pv2-card-sub" id="drillSub">Daily P&amp;L bars, intraday equity progression &amp; direct links to weekly trade reports</span>
+        </div>
+        <div class="pv2-drill-controls">
+          <button type="button" class="pv2-nav-btn" id="btnPrevMonth">&larr; Prev</button>
+          <select class="pv2-select" id="monthSelect" aria-label="Select month"></select>
+          <button type="button" class="pv2-nav-btn" id="btnNextMonth">Next &rarr;</button>
+        </div>
+      </div>
+      <div class="pv2-card-body">
+        <div class="pv2-mini-kpis" id="drillKpis"></div>
+        <div class="pv2-chart-box med" style="margin-bottom: 16px;">
+          <canvas id="drillDailyChart"></canvas>
+        </div>
+        <div class="pv2-table-scroll">
+          <table class="pv2-ledger">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Trades</th>
+                <th>Contracts</th>
+                <th>L / S</th>
+                <th>Daily Net</th>
+                <th>Month Cum</th>
+                <th>Peak Eq</th>
+                <th>Intraday DD</th>
+                <th>Win Ratio</th>
+                <th>Report</th>
+              </tr>
+            </thead>
+            <tbody id="drillTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 7: Complete Monthly Summary Table -->
+    <div class="pv2-card">
+      <div class="pv2-card-head">
+        <h3>Monthly Summary Ledger</h3>
+        <span class="pv2-card-sub" id="monthlyTableSub">All archived months (click any row to drill down)</span>
+      </div>
+      <div class="pv2-card-body">
+        <div class="pv2-table-scroll">
+          <table class="pv2-ledger">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Days (W/L)</th>
+                <th>Day Win %</th>
+                <th>Trades</th>
+                <th>Contracts</th>
+                <th>Avg / Day</th>
+                <th>Best Day</th>
+                <th>Worst Day</th>
+                <th>Monthly Net</th>
+                <th>Cumulative</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pv2-note">
+          Data automatically refreshes whenever weekly trade posts are added or updated. Isolated historical Excel comma-decimal typos and duplicate-date posts are normalized automatically in memory without altering original journal entries.
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>
-{% endblock content %}  
+
+<!-- Pre-computed P&L Payload -->
+<script id="pnlPayload" type="application/json">{{ pnl_data | tojson }}</script>
+
+<!-- Chart.js 4 (CDN, zero server-side dependencies) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script>
+(function() {
+  var raw = JSON.parse(document.getElementById('pnlPayload').textContent);
+  var allMonths = raw.months || [];
+  var allDays = raw.days || [];
+  var allYears = raw.years || [];
+
+  var selectedYear = 'ALL';
+  var equityGranularity = 'monthly'; // 'monthly' or 'daily'
+  var selectedMonthYM = raw.summary.latest_month || (allMonths.length ? allMonths[allMonths.length - 1].ym : '');
+
+  var MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var YEAR_COLORS = {
+    2023: '#94a3b8',
+    2024: '#0284c7',
+    2025: '#d97706',
+    2026: '#191970'
+  };
+
+  var charts = {
+    equity: null,
+    monthlyBar: null,
+    yoy: null,
+    dow: null,
+    drillDaily: null
+  };
+
+  function fmtMoney(v, showPlus) {
+    if (v === null || v === undefined || isNaN(v)) return '--';
+    var abs = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (v < 0) return '-$' + abs;
+    return (showPlus && v > 0 ? '+$' : '$') + abs;
+  }
+
+  function fmtCompact(v) {
+    if (v === null || v === undefined || isNaN(v)) return '--';
+    var sign = v < 0 ? '-' : '';
+    var a = Math.abs(v);
+    if (a >= 1000) return sign + '$' + (a / 1000).toFixed(1) + 'k';
+    return sign + '$' + a.toFixed(0);
+  }
+
+  function getFilteredMonths() {
+    if (selectedYear === 'ALL') return allMonths;
+    var yr = parseInt(selectedYear, 10);
+    return allMonths.filter(function(m) { return m.year === yr; });
+  }
+
+  function getFilteredDays() {
+    if (selectedYear === 'ALL') return allDays;
+    var yr = parseInt(selectedYear, 10);
+    return allDays.filter(function(d) { return d.year === yr; });
+  }
+
+  // Open detached chart viewer popup matching post.html sizing
+  window.openPnlDetach = function(wkid) {
+    var w = Math.min(screen.availWidth - 40, Math.round(screen.availWidth * 0.84));
+    var h = Math.min(screen.availHeight - 60, Math.round(screen.availHeight * 0.86));
+    var l = Math.max(10, Math.round((screen.availWidth - w) / 2));
+    var t = Math.max(10, Math.round((screen.availHeight - h) / 2));
+    window.open(
+      '/detach_viewer/' + encodeURIComponent(wkid),
+      '_blank',
+      'toolbar=no,scrollbars=yes,resizable=yes,top=' + t + ',left=' + l + ',width=' + w + ',height=' + h
+    );
+  };
+
+  function updateKPIs(fMonths, fDays) {
+    var totalNet = fMonths.reduce(function(acc, m) { return acc + m.net; }, 0);
+    var winMonths = fMonths.filter(function(m) { return m.net > 0; }).length;
+    var totalDays = fDays.length;
+    var winDays = fDays.filter(function(d) { return d.net > 0; }).length;
+    var totalTrades = fDays.reduce(function(acc, d) { return acc + d.trades; }, 0);
+    var totalContracts = fDays.reduce(function(acc, d) { return acc + d.contracts; }, 0);
+    var grossWin = fDays.reduce(function(acc, d) { return acc + (d.net > 0 ? d.net : 0); }, 0);
+    var grossLoss = Math.abs(fDays.reduce(function(acc, d) { return acc + (d.net < 0 ? d.net : 0); }, 0));
+    var pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : '\u221E';
+
+    // Recompute period peak-to-trough max drawdown (daily equity curve within filter)
+    var run = 0, pk = 0, maxDD = 0;
+    fDays.forEach(function(d) {
+      run += d.net;
+      if (run > pk) pk = run;
+      var dd = run - pk;
+      if (dd < maxDD) maxDD = dd;
+    });
+    var worstDay = fDays.length ? fDays.reduce(function(a, b) { return b.net < a.net ? b : a; }) : null;
+    var bestMonth = fMonths.length ? fMonths.reduce(function(a, b) { return b.net > a.net ? b : a; }) : null;
+
+    var avgMo = fMonths.length ? totalNet / fMonths.length : 0;
+    var avgDay = totalDays ? totalNet / totalDays : 0;
+    var moWR = fMonths.length ? ((winMonths / fMonths.length) * 100).toFixed(1) : '0.0';
+    var dayWR = totalDays ? ((winDays / totalDays) * 100).toFixed(1) : '0.0';
+
+    var netEl = document.getElementById('kpiTotalNet');
+    var netCard = document.getElementById('kpiCardNet');
+    netEl.textContent = fmtMoney(totalNet, true);
+    netEl.className = 'pv2-kpi-val ' + (totalNet >= 0 ? 'pos' : 'neg');
+    netCard.className = 'pv2-kpi-card ' + (totalNet >= 0 ? 'pos' : 'neg');
+    document.getElementById('kpiAvgSub').textContent = 'Avg ' + fmtCompact(avgMo) + '/mo \u2022 ' + fmtMoney(avgDay) + '/day';
+
+    document.getElementById('kpiMonthWin').textContent = moWR + '%';
+    document.getElementById('kpiMonthWinSub').textContent = winMonths + ' / ' + fMonths.length + ' winning months';
+
+    document.getElementById('kpiDayWin').textContent = dayWR + '%';
+    document.getElementById('kpiDayWinSub').textContent = winDays + ' / ' + totalDays + ' days \u2022 PF ' + pf;
+
+    document.getElementById('kpiBestMonth').textContent = bestMonth ? fmtMoney(bestMonth.net, true) : '--';
+    document.getElementById('kpiBestMonthSub').textContent = bestMonth ? (bestMonth.label + ' (' + bestMonth.days + ' days)') : '--';
+
+    document.getElementById('kpiTrades').textContent = totalTrades.toLocaleString('en-US');
+    document.getElementById('kpiTradesSub').textContent = totalContracts.toLocaleString('en-US') + ' contracts';
+
+    document.getElementById('kpiMaxDD').textContent = fmtMoney(maxDD);
+    document.getElementById('kpiMaxDDSub').textContent = worstDay && worstDay.net < 0
+      ? ('Worst day: ' + fmtMoney(worstDay.net) + ' (' + worstDay.date + ')')
+      : 'Zero losing days in scope';
+  }
+
+  function renderEquityChart(fMonths, fDays) {
+    if (!window.Chart) return;
+    var ctx = document.getElementById('equityChart').getContext('2d');
+    if (charts.equity) charts.equity.destroy();
+
+    var labels = [];
+    var eqData = [];
+    var periodNets = [];
+    var dds = [];
+    var run = 0, pk = 0;
+
+    if (equityGranularity === 'monthly') {
+      fMonths.forEach(function(m) {
+        run = Math.round((run + m.net) * 100) / 100;
+        if (run > pk) pk = run;
+        labels.push(m.label);
+        eqData.push(run);
+        periodNets.push(m.net);
+        dds.push(Math.round((run - pk) * 100) / 100);
+      });
+      document.getElementById('equityChartSub').textContent =
+        (selectedYear === 'ALL' ? 'All-time' : selectedYear) + ' cumulative net P&L across ' + fMonths.length + ' months';
+    } else {
+      fDays.forEach(function(d) {
+        run = Math.round((run + d.net) * 100) / 100;
+        if (run > pk) pk = run;
+        labels.push(d.date);
+        eqData.push(run);
+        periodNets.push(d.net);
+        dds.push(Math.round((run - pk) * 100) / 100);
+      });
+      document.getElementById('equityChartSub').textContent =
+        (selectedYear === 'ALL' ? 'All-time' : selectedYear) + ' daily cumulative equity across ' + fDays.length + ' sessions';
+    }
+
+    var grad = ctx.createLinearGradient(0, 0, 0, 310);
+    grad.addColorStop(0, 'rgba(25, 25, 112, 0.28)');
+    grad.addColorStop(1, 'rgba(25, 25, 112, 0.02)');
+
+    charts.equity = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Cumulative Equity ($)',
+          data: eqData,
+          borderColor: '#191970',
+          backgroundColor: grad,
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.18,
+          pointRadius: equityGranularity === 'monthly' ? 3 : 0,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#191970'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(c) {
+                var i = c.dataIndex;
+                return [
+                  'Cumulative: ' + fmtMoney(eqData[i], true),
+                  (equityGranularity === 'monthly' ? 'Month Net: ' : 'Day Net: ') + fmtMoney(periodNets[i], true),
+                  'Drawdown: ' + fmtMoney(dds[i])
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { maxTicksLimit: 14, font: { family: 'Consolas, monospace', size: 11 } },
+            grid: { display: false }
+          },
+          y: {
+            ticks: {
+              font: { family: 'Consolas, monospace', size: 11 },
+              callback: function(v) { return fmtCompact(v); }
+            },
+            grid: { color: '#e2e8f0' }
+          }
+        }
+      }
+    });
+  }
+
+  function renderMonthlyBarChart(fMonths) {
+    if (!window.Chart) return;
+    var ctx = document.getElementById('monthlyBarChart').getContext('2d');
+    if (charts.monthlyBar) charts.monthlyBar.destroy();
+
+    document.getElementById('monthlyBarScope').textContent =
+      'Scope: ' + (selectedYear === 'ALL' ? 'All Years (' + fMonths.length + ' mos)' : selectedYear + ' (' + fMonths.length + ' mos)');
+
+    var bgColors = fMonths.map(function(m) {
+      if (m.ym === selectedMonthYM) return m.net >= 0 ? '#191970' : '#7f1d1d';
+      return m.net >= 0 ? 'rgba(21, 128, 61, 0.82)' : 'rgba(185, 28, 28, 0.85)';
+    });
+    var borderColors = fMonths.map(function(m) {
+      if (m.ym === selectedMonthYM) return '#000000';
+      return m.net >= 0 ? '#166534' : '#991b1b';
+    });
+
+    charts.monthlyBar = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: fMonths.map(function(m) { return m.label; }),
+        datasets: [{
+          label: 'Monthly Net P&L ($)',
+          data: fMonths.map(function(m) { return m.net; }),
+          backgroundColor: bgColors,
+          borderColor: borderColors,
+          borderWidth: 1.5,
+          borderRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        onClick: function(evt, elements) {
+          if (elements && elements.length > 0) {
+            var idx = elements[0].index;
+            selectMonth(fMonths[idx].ym, true);
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(c) {
+                var m = fMonths[c.dataIndex];
+                return [
+                  'Net P&L: ' + fmtMoney(m.net, true),
+                  'Days: ' + m.days + ' (' + m.win_days + 'W / ' + m.loss_days + 'L, ' + m.day_win_rate + '%)',
+                  'Trades: ' + m.trades + ' (' + m.contracts.toLocaleString('en-US') + ' cts)',
+                  'Click bar to drill down'
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { maxRotation: 45, minRotation: 0, font: { family: 'Consolas, monospace', size: 11 } },
+            grid: { display: false }
+          },
+          y: {
+            ticks: {
+              font: { family: 'Consolas, monospace', size: 11 },
+              callback: function(v) { return fmtCompact(v); }
+            },
+            grid: { color: '#e2e8f0' }
+          }
+        }
+      }
+    });
+  }
+
+  function renderYoYChart() {
+    if (!window.Chart) return;
+    var ctx = document.getElementById('yoyChart').getContext('2d');
+    if (charts.yoy) charts.yoy.destroy();
+
+    var datasets = allYears.map(function(yr) {
+      var arr = new Array(12).fill(null);
+      allMonths.forEach(function(m) {
+        if (m.year === yr) arr[m.month - 1] = m.net;
+      });
+      var color = YEAR_COLORS[yr] || '#334155';
+      var isFocus = (selectedYear === 'ALL' || parseInt(selectedYear, 10) === yr);
+      return {
+        label: String(yr),
+        data: arr,
+        borderColor: color,
+        backgroundColor: color,
+        borderWidth: isFocus ? 2.6 : 1.2,
+        pointRadius: isFocus ? 3.5 : 2,
+        tension: 0.2,
+        spanGaps: false
+      };
+    });
+
+    charts.yoy = new Chart(ctx, {
+      type: 'line',
+      data: { labels: MONTH_NAMES, datasets: datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { boxWidth: 12, font: { family: 'Consolas, monospace', size: 11, weight: 'bold' } }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(c) {
+                return c.dataset.label + ': ' + fmtMoney(c.parsed.y, true);
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Consolas, monospace', size: 11 } } },
+          y: {
+            ticks: {
+              font: { family: 'Consolas, monospace', size: 11 },
+              callback: function(v) { return fmtCompact(v); }
+            },
+            grid: { color: '#e2e8f0' }
+          }
+        }
+      }
+    });
+  }
+
+  function renderDoWChart(fDays) {
+    var names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    var buckets = [0, 1, 2, 3, 4].map(function() { return { count: 0, sum: 0, wins: 0 }; });
+    var longs = 0, shorts = 0;
+
+    fDays.forEach(function(d) {
+      longs += d.longs;
+      shorts += d.shorts;
+      if (d.dow >= 0 && d.dow <= 4) {
+        buckets[d.dow].count++;
+        buckets[d.dow].sum += d.net;
+        if (d.net > 0) buckets[d.dow].wins++;
+      }
+    });
+
+    // Long / Short bar
+    var totLS = longs + shorts;
+    var longPct = totLS ? ((longs / totLS) * 100).toFixed(1) : '50.0';
+    var shortPct = totLS ? ((shorts / totLS) * 100).toFixed(1) : '50.0';
+    document.getElementById('lsLongLabel').textContent = 'Long: ' + longs.toLocaleString('en-US') + ' (' + longPct + '%)';
+    document.getElementById('lsShortLabel').textContent = 'Short: ' + shorts.toLocaleString('en-US') + ' (' + shortPct + '%)';
+    document.getElementById('lsLongBar').style.width = longPct + '%';
+    document.getElementById('lsShortBar').style.width = shortPct + '%';
+    document.getElementById('dowSub').textContent = (selectedYear === 'ALL' ? 'All Years' : selectedYear) + ' Avg Daily P&L';
+
+    if (!window.Chart) return;
+    var ctx = document.getElementById('dowChart').getContext('2d');
+    if (charts.dow) charts.dow.destroy();
+
+    var avgs = buckets.map(function(b) { return b.count ? Math.round((b.sum / b.count) * 100) / 100 : 0; });
+
+    charts.dow = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: names,
+        datasets: [{
+          label: 'Avg Daily P&L ($)',
+          data: avgs,
+          backgroundColor: avgs.map(function(v) { return v >= 0 ? 'rgba(25, 25, 112, 0.82)' : 'rgba(185, 28, 28, 0.82)'; }),
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(c) {
+                var b = buckets[c.dataIndex];
+                var wr = b.count ? ((b.wins / b.count) * 100).toFixed(1) : '0.0';
+                return [
+                  'Avg Day: ' + fmtMoney(avgs[c.dataIndex], true),
+                  'Total: ' + fmtMoney(b.sum, true),
+                  'Sessions: ' + b.count + ' (' + wr + '% win)'
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Consolas, monospace', size: 11, weight: 'bold' } } },
+          y: {
+            ticks: {
+              font: { family: 'Consolas, monospace', size: 11 },
+              callback: function(v) { return fmtCompact(v); }
+            },
+            grid: { color: '#e2e8f0' }
+          }
+        }
+      }
+    });
+  }
+
+  function renderMatrix() {
+    var tbl = document.getElementById('matrixTable');
+    var maxPos = Math.max.apply(null, allMonths.map(function(m) { return m.net > 0 ? m.net : 0; }).concat([1]));
+    var maxNeg = Math.max.apply(null, allMonths.map(function(m) { return m.net < 0 ? Math.abs(m.net) : 0; }).concat([1]));
+
+    var byYM = {};
+    allMonths.forEach(function(m) { byYM[m.ym] = m; });
+
+    var html = '<thead><tr><th>Year</th>';
+    MONTH_NAMES.forEach(function(mn) { html += '<th>' + mn + '</th>'; });
+    html += '<th>YTD Net</th><th>Win Days</th><th>Trades</th></tr></thead><tbody>';
+
+    allYears.slice().reverse().forEach(function(yr) {
+      var isAct = (selectedYear !== 'ALL' && parseInt(selectedYear, 10) === yr);
+      var ytd = 0, wDays = 0, tDays = 0, tTrades = 0;
+      html += '<tr class="' + (isAct ? 'yr-active' : '') + '">';
+      html += '<td class="yr-col">' + yr + '</td>';
+
+      for (var mo = 1; mo <= 12; mo++) {
+        var ym = yr + '-' + (mo < 10 ? '0' + mo : '' + mo);
+        var m = byYM[ym];
+        if (!m) {
+          html += '<td class="mo-empty">&mdash;</td>';
+        } else {
+          ytd += m.net;
+          wDays += m.win_days;
+          tDays += m.days;
+          tTrades += m.trades;
+          var bg = '#ffffff', fg = '#0f172a';
+          if (m.net > 0) {
+            var alpha = 0.08 + 0.42 * Math.min(1, Math.sqrt(m.net / maxPos));
+            bg = 'rgba(21, 128, 61, ' + alpha.toFixed(2) + ')';
+            fg = alpha > 0.34 ? '#052e16' : '#14532d';
+          } else if (m.net < 0) {
+            var nAlpha = 0.14 + 0.38 * Math.min(1, Math.abs(m.net) / maxNeg);
+            bg = 'rgba(185, 28, 28, ' + nAlpha.toFixed(2) + ')';
+            fg = '#7f1d1d';
+          }
+          var selCls = (ym === selectedMonthYM) ? ' mo-selected' : '';
+          html += '<td class="mo-cell' + selCls + '" data-ym="' + ym + '" style="background:' + bg + ';color:' + fg + ';" title="' + m.label + ': ' + fmtMoney(m.net, true) + ' (' + m.days + ' days, ' + m.trades + ' trades)">' + fmtCompact(m.net) + '</td>';
+        }
+      }
+      var wr = tDays ? ((wDays / tDays) * 100).toFixed(1) + '%' : '--';
+      html += '<td class="ytd-col ' + (ytd >= 0 ? 'val-pos' : 'val-neg') + '">' + fmtMoney(ytd, true) + '</td>';
+      html += '<td style="text-align:center;">' + wDays + '/' + tDays + ' (' + wr + ')</td>';
+      html += '<td>' + tTrades.toLocaleString('en-US') + '</td>';
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    tbl.innerHTML = html;
+
+    tbl.querySelectorAll('td.mo-cell').forEach(function(td) {
+      td.addEventListener('click', function() {
+        selectMonth(td.getAttribute('data-ym'), true);
+      });
+    });
+  }
+
+  function renderMonthlyTable(fMonths) {
+    var tbody = document.getElementById('monthlyTableBody');
+    document.getElementById('monthlyTableSub').textContent =
+      (selectedYear === 'ALL' ? 'All ' : selectedYear + ' — ') + fMonths.length + ' months (click any row to inspect daily breakdown)';
+
+    var html = '';
+    fMonths.slice().reverse().forEach(function(m) {
+      html += '<tr class="clickable" data-ym="' + m.ym + '">';
+      html += '<td><strong>' + m.label + '</strong></td>';
+      html += '<td>' + m.days + ' (' + m.win_days + 'W/' + m.loss_days + 'L)</td>';
+      html += '<td>' + m.day_win_rate.toFixed(1) + '%</td>';
+      html += '<td>' + m.trades.toLocaleString('en-US') + '</td>';
+      html += '<td>' + m.contracts.toLocaleString('en-US') + '</td>';
+      html += '<td class="' + (m.avg_day >= 0 ? 'val-pos' : 'val-neg') + '">' + fmtMoney(m.avg_day, true) + '</td>';
+      html += '<td class="val-pos">' + fmtMoney(m.best_day_net, true) + '</td>';
+      html += '<td class="' + (m.worst_day_net < 0 ? 'val-neg' : 'val-muted') + '">' + fmtMoney(m.worst_day_net) + '</td>';
+      html += '<td class="' + (m.net >= 0 ? 'val-pos' : 'val-neg') + '">' + fmtMoney(m.net, true) + '</td>';
+      html += '<td>' + fmtMoney(m.cum_net, true) + '</td>';
+      html += '<td><span class="pv2-link-btn">Inspect</span></td>';
+      html += '</tr>';
+    });
+    tbody.innerHTML = html;
+
+    tbody.querySelectorAll('tr.clickable').forEach(function(tr) {
+      tr.addEventListener('click', function() {
+        selectMonth(tr.getAttribute('data-ym'), true);
+      });
+    });
+  }
+
+  function populateMonthDropdown() {
+    var sel = document.getElementById('monthSelect');
+    sel.innerHTML = '';
+    allMonths.slice().reverse().forEach(function(m) {
+      var opt = document.createElement('option');
+      opt.value = m.ym;
+      opt.textContent = m.label + ' (' + fmtMoney(m.net, true) + ')';
+      if (m.ym === selectedMonthYM) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderDrillDown() {
+    var mIdx = allMonths.findIndex(function(m) { return m.ym === selectedMonthYM; });
+    if (mIdx < 0 && allMonths.length) {
+      mIdx = allMonths.length - 1;
+      selectedMonthYM = allMonths[mIdx].ym;
+    }
+    if (mIdx < 0) return;
+
+    var m = allMonths[mIdx];
+    var mDays = allDays.filter(function(d) { return d.ym === m.ym; });
+
+    document.getElementById('drillTitle').textContent = m.label + ' — Daily Breakdown';
+    document.getElementById('drillSub').textContent =
+      m.days + ' trading sessions (' + m.win_days + 'W / ' + m.loss_days + 'L) \u2022 Click Report / PDF on any day to open its full chart log';
+    document.getElementById('monthSelect').value = m.ym;
+    document.getElementById('btnPrevMonth').disabled = (mIdx <= 0);
+    document.getElementById('btnNextMonth').disabled = (mIdx >= allMonths.length - 1);
+
+    // Mini KPIs
+    document.getElementById('drillKpis').innerHTML =
+      '<div class="pv2-mini-kpi"><div class="lbl">Month Net</div><div class="val ' + (m.net >= 0 ? 'val-pos' : 'val-neg') + '">' + fmtMoney(m.net, true) + '</div></div>' +
+      '<div class="pv2-mini-kpi"><div class="lbl">Win Days</div><div class="val">' + m.win_days + ' / ' + m.days + ' (' + m.day_win_rate.toFixed(1) + '%)</div></div>' +
+      '<div class="pv2-mini-kpi"><div class="lbl">Avg / Day</div><div class="val ' + (m.avg_day >= 0 ? 'val-pos' : 'val-neg') + '">' + fmtMoney(m.avg_day, true) + '</div></div>' +
+      '<div class="pv2-mini-kpi"><div class="lbl">Trades / Cts</div><div class="val">' + m.trades + ' / ' + m.contracts.toLocaleString('en-US') + '</div></div>' +
+      '<div class="pv2-mini-kpi"><div class="lbl">Best Day</div><div class="val val-pos">' + fmtMoney(m.best_day_net, true) + '</div></div>' +
+      '<div class="pv2-mini-kpi"><div class="lbl">Worst Intraday DD</div><div class="val ' + (m.worst_intraday_dd < 0 ? 'val-neg' : 'val-muted') + '">' + fmtMoney(m.worst_intraday_dd) + '</div></div>';
+
+    // Daily bar + monthly cumulative line chart
+    var run = 0;
+    var labels = [];
+    var barVals = [];
+    var cumVals = [];
+    var tbodyHtml = '';
+
+    mDays.forEach(function(d) {
+      run = Math.round((run + d.net) * 100) / 100;
+      labels.push(d.date.slice(5) + ' (' + d.dow_name + ')');
+      barVals.push(d.net);
+      cumVals.push(run);
+
+      var ratioStr = (d.ratio !== null && d.ratio !== undefined) ? (d.ratio * 100).toFixed(1) + '%' : '--';
+      var pdfBtn = d.wkid
+        ? '<a href="javascript:void(0)" class="pv2-link-btn pdf" onclick="openPnlDetach(\'' + d.wkid + '\')">Charts PDF</a>'
+        : '';
+      tbodyHtml +=
+        '<tr>' +
+          '<td><strong>' + d.date + '</strong></td>' +
+          '<td>' + d.dow_name + '</td>' +
+          '<td>' + d.trades + '</td>' +
+          '<td>' + d.contracts.toLocaleString('en-US') + '</td>' +
+          '<td>' + d.longs + 'L / ' + d.shorts + 'S</td>' +
+          '<td class="' + (d.net >= 0 ? 'val-pos' : 'val-neg') + '">' + fmtMoney(d.net, true) + '</td>' +
+          '<td class="' + (run >= 0 ? 'val-pos' : 'val-neg') + '">' + fmtMoney(run, true) + '</td>' +
+          '<td>' + fmtMoney(d.peak_equity) + '</td>' +
+          '<td class="' + (d.intraday_dd < 0 ? 'val-neg' : 'val-muted') + '">' + (d.intraday_dd < 0 ? fmtMoney(d.intraday_dd) : '--') + '</td>' +
+          '<td>' + ratioStr + '</td>' +
+          '<td><a class="pv2-link-btn" href="/post/' + d.post_id + '">Week</a>' + pdfBtn + '</td>' +
+        '</tr>';
+    });
+    document.getElementById('drillTableBody').innerHTML = tbodyHtml;
+
+    if (window.Chart) {
+      var ctx = document.getElementById('drillDailyChart').getContext('2d');
+      if (charts.drillDaily) charts.drillDaily.destroy();
+      charts.drillDaily = new Chart(ctx, {
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Daily Net P&L ($)',
+              data: barVals,
+              backgroundColor: barVals.map(function(v) { return v >= 0 ? 'rgba(21, 128, 61, 0.78)' : 'rgba(185, 28, 28, 0.85)'; }),
+              borderRadius: 3,
+              yAxisID: 'y',
+              order: 2
+            },
+            {
+              type: 'line',
+              label: 'Month Cumulative ($)',
+              data: cumVals,
+              borderColor: '#191970',
+              backgroundColor: 'rgba(25, 25, 112, 0.12)',
+              borderWidth: 2.5,
+              pointRadius: 3,
+              tension: 0.2,
+              yAxisID: 'y1',
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { boxWidth: 12, font: { family: 'Consolas, monospace', size: 11, weight: 'bold' } }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(c) {
+                  return c.dataset.label + ': ' + fmtMoney(c.parsed.y, true);
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { family: 'Consolas, monospace', size: 10.5 } } },
+            y: {
+              position: 'left',
+              title: { display: true, text: 'Daily ($)', font: { size: 11 } },
+              ticks: { font: { family: 'Consolas, monospace', size: 11 }, callback: function(v) { return fmtCompact(v); } },
+              grid: { color: '#e2e8f0' }
+            },
+            y1: {
+              position: 'right',
+              title: { display: true, text: 'Month Cum ($)', font: { size: 11 } },
+              ticks: { font: { family: 'Consolas, monospace', size: 11 }, callback: function(v) { return fmtCompact(v); } },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  function selectMonth(ym, scrollToDrill) {
+    selectedMonthYM = ym;
+    renderDrillDown();
+    renderMatrix();
+    renderMonthlyBarChart(getFilteredMonths());
+    if (scrollToDrill) {
+      var el = document.getElementById('drillCard');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function renderAll() {
+    var fMonths = getFilteredMonths();
+    var fDays = getFilteredDays();
+    updateKPIs(fMonths, fDays);
+    renderEquityChart(fMonths, fDays);
+    renderMonthlyBarChart(fMonths);
+    renderYoYChart();
+    renderDoWChart(fDays);
+    renderMatrix();
+    renderMonthlyTable(fMonths);
+    renderDrillDown();
+  }
+
+  function downloadCsv(filename, headers, rows) {
+    var lines = [headers.join(',')];
+    rows.forEach(function(r) {
+      lines.push(r.map(function(val) {
+        var s = (val === null || val === undefined) ? '' : String(val);
+        return (s.indexOf(',') > -1 || s.indexOf('"') > -1) ? ('"' + s.replace(/"/g, '""') + '"') : s;
+      }).join(','));
+    });
+    var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // Event wiring
+  document.querySelectorAll('#yearPills .pv2-yr-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#yearPills .pv2-yr-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      selectedYear = btn.getAttribute('data-year');
+      var fMonths = getFilteredMonths();
+      if (fMonths.length && !fMonths.some(function(m) { return m.ym === selectedMonthYM; })) {
+        selectedMonthYM = fMonths[fMonths.length - 1].ym;
+      }
+      renderAll();
+    });
+  });
+
+  document.getElementById('btnEqMonthly').addEventListener('click', function() {
+    equityGranularity = 'monthly';
+    this.classList.add('active');
+    document.getElementById('btnEqDaily').classList.remove('active');
+    renderEquityChart(getFilteredMonths(), getFilteredDays());
+  });
+  document.getElementById('btnEqDaily').addEventListener('click', function() {
+    equityGranularity = 'daily';
+    this.classList.add('active');
+    document.getElementById('btnEqMonthly').classList.remove('active');
+    renderEquityChart(getFilteredMonths(), getFilteredDays());
+  });
+
+  document.getElementById('monthSelect').addEventListener('change', function() {
+    selectMonth(this.value, false);
+  });
+  document.getElementById('btnPrevMonth').addEventListener('click', function() {
+    var idx = allMonths.findIndex(function(m) { return m.ym === selectedMonthYM; });
+    if (idx > 0) selectMonth(allMonths[idx - 1].ym, false);
+  });
+  document.getElementById('btnNextMonth').addEventListener('click', function() {
+    var idx = allMonths.findIndex(function(m) { return m.ym === selectedMonthYM; });
+    if (idx >= 0 && idx < allMonths.length - 1) selectMonth(allMonths[idx + 1].ym, false);
+  });
+
+  document.getElementById('btnExportMonthly').addEventListener('click', function() {
+    var fMonths = getFilteredMonths();
+    var suffix = selectedYear === 'ALL' ? 'all_years' : selectedYear;
+    downloadCsv(
+      'emini_monthly_pnl_' + suffix + '.csv',
+      ['YearMonth','Month','TradingDays','WinDays','LossDays','DayWinPct','Trades','Contracts','Longs','Shorts','AvgDay','BestDay','WorstDay','MonthlyNet','CumulativeNet'],
+      fMonths.map(function(m) {
+        return [m.ym, m.label, m.days, m.win_days, m.loss_days, m.day_win_rate, m.trades, m.contracts, m.longs, m.shorts, m.avg_day, m.best_day_net, m.worst_day_net, m.net, m.cum_net];
+      })
+    );
+  });
+
+  document.getElementById('btnExportDaily').addEventListener('click', function() {
+    var fDays = getFilteredDays();
+    var suffix = selectedYear === 'ALL' ? 'all_years' : selectedYear;
+    downloadCsv(
+      'emini_daily_pnl_' + suffix + '.csv',
+      ['Date','Weekday','PostID','Trades','Contracts','Longs','Shorts','DailyNet','CumulativeEquity','PeakEquity','IntradayDD','WinRatio'],
+      fDays.map(function(d) {
+        return [d.date, d.dow_name, d.post_id, d.trades, d.contracts, d.longs, d.shorts, d.net, d.cum_equity, d.peak_equity, d.intraday_dd, d.ratio];
+      })
+    );
+  });
+
+  populateMonthDropdown();
+  renderAll();
+})();
+</script>
+{% endblock content %}

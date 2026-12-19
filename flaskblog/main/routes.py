@@ -1,8 +1,9 @@
 import os
 from functools import wraps
-from flask import render_template, request, Blueprint, url_for, redirect, current_app
+from flask import render_template, request, Blueprint, url_for, redirect, current_app, jsonify
 from flask_login import current_user
 from flaskblog.models import Post
+from flaskblog.main.pnl_analytics import get_pnl_dashboard_data
 
 main = Blueprint('main', __name__)
 
@@ -46,7 +47,14 @@ def trades():
 @main.route("/pnl")
 @auth_required
 def pnl():
-    return render_template('pnl.html')
+    data = get_pnl_dashboard_data()
+    return render_template('pnl.html', pnl_data=data, summary=data['summary'])
+
+
+@main.route("/pnl/data")
+@auth_required
+def pnl_data():
+    return jsonify(get_pnl_dashboard_data())
 
 
 @main.route("/about")

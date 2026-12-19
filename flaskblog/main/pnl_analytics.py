@@ -1,0 +1,445 @@
+"""
+Server-side P&L analytics parser for WEBBLOG.
+Extracts daily, monthly, annual, and weekday trade metrics directly from Post.content
+in site.db using Python's standard library only (zero external dependencies).
+"""
+
+import re
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+from html.parser import HTMLParser
+from sqlalchemy import func
+
+from flaskblog import db
+from flaskblog.models import Post
+
+_STYLE_RE = re.compile(r"<style\b[^>]*>.*?</style>", re.IGNORECASE | re.DOTALL)
+_COMMA_DEC_RE = re.compile(r"^\d+,\d{1,2}$")
+_ISO_DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+_LONG_DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})")
+_SLASH_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
+
+# In-memory cache invalidated automatically whenever posts are added, edited, or deleted
+_CACHE_KEY = None
+_CACHE_PAYLOAD = None
+
+
+def _parse_money(val):
+    if val is None:
+        return None
+    s = str(val).strip()
+    if not s or s in ("-", "--", "N/A"):
+        return None
+    neg = False
+    if s.startswith("(") and s.endswith(")"):
+        neg = True
+        s = s[1:-1].strip()
+    elif s.startswith("-"):
+        neg = True
+        s = s[1:].strip()
+    s = s.replace("$", "").replace(" ", "")
+    if not s:
+        return None
+    # Repair Excel comma-as-decimal typos (e.g., "365,50" -> "365.50")
+    if "," in s and "." not in s and _COMMA_DEC_RE.match(s):
+        s = s.replace(",", ".")
+    else:
+        s = s.replace(",", "")
+    try:
+        num = float(s)
+        return -num if neg else num
+    except ValueError:
+        return None
+
+
+def _parse_date_str(s):
+    s = " ".join(s.split()).strip()
+    m = _ISO_DATE_RE.findall(s)
+    if m:
+        try:
+            return datetime.strptime(m[-1], "%Y-%m-%d").date()
+        except ValueError:
+            pass
+    m2 = _LONG_DATE_RE.search(s)
+    if m2:
+        for fmt in ("%B %d, %Y", "%b %d, %Y"):
+            try:
+                return datetime.strptime(
+                    f"{m2.group(1)} {m2.group(2)}, {m2.group(3)}", fmt
+                ).date()
+            except ValueError:
+                pass
+    m3 = _SLASH_DATE_RE.search(s)
+    if m3:
+        try:
+            return date(int(m3.group(3)), int(m3.group(1)), int(m3.group(2)))
+        except ValueError:
+            pass
+    return None
+
+
+def _parse_wkid(wkid):
+    if wkid and len(wkid) == 6 and wkid.isdigit():
+        try:
+            return datetime.strptime(wkid, "%m%d%y").date()
+        except ValueError:
+            return None
+    return None
+
+
+class _PostTableParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.events = []
+        self.in_session_title = False
+        self.session_buf = []
+        self.in_tr = False
+        self.in_cell = False
+        self.cur_row = []
+        self.cur_cell = []
+
+    def handle_starttag(self, tag, attrs):
+        t = tag.lower()
+        if t == "div":
+            for k, v in attrs:
+                if k == "class" and v and "session-title" in v:
+                    self.in_session_title = True
+                    self.session_buf = []
+                    break
+        elif t == "tr":
+            self.in_tr = True
+            self.cur_row = []
+        elif t in ("td", "th") and self.in_tr:
+            self.in_cell = True
+            self.cur_cell = []
+
+    def handle_endtag(self, tag):
+        t = tag.lower()
+        if t == "div" and self.in_session_title:
+            self.in_session_title = False
+            txt = " ".join("".join(self.session_buf).split())
+            if txt:
+                self.events.append(("session_title", txt))
+        elif t in ("td", "th") and self.in_cell:
+            self.in_cell = False
+            txt = " ".join("".join(self.cur_cell).split())
+            self.cur_row.append(txt)
+        elif t == "tr" and self.in_tr:
+            self.in_tr = False
+            if any(c for c in self.cur_row):
+                self.events.append(("row", self.cur_row))
+
+    def handle_data(self, data):
+        if self.in_session_title:
+            self.session_buf.append(data)
+        elif self.in_cell:
+            self.cur_cell.append(data)
+
+
+def _compute_cache_key():
+    row = db.session.query(
+        func.count(Post.id),
+        func.max(Post.id),
+        func.sum(func.length(Post.content)),
+    ).first()
+    if not row:
+        return (0, 0, 0)
+    return (int(row[0] or 0), int(row[1] or 0), int(row[2] or 0))
+
+
+def _parse_all_days():
+    posts = (
+        db.session.query(Post.id, Post.title, Post.teaser_wkid, Post.content)
+        .order_by(Post.id.asc())
+        .all()
+    )
+
+    raw_days = []
+    for pid, title, wkid, content in posts:
+        if not content:
+            continue
+        wk_dt = _parse_wkid(wkid)
+        cleaned = _STYLE_RE.sub("", content)
+        parser = _PostTableParser()
+        parser.feed(cleaned)
+
+        ordered_days = []  # list of [date_obj, [trades]]
+        cur_date = None
+        col_map = None
+
+        for ev_type, payload in parser.events:
+            if ev_type == "session_title":
+                d = _parse_date_str(payload)
+                if d:
+                    cur_date = d
+                    if not ordered_days or ordered_days[-1][0] != cur_date:
+                        ordered_days.append([cur_date, []])
+                continue
+
+            row = payload
+            upper = [c.upper() for c in row]
+            if "NET" in upper and ("ENTRY" in upper or "NO#" in upper):
+                col_map = {}
+                for idx, h in enumerate(upper):
+                    if h in ("NO#", "QTY", "CONTRACTS"):
+                        col_map["qty"] = idx
+                    elif h == "ENTRY":
+                        col_map["entry"] = idx
+                    elif h == "NET":
+                        col_map["net"] = idx
+                    elif h == "RATIO":
+                        col_map["ratio"] = idx
+                    elif h in ("PK EQUITY", "PEAK EQUITY"):
+                        col_map["peak"] = idx
+                    elif h in ("DRAW DWN", "DRAWDOWN"):
+                        col_map["dd"] = idx
+                continue
+
+            if row and row[0]:
+                d = _parse_date_str(row[0])
+                if d:
+                    cur_date = d
+                    if not ordered_days or ordered_days[-1][0] != cur_date:
+                        ordered_days.append([cur_date, []])
+                    if len(row) <= 3:
+                        continue
+
+            if not col_map or "net" not in col_map or "entry" not in col_map:
+                continue
+            if len(row) <= max(col_map["net"], col_map["entry"]):
+                continue
+
+            entry_val = row[col_map["entry"]].strip().upper()
+            net_val = _parse_money(row[col_map["net"]])
+            if entry_val in ("L", "S") and net_val is not None and cur_date is not None:
+                qty = 0
+                if "qty" in col_map and col_map["qty"] < len(row):
+                    try:
+                        qty = int(float(row[col_map["qty"]].replace(",", "")))
+                    except ValueError:
+                        qty = 0
+                ratio = None
+                if "ratio" in col_map and col_map["ratio"] < len(row):
+                    try:
+                        ratio = float(row[col_map["ratio"]])
+                    except ValueError:
+                        ratio = None
+                peak = (
+                    _parse_money(row[col_map["peak"]])
+                    if ("peak" in col_map and col_map["peak"] < len(row))
+                    else None
+                )
+                dd = (
+                    _parse_money(row[col_map["dd"]])
+                    if ("dd" in col_map and col_map["dd"] < len(row))
+                    else None
+                )
+                ordered_days[-1][1].append(
+                    {
+                        "qty": qty,
+                        "entry": entry_val,
+                        "cum_net": net_val,
+                        "ratio": ratio,
+                        "peak": peak,
+                        "dd": dd,
+                    }
+                )
+
+        # Repair isolated single-day date typos inside a post (e.g. Oct 13 -> Aug 12 -> Oct 15 => Oct 14)
+        for i in range(len(ordered_days)):
+            d_cur = ordered_days[i][0]
+            if wk_dt and abs((d_cur - wk_dt).days) > 10:
+                prev_ok = i > 0 and abs((ordered_days[i - 1][0] - wk_dt).days) <= 7
+                next_ok = (
+                    i + 1 < len(ordered_days)
+                    and abs((ordered_days[i + 1][0] - wk_dt).days) <= 7
+                )
+                if prev_ok and next_ok:
+                    if (ordered_days[i + 1][0] - ordered_days[i - 1][0]).days == 2:
+                        ordered_days[i][0] = ordered_days[i - 1][0] + timedelta(days=1)
+
+        for d_obj, tlist in ordered_days:
+            if not tlist:
+                continue
+            raw_days.append((d_obj, pid, title or "", wkid or "", wk_dt, tlist))
+
+    # Deduplicate by date, preferring the post whose teaser_wkid matches the date
+    by_date = {}
+    for item in raw_days:
+        d_obj, pid, title, wkid, wk_dt, tlist = item
+        dist = abs((d_obj - wk_dt).days) if wk_dt else 999
+        if d_obj not in by_date or dist < by_date[d_obj][0]:
+            by_date[d_obj] = (dist, item)
+
+    days_list = []
+    running_equity = 0.0
+    peak_running = 0.0
+    for d_obj in sorted(by_date.keys()):
+        _, (_, pid, title, wkid, _, tlist) = by_date[d_obj]
+        day_net = round(tlist[-1]["cum_net"], 2)
+        running_equity = round(running_equity + day_net, 2)
+        if running_equity > peak_running:
+            peak_running = running_equity
+        equity_dd = round(running_equity - peak_running, 2)
+
+        peaks = [t["peak"] for t in tlist if t["peak"] is not None]
+        dds = [t["dd"] for t in tlist if t["dd"] is not None]
+        ratios = [t["ratio"] for t in tlist if t["ratio"] is not None]
+        longs = sum(1 for t in tlist if t["entry"] == "L")
+        shorts = sum(1 for t in tlist if t["entry"] == "S")
+        contracts = sum(t["qty"] for t in tlist)
+
+        days_list.append(
+            {
+                "date": d_obj.isoformat(),
+                "ym": d_obj.strftime("%Y-%m"),
+                "year": d_obj.year,
+                "month": d_obj.month,
+                "dow": d_obj.weekday(),  # 0=Mon .. 6=Sun
+                "dow_name": d_obj.strftime("%a"),
+                "post_id": pid,
+                "post_title": title,
+                "wkid": wkid,
+                "trades": len(tlist),
+                "contracts": contracts,
+                "longs": longs,
+                "shorts": shorts,
+                "net": day_net,
+                "cum_equity": running_equity,
+                "equity_dd": equity_dd,
+                "peak_equity": round(max(peaks), 2) if peaks else round(max(0.0, day_net), 2),
+                "intraday_dd": round(min(dds), 2) if dds else 0.0,
+                "ratio": round(ratios[-1], 4) if ratios else None,
+            }
+        )
+
+    return days_list
+
+
+def _build_dashboard_payload(days_list):
+    # Monthly aggregation
+    monthly_map = defaultdict(list)
+    for d in days_list:
+        monthly_map[d["ym"]].append(d)
+
+    months = []
+    cum_pnl = 0.0
+    peak_cum = 0.0
+    max_monthly_dd = 0.0
+    years_set = set()
+
+    for ym in sorted(monthly_map.keys()):
+        drows = monthly_map[ym]
+        yr = drows[0]["year"]
+        mo = drows[0]["month"]
+        years_set.add(yr)
+
+        net = round(sum(x["net"] for x in drows), 2)
+        cum_pnl = round(cum_pnl + net, 2)
+        if cum_pnl > peak_cum:
+            peak_cum = cum_pnl
+        dd = round(cum_pnl - peak_cum, 2)
+        if dd < max_monthly_dd:
+            max_monthly_dd = dd
+
+        win_days = sum(1 for x in drows if x["net"] > 0)
+        loss_days = sum(1 for x in drows if x["net"] < 0)
+        flat_days = len(drows) - win_days - loss_days
+        gross_win = round(sum(x["net"] for x in drows if x["net"] > 0), 2)
+        gross_loss = round(sum(x["net"] for x in drows if x["net"] < 0), 2)
+        trades = sum(x["trades"] for x in drows)
+        contracts = sum(x["contracts"] for x in drows)
+        longs = sum(x["longs"] for x in drows)
+        shorts = sum(x["shorts"] for x in drows)
+        best_day = max(drows, key=lambda x: x["net"])
+        worst_day = min(drows, key=lambda x: x["net"])
+        worst_intraday = round(min(x["intraday_dd"] for x in drows), 2)
+
+        dt_label = datetime(yr, mo, 1).strftime("%b %Y")
+        months.append(
+            {
+                "ym": ym,
+                "label": dt_label,
+                "year": yr,
+                "month": mo,
+                "days": len(drows),
+                "win_days": win_days,
+                "loss_days": loss_days,
+                "flat_days": flat_days,
+                "day_win_rate": round((win_days / len(drows)) * 100.0, 1) if drows else 0.0,
+                "trades": trades,
+                "contracts": contracts,
+                "longs": longs,
+                "shorts": shorts,
+                "net": net,
+                "cum_net": cum_pnl,
+                "cum_dd": dd,
+                "avg_day": round(net / len(drows), 2) if drows else 0.0,
+                "gross_win": gross_win,
+                "gross_loss": gross_loss,
+                "best_day_net": best_day["net"],
+                "best_day_date": best_day["date"],
+                "worst_day_net": worst_day["net"],
+                "worst_day_date": worst_day["date"],
+                "worst_intraday_dd": worst_intraday,
+            }
+        )
+
+    years = sorted(years_set)
+
+    # All-time headline KPIs (used for initial server-rendered hero before JS hydrates)
+    total_net = round(sum(m["net"] for m in months), 2)
+    win_months = sum(1 for m in months if m["net"] > 0)
+    total_days = len(days_list)
+    total_win_days = sum(1 for d in days_list if d["net"] > 0)
+    total_trades = sum(d["trades"] for d in days_list)
+    total_contracts = sum(d["contracts"] for d in days_list)
+    gross_day_win = sum(d["net"] for d in days_list if d["net"] > 0)
+    gross_day_loss = abs(sum(d["net"] for d in days_list if d["net"] < 0))
+    profit_factor = round(gross_day_win / gross_day_loss, 2) if gross_day_loss > 0 else None
+    best_month = max(months, key=lambda m: m["net"]) if months else None
+    latest_month = months[-1]["ym"] if months else ""
+    date_start = days_list[0]["date"] if days_list else ""
+    date_end = days_list[-1]["date"] if days_list else ""
+
+    summary = {
+        "total_net": total_net,
+        "total_months": len(months),
+        "win_months": win_months,
+        "month_win_rate": round((win_months / len(months)) * 100.0, 1) if months else 0.0,
+        "total_days": total_days,
+        "win_days": total_win_days,
+        "day_win_rate": round((total_win_days / total_days) * 100.0, 1) if total_days else 0.0,
+        "total_trades": total_trades,
+        "total_contracts": total_contracts,
+        "avg_month": round(total_net / len(months), 2) if months else 0.0,
+        "avg_day": round(total_net / total_days, 2) if total_days else 0.0,
+        "profit_factor": profit_factor,
+        "max_monthly_dd": max_monthly_dd,
+        "best_month_label": best_month["label"] if best_month else "--",
+        "best_month_net": best_month["net"] if best_month else 0.0,
+        "date_start": date_start,
+        "date_end": date_end,
+        "latest_month": latest_month,
+    }
+
+    return {
+        "summary": summary,
+        "years": years,
+        "months": months,
+        "days": days_list,
+    }
+
+
+def get_pnl_dashboard_data():
+    """Return cached P&L analytics payload, automatically refreshing if Post rows change."""
+    global _CACHE_KEY, _CACHE_PAYLOAD
+    key = _compute_cache_key()
+    if _CACHE_PAYLOAD is not None and _CACHE_KEY == key:
+        return _CACHE_PAYLOAD
+
+    days_list = _parse_all_days()
+    payload = _build_dashboard_payload(days_list)
+    _CACHE_KEY = key
+    _CACHE_PAYLOAD = payload
+    return payload
