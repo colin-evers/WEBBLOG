@@ -1,3 +1,4 @@
+import os
 from flask import render_template, request, Blueprint, url_for, redirect, current_app
 from flask_login import current_user
 from flaskblog.models import Post
@@ -31,7 +32,14 @@ def trades():
     if current_user.is_authenticated:
         page = request.args.get('page', 1, type=int)
         posts = Post.query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=4)
-        return render_template( 'trades.html', posts=posts)
+        img_versions = {}
+        for post in posts.items:
+            if post.teaser_img and post.teaser_img.startswith('/static/'):
+                rel_path = post.teaser_img.lstrip('/')
+                full_path = os.path.join(current_app.root_path, rel_path)
+                if os.path.exists(full_path):
+                    img_versions[post.id] = int(os.path.getmtime(full_path))
+        return render_template('trades.html', posts=posts, img_versions=img_versions)
     else:
         return redirect(url_for('users.index'))
 

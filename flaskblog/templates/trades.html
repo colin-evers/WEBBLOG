@@ -5,8 +5,8 @@
   <div class="intro-inner-div" style="height:60vh;">
     {% for post in posts.items %}
       <div class="adjust-doc-border" style="border:1px solid black;background-image: linear-gradient(-45deg, #9ba6b1, white);">
-        <a style="color:black" href="{{ url_for('posts.post', post_id=post.id) }}"><h3 class="teaser-title" style="background-color:transparent"> {{ post.teaser_title }}</a><span class="teaser-details">{{ post.teaser_details }}</span></h3>
-        <img class= "teaser-pic doc-float-l" src="{{ post.teaser_img }}">
+        <h3 class="teaser-title" style="background-color:transparent"><a style="color:black" href="{{ url_for('posts.post', post_id=post.id) }}">{{ post.teaser_title }}</a> <span class="teaser-details">{{ post.teaser_details }}</span></h3>
+        <img class= "teaser-pic doc-float-l" src="{{ post.teaser_img }}{% if img_versions and img_versions.get(post.id) %}?v={{ img_versions[post.id] }}{% endif %}">
         <p class="teaser-content" style="font-size: 16px;"><br>{{ post.teaser_caption }}</p>
         <div class="doc-clear"></div>
       </div>
