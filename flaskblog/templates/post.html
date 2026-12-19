@@ -1,65 +1,279 @@
 {% extends "layout.html" %}
 {% block content %}
-  <article class="media content-section" style="border:none;">
-    <img class="article-img" src="{{ url_for('static', filename='profile_pics/' + post.author.image_file) }}">
-    <div class="media-body">
-      <div class="article-metadata">
-        <a class="mr-2" href="{{ url_for('users.user_posts', username=post.author.username) }}">{{ post.author.username }}</a>
-        <small class="text-muted">{{ post.date_posted.strftime('%Y-%m-%d') }}</small>
-        {% if post.author == current_user %}
-          <div>
-            <a class="btn btn-secondary btn-sm mt-1 mb-1" href="{{ url_for('posts.update_post', post_id=post.id) }}">Update</a>
-            <button type="button" class="btn btn-danger btn-sm m-1" data-toggle="modal" data-target="#deleteModal">Delete</button>
-          </div>
-        {% endif %}
+<style>
+  /* Scoped strictly to .post-v2 — matches intro.html, methods.html & trades.html without altering post.content internals */
+  .post-v2 {
+    font-family: 'Roboto', Arial, 'Helvetica Neue', Helvetica, sans-serif;
+    color: #2b2f36;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  /* Top Action / Meta Bar */
+  .post-v2 .pv2-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    margin: 14px 0 18px;
+    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    border: 1px solid #333;
+    border-radius: 5px;
+  }
+  .post-v2 .pv2-top-left,
+  .post-v2 .pv2-top-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .post-v2 .pv2-back-btn {
+    display: inline-block;
+    color: #191970;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #191970;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .post-v2 .pv2-back-btn:hover {
+    background: #191970;
+    color: #ffffff;
+  }
+  .post-v2 .pv2-author-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid #9ba6b1;
+    border-radius: 20px;
+    padding: 3px 12px 3px 4px;
+    font-size: 13px;
+  }
+  .post-v2 .pv2-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 0;
+    border: 1px solid #191970;
+  }
+  .post-v2 .pv2-author-chip a {
+    color: #191970;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .post-v2 .pv2-author-chip a:hover {
+    text-decoration: underline;
+  }
+  .post-v2 .pv2-date-muted {
+    color: #475569;
+    font-size: 12px;
+  }
+
+  /* Midnightblue Hero Banner */
+  .post-v2 .pv2-hero {
+    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    color: #ffffff;
+    border: 1px solid #000;
+    border-radius: 6px;
+    padding: 20px 26px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .post-v2 .pv2-hero-title {
+    margin: 0 0 8px;
+    font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+  .post-v2 .pv2-hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .post-v2 .pv2-hero-pill {
+    display: inline-block;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #e6ecf5;
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .post-v2 .pv2-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    color: #191970;
+    border: 2px solid #cbd5db;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+  }
+  .post-v2 .pv2-pdf-btn:hover {
+    background: #e8ecf5;
+    color: #0f172a;
+    transform: translateY(-1px);
+  }
+
+  /* Tabulated Trades Card */
+  .post-v2 .pv2-card {
+    border: 1px solid #000000;
+    border-radius: 5px;
+    background: #ffffff;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .post-v2 .pv2-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 18px;
+    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    border-bottom: 1px solid #333;
+  }
+  .post-v2 .pv2-card-head h2 {
+    margin: 0;
+    font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #191970;
+    letter-spacing: 0.3px;
+  }
+  .post-v2 .pv2-badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 12px;
+    background: #e8ecf5;
+    color: #191970;
+    border: 1px solid #9ba6b1;
+  }
+  .post-v2 .pv2-content-body {
+    padding: 18px 20px 22px;
+    overflow-x: auto;
+    background: #ffffff;
+  }
+</style>
+
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div post-v2" style="height: 79vh;">
+
+    <!-- Top Navigation & Author Bar -->
+    <div class="pv2-topbar">
+      <div class="pv2-top-left">
+        <a class="pv2-back-btn" href="{{ url_for('main.trades') }}">&larr; Back to Trades</a>
+        <div class="pv2-author-chip">
+          <img class="pv2-avatar" src="{{ url_for('static', filename='profile_pics/' + post.author.image_file) }}" alt="{{ post.author.username }}">
+          <a href="{{ url_for('users.user_posts', username=post.author.username) }}">{{ post.author.username }}</a>
+          <span class="pv2-date-muted">&bull; {{ post.date_posted.strftime('%Y-%m-%d') }}</span>
+        </div>
       </div>
-      <center><br><h3 class="hero-header">{{ post.title }}</h3><hr><br></center>
-      {% if weekly |length %}
-      <center><button onclick="myDetach()">View Trades</button></center>
-      <!--<center><sub><b>(click view trades->maximize window->pause to load->set focus by clicking center of screen->page down)</b></sub></center>-->
-      <br>
-      <br>
-      <script>
-        function myDetach() {
-            var w = Math.floor(window.screen.availWidth * 0.50);
-            var h = Math.floor(window.screen.availHeight * 0.50);
-            var left = Math.floor((window.screen.availWidth - w) / 2);
-            var top = Math.floor((window.screen.availHeight - h) / 2);
-        
-            var myWin = window.open(
-                '/detach_viewer/{{weekly}}', 
-                'tradeViewerWindow_{{weekly}}', 
-                'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes'
-            );
-            if (myWin && !myWin.closed) {
-                myWin.focus();
-            }
-        }
-      </script>
+
+      {% if post.author == current_user %}
+        <div class="pv2-top-right">
+          <a class="btn btn-secondary btn-sm" href="{{ url_for('posts.update_post', post_id=post.id) }}">Update</a>
+          <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal">Delete</button>
+        </div>
       {% endif %}
-      <!--<div class="adjust-doc-border-intro doc-clear" style="overflow:auto;flex:auto;"> -->
-      <br><H6>TRADES TABULATED</H6><br>
-      {{ post.content|safe }}
-      <!--</div>-->
-    <div>
-  </article>
-  <!-- Modal -->
-  <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="deleteModalLabel">Delete Post?</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="pv2-hero">
+      <div>
+        <h1 class="pv2-hero-title">{{ post.title }}</h1>
+        <div class="pv2-hero-pills">
+          {% if post.teaser_details %}
+            <span class="pv2-hero-pill">{{ post.teaser_details }}</span>
+          {% endif %}
+          {% if weekly | length %}
+            <span class="pv2-hero-pill">Week ID: {{ weekly }}</span>
+          {% endif %}
+          <span class="pv2-hero-pill">Posted {{ post.date_posted.strftime('%b %d, %Y') }}</span>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-          <form action="{{ url_for('posts.delete_post', post_id=post.id) }}" method="POST">
-            <input class="btn btn-danger" type="submit" value="Delete">
-          </form>
+      </div>
+
+      {% if weekly | length %}
+        <div>
+          <button type="button" class="pv2-pdf-btn" onclick="myDetach()">View Trades (PDF Charts) &#8599;</button>
         </div>
+      {% endif %}
+    </div>
+
+    {% if weekly | length %}
+    <script>
+      function myDetach() {
+          var w = Math.floor(window.screen.availWidth * 0.84);
+          var h = Math.floor(window.screen.availHeight * 0.86);
+          var left = Math.floor((window.screen.availWidth - w) / 2);
+          var top = Math.floor((window.screen.availHeight - h) / 2);
+
+          var myWin = window.open(
+              '/detach_viewer/{{ weekly }}',
+              'tradeViewerWindow_{{ weekly }}',
+              'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes'
+          );
+          if (myWin && !myWin.closed) {
+              myWin.focus();
+          }
+      }
+    </script>
+    {% endif %}
+
+    <!-- Tabulated Trades Content Card -->
+    <div class="pv2-card">
+      <div class="pv2-card-head">
+        <h2>Trades Tabulated</h2>
+        <span class="pv2-badge">Weekly Performance &amp; Execution Report</span>
+      </div>
+      <div class="pv2-content-body">
+        {{ post.content|safe }}
+      </div>
+    </div>
+
+    <br>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">Delete Post?</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <form action="{{ url_for('posts.delete_post', post_id=post.id) }}" method="POST">
+          <input class="btn btn-danger" type="submit" value="Delete">
+        </form>
       </div>
     </div>
   </div>
+</div>
 {% endblock content %}

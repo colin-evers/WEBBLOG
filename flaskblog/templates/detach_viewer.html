@@ -2,334 +2,1064 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=yes">
-    <title>{{ title }}</title>
-    <link href='http://fonts.googleapis.com/css?family=Lobster+Two' rel='stylesheet' type='text/css'>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='main.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='study.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='modal.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trade Charts — weekly{{ weekly }}.pdf</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster+Two:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
+        * { box-sizing: border-box; }
         html, body {
             margin: 0;
             padding: 0;
             height: 100%;
             width: 100%;
             overflow: hidden;
-            background-color: #000;
+            background: #111827;
+            font-family: 'Roboto', Arial, sans-serif;
+            color: #e2e8f0;
+            user-select: none;
         }
 
-        .viewer-container {
+        .dv-shell {
             display: flex;
             flex-direction: column;
             height: 100vh;
             width: 100vw;
         }
 
-        .pdf-wrapper {
-            flex: 1 1 auto;
-            min-height: 0;
-            width: 100%;
-            position: relative;
-            background-color: #000;
+        /* WebBlog Midnightblue Header Toolbar */
+        .dv-toolbar {
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 14px;
+            background: linear-gradient(90deg, #191970 0%, #24345c 60%, #191970 100%);
+            border-bottom: 2px solid #9ba6b1;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+            z-index: 50;
         }
 
-        .pdf-wrapper embed {
+        .dv-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dv-brand {
+            font-family: 'Lobster Two', cursive;
+            font-size: 21px;
+            color: #ffffff;
+            margin-right: 6px;
+            white-space: nowrap;
+        }
+
+        .dv-pill {
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #e6ecf5;
+            padding: 3px 9px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .dv-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(203, 213, 219, 0.45);
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .dv-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.26);
+            border-color: #ffffff;
+            color: #ffffff;
+        }
+        .dv-btn.active {
+            background: #ffffff;
+            color: #191970;
+            border-color: #ffffff;
+        }
+        .dv-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .dv-page-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(203, 213, 219, 0.35);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 12.5px;
+            font-family: Consolas, monospace;
+        }
+        .dv-page-input {
+            width: 44px;
+            background: #ffffff;
+            color: #191970;
+            border: none;
+            border-radius: 3px;
+            padding: 2px 4px;
+            text-align: center;
+            font-family: Consolas, monospace;
+            font-weight: 700;
+            font-size: 13px;
+            user-select: text;
+        }
+        .dv-page-input:focus {
+            outline: 2px solid #93c5fd;
+        }
+
+        .dv-zoom-readout {
+            min-width: 46px;
+            text-align: center;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: #cbd5db;
+        }
+
+        /* Workspace: optional left thumbnail rail + main viewport */
+        .dv-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            position: relative;
+            background: #0f172a;
+        }
+
+        /* Lazy Thumbnail Drawer */
+        .dv-thumbs {
+            display: none;
+            width: 176px;
+            flex: 0 0 176px;
+            background: #161f33;
+            border-right: 1px solid #334155;
+            overflow-y: auto;
+            padding: 10px 8px;
+            gap: 10px;
+            flex-direction: column;
+        }
+        .dv-thumbs.open {
+            display: flex;
+        }
+        .dv-thumb-item {
+            background: #1e293b;
+            border: 2px solid transparent;
+            border-radius: 5px;
+            padding: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color 0.12s;
+        }
+        .dv-thumb-item:hover {
+            border-color: #9ba6b1;
+        }
+        .dv-thumb-item.active {
+            border-color: #60a5fa;
+            background: #1e3a5f;
+        }
+        .dv-thumb-item canvas {
+            width: 100%;
+            height: auto;
             display: block;
+            border-radius: 3px;
+            background: #0f172a;
+        }
+        .dv-thumb-label {
+            margin-top: 4px;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            color: #cbd5db;
+        }
+
+        /* Main Stage */
+        .dv-stage {
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 0;
+            position: relative;
+            overflow: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f172a;
+        }
+        .dv-stage.can-pan {
+            cursor: grab;
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+        .dv-stage.panning {
+            cursor: grabbing;
+        }
+
+        .dv-canvas-wrap {
+            margin: auto;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #pdfCanvas {
+            display: block;
+            background: #0f172a;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+            border-radius: 3px;
+        }
+
+        /* Side Floating Prev / Next Click Zones */
+        .dv-nav-edge {
             position: absolute;
-            top: 0;
-            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            background: rgba(25, 25, 112, 0.62);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.35;
+            transition: opacity 0.15s, background 0.15s;
+        }
+        .dv-nav-edge:hover {
+            opacity: 1;
+            background: #191970;
+        }
+        .dv-nav-edge.left  { left: 14px; }
+        .dv-nav-edge.right { right: 14px; }
+        .dv-nav-edge.hidden { display: none; }
+
+        /* Native Embed Container (1-click fallback / toggle) */
+        .dv-native-wrap {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: #000;
+            z-index: 25;
+        }
+        .dv-native-wrap.active {
+            display: block;
+        }
+        .dv-native-wrap embed {
             width: 100%;
             height: 100%;
             border: none;
+            display: block;
         }
 
-        /* ===== LOADING OVERLAY ===== */
-        .loading-overlay {
+        /* Loading Overlay (WebBlog Midnightblue / Steel Theme) */
+        .dv-loader {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
+            z-index: 100;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background-color: #000;
-            z-index: 100;
-            opacity: 1;
-            transition: opacity 1s ease;
+            background: linear-gradient(135deg, #0f172a 0%, #191970 55%, #1e293b 100%);
+            transition: opacity 0.35s ease;
         }
-
-        .loading-overlay.hidden {
+        .dv-loader.hidden {
             opacity: 0;
             pointer-events: none;
         }
-
-        /* Spinning circle */
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #333;
-            border-top: 5px solid #3498db;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-bottom: 15px;
+        .dv-loader-card {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid #9ba6b1;
+            border-radius: 10px;
+            padding: 28px 36px;
+            text-align: center;
+            min-width: 300px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
         }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
+        .dv-spinner {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 14px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top: 4px solid #9ba6b1;
+            border-radius: 50%;
+            animation: dvSpin 0.9s linear infinite;
+        }
+        @keyframes dvSpin {
+            0%   { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-
-        .loading-text {
-            color: #aaa;
-            font-size: 13px;
-            font-family: Arial, sans-serif;
+        .dv-loader-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
             margin-bottom: 10px;
         }
-
-        /* Progress bar */
-        .progress-container {
-            width: 200px;
-            height: 6px;
-            background-color: #333;
-            border-radius: 3px;
+        .dv-progress-bar {
+            width: 240px;
+            height: 8px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 4px;
             overflow: hidden;
-            margin-top: 5px;
         }
-
-        .progress-fill {
+        .dv-progress-fill {
             width: 0%;
             height: 100%;
-            background-color: #3498db;
-            border-radius: 3px;
-            transition: width 0.2s ease;
+            background: linear-gradient(90deg, #9ba6b1, #60a5fa);
+            transition: width 0.15s ease;
         }
-
-        .progress-text {
-            color: #888;
-            font-size: 11px;
-            font-family: Arial, sans-serif;
+        .dv-progress-sub {
             margin-top: 8px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: #cbd5db;
         }
-
-        .retry-btn {
+        .dv-retry {
             display: none;
-            margin-top: 15px;
-            padding: 6px 18px;
-            font-size: 13px;
-            color: #fff;
-            background-color: #007bff;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background-color 0.2s;
+            margin-top: 14px;
         }
 
-        .retry-btn:hover {
-            background-color: #0056b3;
+        /* Subtle keyboard hint footer */
+        .dv-statusbar {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 14px;
+            background: #161f33;
+            border-top: 1px solid #334155;
+            font-size: 11.5px;
+            color: #94a3b8;
+        }
+        .dv-statusbar kbd {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 3px;
+            padding: 0 4px;
+            font-family: Consolas, monospace;
+            color: #e2e8f0;
+            font-size: 10.5px;
         }
     </style>
 </head>
 <body>
-    <div class="viewer-container">
-        <div class="pdf-wrapper" id="pdfWrapper">
-            <!-- Loading overlay -->
-            <div class="loading-overlay" id="loadingOverlay">
-                <div class="spinner" id="loadingSpinner"></div>
-                <div class="loading-text" id="loadingText">Loading PDF...</div>
-                <div class="progress-container" id="progressContainer">
-                    <div class="progress-fill" id="progressFill"></div>
-                </div>
-                <div class="progress-text" id="progressText">0%</div>
-                <button class="retry-btn" id="retryBtn" type="button">Retry Loading</button>
-            </div>
-
-            <embed 
-                id="pdfEmbed"
-                type="application/pdf"
-                title="Weekly Trading PDF">
+<div class="dv-shell">
+    <!-- Top Toolbar -->
+    <header class="dv-toolbar">
+        <div class="dv-group">
+            <span class="dv-brand">EMINI Futures</span>
+            <span class="dv-pill">weekly{{ weekly }}.pdf</span>
+            <span class="dv-pill" id="fileSizePill" style="display:none;"></span>
         </div>
+
+        <div class="dv-group" id="slideControls">
+            <button class="dv-btn" id="btnThumbs" type="button" title="Toggle slide thumbnails">Thumbs</button>
+            <button class="dv-btn" id="btnFirst" type="button" title="First slide (Home)">&#9198;</button>
+            <button class="dv-btn" id="btnPrev" type="button" title="Previous slide (Left / PgUp)">&#9664; Prev</button>
+            <span class="dv-page-box">
+                <input class="dv-page-input" id="pageInput" type="number" min="1" value="1" aria-label="Slide number">
+                <span>/ <span id="pageCount">--</span></span>
+            </span>
+            <button class="dv-btn" id="btnNext" type="button" title="Next slide (Right / PgDn)">Next &#9654;</button>
+            <button class="dv-btn" id="btnLast" type="button" title="Last slide (End)">&#9197;</button>
+        </div>
+
+        <div class="dv-group">
+            <span id="zoomControls" class="dv-group">
+                <button class="dv-btn" id="btnZoomOut" type="button" title="Zoom out (-)">&minus;</button>
+                <button class="dv-btn" id="btnFit" type="button" title="Fit slide to window (0)">Fit</button>
+                <button class="dv-btn" id="btnZoomIn" type="button" title="Zoom in (+)">+</button>
+                <span class="dv-zoom-readout" id="zoomReadout">Fit</span>
+            </span>
+            <button class="dv-btn" id="btnModeToggle" type="button" title="Switch between Slide Deck (PDF.js) and Chrome Native PDF viewer">Native PDF</button>
+            <button class="dv-btn" id="btnFullscreen" type="button" title="Toggle Fullscreen (F)">Fullscreen</button>
+            <a class="dv-btn" id="btnDownload" href="/static/pdf/weekly{{ weekly }}.pdf" download="weekly{{ weekly }}.pdf" title="Download PDF">Download</a>
+            <button class="dv-btn" id="btnClose" type="button" title="Close window">Close</button>
+        </div>
+    </header>
+
+    <!-- Main Viewer Area -->
+    <div class="dv-body">
+        <aside class="dv-thumbs" id="thumbRail"></aside>
+
+        <main class="dv-stage" id="pdfStage">
+            <button class="dv-nav-edge left hidden" id="edgePrev" type="button" title="Previous slide">&#10094;</button>
+            <div class="dv-canvas-wrap" id="canvasWrap">
+                <canvas id="pdfCanvas"></canvas>
+            </div>
+            <button class="dv-nav-edge right hidden" id="edgeNext" type="button" title="Next slide">&#10095;</button>
+
+            <!-- In-memory Native PDF mode (no re-download!) -->
+            <div class="dv-native-wrap" id="nativeWrap"></div>
+
+            <!-- Loading Overlay -->
+            <div class="dv-loader" id="loadingOverlay">
+                <div class="dv-loader-card">
+                    <div class="dv-spinner" id="loadingSpinner"></div>
+                    <div class="dv-loader-title" id="loadingText">Downloading weekly{{ weekly }}.pdf&hellip;</div>
+                    <div class="dv-progress-bar" id="progressBar">
+                        <div class="dv-progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="dv-progress-sub" id="progressText">0%</div>
+                    <button class="dv-btn dv-retry" id="retryBtn" type="button">Retry Loading</button>
+                </div>
+            </div>
+        </main>
     </div>
 
-    <script>
-        (function() {
-            var wrapper = document.getElementById('pdfWrapper');
-            var embed = document.getElementById('pdfEmbed');
-            var overlay = document.getElementById('loadingOverlay');
-            var spinner = document.getElementById('loadingSpinner');
-            var loadingText = document.getElementById('loadingText');
-            var progressContainer = document.getElementById('progressContainer');
-            var progressFill = document.getElementById('progressFill');
-            var progressText = document.getElementById('progressText');
-            var retryBtn = document.getElementById('retryBtn');
-            var baseUrl = "/static/pdf/weekly{{ weekly }}.pdf";
-            
-            var activeXhr = null;
-            var hideTimer = null;
-            var resizeTimer = null;
-            var activeBlobUrl = null;
-            var lastW = window.innerWidth;
-            var lastH = window.innerHeight;
-            
-            function getViewParams() {
-                var isEdge = navigator.userAgent.indexOf('Edg') > -1;
-                var viewParam = isEdge ? 'FitV' : 'Fit';
-                return "#view=" + viewParam + "&toolbar=0&navpanes=0&scrollbar=0";
-            }
+    <!-- Bottom Status Hint Bar -->
+    <footer class="dv-statusbar">
+        <div>
+            Keys: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>PgUp</kbd>/<kbd>PgDn</kbd> navigate &bull;
+            <kbd>+</kbd>/<kbd>-</kbd>/<kbd>0</kbd> zoom &bull; <kbd>F</kbd> fullscreen &bull; Mouse wheel steps slides at Fit zoom
+        </div>
+        <div id="modeStatus">Mode: Interactive Slide Deck (PDF.js)</div>
+    </footer>
+</div>
 
-            function getPdfUrl() {
-                return baseUrl + getViewParams();
-            }
-            
-            function hideLoader() {
-                if (hideTimer) {
-                    clearTimeout(hideTimer);
-                    hideTimer = null;
-                }
-                overlay.classList.add('hidden');
-            }
-            
-            function showLoader(text) {
-                if (hideTimer) {
-                    clearTimeout(hideTimer);
-                    hideTimer = null;
-                }
-                overlay.classList.remove('hidden');
-                spinner.style.display = 'block';
-                progressContainer.style.display = 'block';
-                progressText.style.display = 'block';
-                retryBtn.style.display = 'none';
-                loadingText.textContent = text || 'Loading PDF...';
-                progressFill.style.width = '0%';
-                progressText.textContent = '0%';
-            }
+<script>
+(function() {
+    var baseUrl = "/static/pdf/weekly{{ weekly }}.pdf";
 
-            function showError(message) {
-                if (hideTimer) {
-                    clearTimeout(hideTimer);
-                    hideTimer = null;
-                }
-                overlay.classList.remove('hidden');
-                spinner.style.display = 'none';
-                progressContainer.style.display = 'none';
-                progressText.style.display = 'none';
-                loadingText.textContent = message || 'Failed to load PDF.';
-                retryBtn.style.display = 'inline-block';
+    // DOM elements
+    var stage = document.getElementById('pdfStage');
+    var canvas = document.getElementById('pdfCanvas');
+    var ctx = canvas.getContext('2d');
+    var thumbRail = document.getElementById('thumbRail');
+    var nativeWrap = document.getElementById('nativeWrap');
+    var overlay = document.getElementById('loadingOverlay');
+    var spinner = document.getElementById('loadingSpinner');
+    var loadingText = document.getElementById('loadingText');
+    var progressBar = document.getElementById('progressBar');
+    var progressFill = document.getElementById('progressFill');
+    var progressText = document.getElementById('progressText');
+    var retryBtn = document.getElementById('retryBtn');
+    var fileSizePill = document.getElementById('fileSizePill');
+
+    var pageInput = document.getElementById('pageInput');
+    var pageCountEl = document.getElementById('pageCount');
+    var zoomReadout = document.getElementById('zoomReadout');
+    var modeStatus = document.getElementById('modeStatus');
+    var slideControls = document.getElementById('slideControls');
+    var zoomControls = document.getElementById('zoomControls');
+
+    var btnThumbs = document.getElementById('btnThumbs');
+    var btnFirst = document.getElementById('btnFirst');
+    var btnPrev = document.getElementById('btnPrev');
+    var btnNext = document.getElementById('btnNext');
+    var btnLast = document.getElementById('btnLast');
+    var edgePrev = document.getElementById('edgePrev');
+    var edgeNext = document.getElementById('edgeNext');
+    var btnZoomOut = document.getElementById('btnZoomOut');
+    var btnFit = document.getElementById('btnFit');
+    var btnZoomIn = document.getElementById('btnZoomIn');
+    var btnModeToggle = document.getElementById('btnModeToggle');
+    var btnFullscreen = document.getElementById('btnFullscreen');
+    var btnClose = document.getElementById('btnClose');
+
+    // State
+    var pdfDoc = null;
+    var currentPage = 1;
+    var totalPages = 0;
+    var zoomMode = 'fit'; // 'fit' or numeric multiplier relative to fit (1.0 = fit)
+    var zoomFactor = 1.0;
+    var renderTask = null;
+    var pendingPage = null;
+    var renderSeq = 0;
+    var activeBlobUrl = null;
+    var nativeMode = false;
+    var thumbsBuilt = false;
+    var thumbObserver = null;
+    var wheelLock = false;
+
+    // Double-buffered offscreen slide cache (eliminates white flash & makes stepping instant)
+    var MAX_SLIDE_CACHE = 6;
+    var slideCache = new Map(); // pageNum -> { canvas, cssW, cssH }
+    var slideCacheViewKey = '';
+    var prefetchTimer = null;
+    var prefetchTask = null;
+    var prefetchQueue = [];
+
+    if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    function fmtMB(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function hideLoader() {
+        overlay.classList.add('hidden');
+    }
+
+    function showError(msg) {
+        overlay.classList.remove('hidden');
+        spinner.style.display = 'none';
+        progressBar.style.display = 'none';
+        progressText.style.display = 'none';
+        loadingText.textContent = msg;
+        retryBtn.style.display = 'inline-flex';
+    }
+
+    function updateNavButtons() {
+        if (!pdfDoc) return;
+        pageInput.value = currentPage;
+        pageInput.max = totalPages;
+        pageCountEl.textContent = totalPages;
+        btnFirst.disabled = (currentPage <= 1);
+        btnPrev.disabled = (currentPage <= 1);
+        btnNext.disabled = (currentPage >= totalPages);
+        btnLast.disabled = (currentPage >= totalPages);
+        edgePrev.classList.toggle('hidden', nativeMode || currentPage <= 1);
+        edgeNext.classList.toggle('hidden', nativeMode || currentPage >= totalPages);
+
+        // Highlight active thumbnail
+        var items = thumbRail.querySelectorAll('.dv-thumb-item');
+        items.forEach(function(item) {
+            var isAct = parseInt(item.getAttribute('data-page'), 10) === currentPage;
+            item.classList.toggle('active', isAct);
+            if (isAct && thumbRail.classList.contains('open')) {
+                item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             }
-            
-            function updateProgress(percent) {
-                progressFill.style.width = percent + '%';
-                progressText.textContent = Math.round(percent) + '%';
+        });
+    }
+
+    function getViewKey() {
+        var availW = Math.max(200, stage.clientWidth - 24);
+        var availH = Math.max(200, stage.clientHeight - 24);
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        return availW + 'x' + availH + '|' + zoomMode + '|' + zoomFactor.toFixed(2) + '|' + dpr.toFixed(2);
+    }
+
+    function clearSlideCache() {
+        slideCache.forEach(function(entry) {
+            if (entry && entry.canvas) {
+                entry.canvas.width = 0;
+                entry.canvas.height = 0;
             }
-            
-            function loadPdf() {
-                // Abort any ongoing in-flight XHR request to prevent race conditions
-                if (activeXhr) {
-                    try {
-                        activeXhr.abort();
-                    } catch (e) {}
-                    activeXhr = null;
-                }
-                
-                showLoader('Downloading PDF...');
-                
-                var xhr = new XMLHttpRequest();
-                activeXhr = xhr;
-                
-                // Pure clean URL for HTTP request (no URL fragment identifiers in XHR)
-                xhr.open('GET', baseUrl, true);
-                xhr.responseType = 'blob';
-                
-                xhr.onprogress = function(event) {
-                    if (event.lengthComputable) {
-                        var percent = (event.loaded / event.total) * 100;
-                        updateProgress(percent);
+        });
+        slideCache.clear();
+    }
+
+    function cancelPrefetch() {
+        if (prefetchTimer) {
+            clearTimeout(prefetchTimer);
+            prefetchTimer = null;
+        }
+        prefetchQueue = [];
+        if (prefetchTask) {
+            try { prefetchTask.cancel(); } catch (e) {}
+            prefetchTask = null;
+        }
+    }
+
+    function cacheSlide(pageNum, entry) {
+        if (slideCache.has(pageNum)) {
+            slideCache.delete(pageNum);
+        }
+        slideCache.set(pageNum, entry);
+        while (slideCache.size > MAX_SLIDE_CACHE) {
+            var oldestKey = slideCache.keys().next().value;
+            var oldest = slideCache.get(oldestKey);
+            if (oldest && oldest.canvas) {
+                oldest.canvas.width = 0;
+                oldest.canvas.height = 0;
+            }
+            slideCache.delete(oldestKey);
+        }
+    }
+
+    function blitEntryToVisibleCanvas(entry) {
+        // Atomic single-frame swap: size (if needed) + drawImage synchronously so no blank/white frame ever paints
+        if (canvas.width !== entry.canvas.width) canvas.width = entry.canvas.width;
+        if (canvas.height !== entry.canvas.height) canvas.height = entry.canvas.height;
+        canvas.style.width = entry.cssW + 'px';
+        canvas.style.height = entry.cssH + 'px';
+        ctx.drawImage(entry.canvas, 0, 0);
+    }
+
+    function updateZoomUI() {
+        var zoomed = (zoomMode !== 'fit' && zoomFactor > 1.02);
+        stage.classList.toggle('can-pan', zoomed);
+        zoomReadout.textContent = (zoomMode === 'fit') ? 'Fit' : Math.round(zoomFactor * 100) + '%';
+    }
+
+    function renderPageToOffscreen(page, availW, availH, dpr) {
+        var baseVp = page.getViewport({ scale: 1.0 });
+        var fitScale = Math.min(availW / baseVp.width, availH / baseVp.height);
+        var cssScale = (zoomMode === 'fit') ? fitScale : (fitScale * zoomFactor);
+        var renderVp = page.getViewport({ scale: cssScale * dpr });
+
+        var offCanvas = document.createElement('canvas');
+        offCanvas.width = Math.max(1, Math.floor(renderVp.width));
+        offCanvas.height = Math.max(1, Math.floor(renderVp.height));
+        var offCtx = offCanvas.getContext('2d', { alpha: false });
+
+        var task = page.render({ canvasContext: offCtx, viewport: renderVp });
+        return {
+            task: task,
+            entry: {
+                canvas: offCanvas,
+                cssW: Math.max(1, Math.floor(baseVp.width * cssScale)),
+                cssH: Math.max(1, Math.floor(baseVp.height * cssScale))
+            }
+        };
+    }
+
+    function runNextPrefetch(expectedViewKey) {
+        if (nativeMode || !pdfDoc || renderTask || prefetchTask) return;
+        if (expectedViewKey !== slideCacheViewKey) return;
+
+        while (prefetchQueue.length > 0) {
+            var nextP = prefetchQueue.shift();
+            if (nextP < 1 || nextP > totalPages || slideCache.has(nextP)) continue;
+
+            var availW = Math.max(200, stage.clientWidth - 24);
+            var availH = Math.max(200, stage.clientHeight - 24);
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            var myPrefetchTask = null;
+            pdfDoc.getPage(nextP).then(function(page) {
+                if (nativeMode || renderTask || expectedViewKey !== slideCacheViewKey) return;
+                var job = renderPageToOffscreen(page, availW, availH, dpr);
+                myPrefetchTask = job.task;
+                prefetchTask = job.task;
+                return job.task.promise.then(function() {
+                    if (prefetchTask === myPrefetchTask) prefetchTask = null;
+                    if (expectedViewKey === slideCacheViewKey) {
+                        cacheSlide(nextP, job.entry);
+                        runNextPrefetch(expectedViewKey);
                     } else {
-                        progressText.textContent = 'Downloading...';
+                        job.entry.canvas.width = 0;
+                        job.entry.canvas.height = 0;
                     }
-                };
-                
-                xhr.onload = function() {
-                    if (xhr !== activeXhr) return; // Ignore stale request callbacks
-                    activeXhr = null;
-                    
-                    if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
-                        updateProgress(100);
-                        progressText.textContent = 'Rendering...';
-                        
-                        try {
-                            // Revoke previous blob URL if any to free memory
-                            if (activeBlobUrl) {
-                                URL.revokeObjectURL(activeBlobUrl);
-                            }
-                            // Create direct memory Blob URL with PDF viewer hash parameters
-                            activeBlobUrl = URL.createObjectURL(xhr.response);
-                            embed.src = activeBlobUrl + getViewParams();
-                        } catch (err) {
-                            // Fallback to direct static path if Blob URL fails
-                            embed.src = getPdfUrl();
-                        }
-                        
-                        // Smoothly hide the loader once rendered
-                        hideTimer = setTimeout(hideLoader, 1500);
-                    } else {
-                        // Direct fallback to static file if server returns non-200 blob
-                        embed.src = getPdfUrl();
-                        hideTimer = setTimeout(hideLoader, 2500);
-                    }
-                };
-                
-                xhr.onerror = function() {
-                    if (xhr !== activeXhr) return;
-                    activeXhr = null;
-                    
-                    // Attempt direct load fallback before showing error
-                    try {
-                        embed.src = getPdfUrl();
-                        hideTimer = setTimeout(hideLoader, 2500);
-                    } catch (err) {
-                        showError('Unable to load PDF. Please retry.');
-                    }
-                };
+                });
+            }).catch(function() {
+                if (prefetchTask === myPrefetchTask) prefetchTask = null;
+            });
+            return;
+        }
+    }
 
-                xhr.onabort = function() {
-                    // Cleanly handled without triggering error state
-                };
-                
-                try {
-                    xhr.send();
-                } catch (e) {
-                    embed.src = getPdfUrl();
-                    hideTimer = setTimeout(hideLoader, 2500);
-                }
+    function schedulePrefetch(centerPage) {
+        cancelPrefetch();
+        if (nativeMode || !pdfDoc) return;
+        var expectedViewKey = slideCacheViewKey;
+        var candidates = [centerPage + 1, centerPage - 1, centerPage + 2];
+        prefetchQueue = candidates.filter(function(p) {
+            return p >= 1 && p <= totalPages && !slideCache.has(p);
+        });
+        if (prefetchQueue.length === 0) return;
+        prefetchTimer = setTimeout(function() {
+            prefetchTimer = null;
+            runNextPrefetch(expectedViewKey);
+        }, 35);
+    }
+
+    function renderPage(num) {
+        if (!pdfDoc) return;
+        var target = Math.max(1, Math.min(totalPages, num));
+        currentPage = target;
+        updateNavButtons();
+        updateZoomUI();
+
+        var viewKey = getViewKey();
+        if (viewKey !== slideCacheViewKey) {
+            cancelPrefetch();
+            clearSlideCache();
+            slideCacheViewKey = viewKey;
+        }
+
+        // Instant zero-flash swap if this slide is already pre-rendered at current zoom/size
+        if (slideCache.has(target)) {
+            if (renderTask) {
+                pendingPage = null;
+                try { renderTask.cancel(); } catch (e) {}
+                renderTask = null;
             }
-            
-            // Retry button click event
-            retryBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                loadPdf();
-            });
+            renderSeq++;
+            var cached = slideCache.get(target);
+            // Refresh LRU order
+            slideCache.delete(target);
+            slideCache.set(target, cached);
+            blitEntryToVisibleCanvas(cached);
+            hideLoader();
+            schedulePrefetch(target);
+            return;
+        }
 
-            // Initial load
-            loadPdf();
-            
-            // Handle window resize (maximize/restore) cleanly with debouncing
-            window.addEventListener('resize', function() {
-                clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(function() {
-                    var dw = Math.abs(window.innerWidth - lastW);
-                    var dh = Math.abs(window.innerHeight - lastH);
-                    
-                    if (dw > 50 || dh > 50) {
-                        lastW = window.innerWidth;
-                        lastH = window.innerHeight;
-                        loadPdf();
-                    }
-                }, 350);
+        cancelPrefetch();
+
+        if (renderTask) {
+            pendingPage = target;
+            try { renderTask.cancel(); } catch (e) {}
+            return;
+        }
+
+        var seq = ++renderSeq;
+        var myTask = null;
+        var availW = Math.max(200, stage.clientWidth - 24);
+        var availH = Math.max(200, stage.clientHeight - 24);
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        pdfDoc.getPage(target).then(function(page) {
+            if (seq !== renderSeq) return null;
+            var job = renderPageToOffscreen(page, availW, availH, dpr);
+            myTask = job.task;
+            renderTask = job.task;
+            return job.task.promise.then(function() {
+                return job.entry;
             });
-        })();
-    </script>
+        }).then(function(entry) {
+            if (myTask && renderTask === myTask) renderTask = null;
+            if (!entry) return;
+            if (seq === renderSeq && viewKey === slideCacheViewKey) {
+                cacheSlide(target, entry);
+                blitEntryToVisibleCanvas(entry);
+                hideLoader();
+                schedulePrefetch(target);
+            } else {
+                entry.canvas.width = 0;
+                entry.canvas.height = 0;
+            }
+            if (pendingPage !== null) {
+                var nextNum = pendingPage;
+                pendingPage = null;
+                renderPage(nextNum);
+            }
+        }).catch(function(err) {
+            if (myTask && renderTask === myTask) renderTask = null;
+            if (err && err.name === 'RenderingCancelledException') {
+                if (pendingPage !== null) {
+                    var nextNum = pendingPage;
+                    pendingPage = null;
+                    renderPage(nextNum);
+                }
+                return;
+            }
+            console.error('PDF render error:', err);
+        });
+    }
+
+    function goPage(num) {
+        if (!pdfDoc || nativeMode) return;
+        var target = Math.max(1, Math.min(totalPages, num));
+        if (target === currentPage && !renderTask) return;
+        stage.scrollTop = 0;
+        stage.scrollLeft = 0;
+        renderPage(target);
+    }
+
+    // Lazy Thumbnail Strip (only renders thumbnails scrolled into view!)
+    function ensureThumbnails() {
+        if (thumbsBuilt || !pdfDoc) return;
+        thumbsBuilt = true;
+        thumbRail.innerHTML = '';
+
+        thumbObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (!entry.isIntersecting) return;
+                var item = entry.target;
+                if (item.getAttribute('data-rendered') === '1') return;
+                item.setAttribute('data-rendered', '1');
+                var pNum = parseInt(item.getAttribute('data-page'), 10);
+                var c = item.querySelector('canvas');
+                pdfDoc.getPage(pNum).then(function(page) {
+                    var vp1 = page.getViewport({ scale: 1.0 });
+                    var scale = 144 / vp1.width;
+                    var vp = page.getViewport({ scale: scale });
+                    c.width = Math.floor(vp.width);
+                    c.height = Math.floor(vp.height);
+                    page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+                });
+            });
+        }, { root: thumbRail, rootMargin: '120px' });
+
+        for (var p = 1; p <= totalPages; p++) {
+            (function(pageNum) {
+                var div = document.createElement('div');
+                div.className = 'dv-thumb-item' + (pageNum === currentPage ? ' active' : '');
+                div.setAttribute('data-page', pageNum);
+                div.innerHTML = '<canvas width="144" height="81"></canvas><div class="dv-thumb-label">Slide ' + pageNum + '</div>';
+                div.addEventListener('click', function() { goPage(pageNum); });
+                thumbRail.appendChild(div);
+                thumbObserver.observe(div);
+            })(p);
+        }
+    }
+
+    // Native PDF Mode (reuses in-memory Blob — ZERO re-download!)
+    function mountNativeEmbed() {
+        var isEdge = navigator.userAgent.indexOf('Edg') > -1;
+        var viewParam = isEdge ? 'FitV' : 'Fit';
+        var srcUrl = (activeBlobUrl || baseUrl) + '#page=' + currentPage + '&view=' + viewParam + '&toolbar=1&navpanes=0';
+        nativeWrap.innerHTML = '';
+        var emb = document.createElement('embed');
+        emb.type = 'application/pdf';
+        emb.src = srcUrl;
+        nativeWrap.appendChild(emb);
+    }
+
+    function setNativeMode(enable) {
+        nativeMode = enable;
+        nativeWrap.classList.toggle('active', enable);
+        btnModeToggle.classList.toggle('active', enable);
+        btnModeToggle.textContent = enable ? 'Slide Deck' : 'Native PDF';
+        slideControls.style.display = enable ? 'none' : 'flex';
+        zoomControls.style.display = enable ? 'none' : 'flex';
+        edgePrev.classList.toggle('hidden', enable || currentPage <= 1);
+        edgeNext.classList.toggle('hidden', enable || currentPage >= totalPages);
+        if (enable) {
+            cancelPrefetch();
+            thumbRail.classList.remove('open');
+            btnThumbs.classList.remove('active');
+            mountNativeEmbed();
+            modeStatus.textContent = 'Mode: Chrome Native PDF (in-memory Blob, zero re-download)';
+            hideLoader();
+        } else {
+            nativeWrap.innerHTML = '';
+            modeStatus.textContent = 'Mode: Interactive Slide Deck (PDF.js)';
+            if (pdfDoc) renderPage(currentPage);
+        }
+    }
+
+    // Download once via XHR with live MB + % progress
+    function loadPdf() {
+        overlay.classList.remove('hidden');
+        spinner.style.display = 'block';
+        progressBar.style.display = 'block';
+        progressText.style.display = 'block';
+        retryBtn.style.display = 'none';
+        loadingText.textContent = 'Downloading weekly{{ weekly }}.pdf...';
+        progressFill.style.width = '0%';
+        progressText.textContent = '0%';
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', baseUrl, true);
+        xhr.responseType = 'arraybuffer';
+
+        xhr.onprogress = function(e) {
+            if (e.lengthComputable) {
+                var pct = (e.loaded / e.total) * 100;
+                progressFill.style.width = pct.toFixed(1) + '%';
+                progressText.textContent = fmtMB(e.loaded) + ' / ' + fmtMB(e.total) + ' (' + Math.round(pct) + '%)';
+            } else {
+                progressText.textContent = fmtMB(e.loaded) + ' downloaded...';
+            }
+        };
+
+        xhr.onload = function() {
+            if (xhr.status < 200 || xhr.status >= 300 || !xhr.response) {
+                showError('Unable to load PDF (HTTP ' + xhr.status + ').');
+                return;
+            }
+            var buf = xhr.response;
+            fileSizePill.textContent = fmtMB(buf.byteLength);
+            fileSizePill.style.display = 'inline-block';
+
+            // Create in-memory Blob BEFORE passing buffer to PDF.js worker (avoids detached ArrayBuffer!)
+            if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
+            var blob = new Blob([buf], { type: 'application/pdf' });
+            activeBlobUrl = URL.createObjectURL(blob);
+
+            if (!window.pdfjsLib) {
+                // Automatic graceful fallback if CDN unavailable
+                setNativeMode(true);
+                return;
+            }
+
+            loadingText.textContent = 'Opening slide deck...';
+            progressFill.style.width = '100%';
+
+            pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise.then(function(doc) {
+                pdfDoc = doc;
+                totalPages = doc.numPages;
+                currentPage = 1;
+                renderPage(1);
+            }).catch(function(err) {
+                console.error('PDF.js init error, falling back to Native PDF:', err);
+                setNativeMode(true);
+            });
+        };
+
+        xhr.onerror = function() {
+            showError('Network error while downloading PDF.');
+        };
+
+        xhr.send();
+    }
+
+    // Controls wiring
+    btnFirst.addEventListener('click', function() { goPage(1); });
+    btnPrev.addEventListener('click', function() { goPage(currentPage - 1); });
+    btnNext.addEventListener('click', function() { goPage(currentPage + 1); });
+    btnLast.addEventListener('click', function() { goPage(totalPages); });
+    edgePrev.addEventListener('click', function() { goPage(currentPage - 1); });
+    edgeNext.addEventListener('click', function() { goPage(currentPage + 1); });
+
+    pageInput.addEventListener('change', function() {
+        var val = parseInt(pageInput.value, 10);
+        if (!isNaN(val)) goPage(val);
+        pageInput.blur();
+    });
+    pageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            var val = parseInt(pageInput.value, 10);
+            if (!isNaN(val)) goPage(val);
+            pageInput.blur();
+        }
+    });
+
+    btnZoomIn.addEventListener('click', function() {
+        zoomMode = 'custom';
+        zoomFactor = Math.min(3.0, Math.round((zoomFactor + 0.25) * 100) / 100);
+        renderPage(currentPage);
+    });
+    btnZoomOut.addEventListener('click', function() {
+        zoomMode = 'custom';
+        zoomFactor = Math.max(0.5, Math.round((zoomFactor - 0.25) * 100) / 100);
+        if (Math.abs(zoomFactor - 1.0) < 0.05) { zoomMode = 'fit'; zoomFactor = 1.0; }
+        renderPage(currentPage);
+    });
+    btnFit.addEventListener('click', function() {
+        zoomMode = 'fit';
+        zoomFactor = 1.0;
+        renderPage(currentPage);
+    });
+
+    btnThumbs.addEventListener('click', function() {
+        var willOpen = !thumbRail.classList.contains('open');
+        thumbRail.classList.toggle('open', willOpen);
+        btnThumbs.classList.toggle('active', willOpen);
+        if (willOpen) ensureThumbnails();
+        setTimeout(function() { if (pdfDoc && !nativeMode) renderPage(currentPage); }, 60);
+    });
+
+    btnModeToggle.addEventListener('click', function() {
+        setNativeMode(!nativeMode);
+    });
+
+    btnFullscreen.addEventListener('click', function() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(function() {});
+        } else {
+            document.exitFullscreen().catch(function() {});
+        }
+    });
+
+    btnClose.addEventListener('click', function() { window.close(); });
+    retryBtn.addEventListener('click', loadPdf);
+
+    // Immediate Keyboard Navigation (no clicking inside PDF required!)
+    document.addEventListener('keydown', function(e) {
+        if (document.activeElement === pageInput) return;
+        if (e.key === 'f' || e.key === 'F') {
+            e.preventDefault();
+            btnFullscreen.click();
+            return;
+        }
+        if (nativeMode || !pdfDoc) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            goPage(currentPage + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            goPage(currentPage - 1);
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            goPage(1);
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            goPage(totalPages);
+        } else if (e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            btnZoomIn.click();
+        } else if (e.key === '-') {
+            e.preventDefault();
+            btnZoomOut.click();
+        } else if (e.key === '0') {
+            e.preventDefault();
+            btnFit.click();
+        }
+    });
+
+    // Mouse-wheel slide stepping when at Fit zoom
+    stage.addEventListener('wheel', function(e) {
+        if (nativeMode || !pdfDoc || (zoomMode !== 'fit' && zoomFactor > 1.02)) return;
+        e.preventDefault();
+        if (wheelLock) return;
+        wheelLock = true;
+        if (e.deltaY > 0) goPage(currentPage + 1);
+        else if (e.deltaY < 0) goPage(currentPage - 1);
+        setTimeout(function() { wheelLock = false; }, 160);
+    }, { passive: false });
+
+    // Click-drag panning when zoomed in
+    var isPanning = false, startX = 0, startY = 0, scrollL = 0, scrollT = 0;
+    stage.addEventListener('mousedown', function(e) {
+        if (!stage.classList.contains('can-pan') || e.button !== 0) return;
+        isPanning = true;
+        stage.classList.add('panning');
+        startX = e.clientX;
+        startY = e.clientY;
+        scrollL = stage.scrollLeft;
+        scrollT = stage.scrollTop;
+    });
+    window.addEventListener('mousemove', function(e) {
+        if (!isPanning) return;
+        stage.scrollLeft = scrollL - (e.clientX - startX);
+        stage.scrollTop = scrollT - (e.clientY - startY);
+    });
+    window.addEventListener('mouseup', function() {
+        if (!isPanning) return;
+        isPanning = false;
+        stage.classList.remove('panning');
+    });
+
+    // Instant resize re-render (ZERO re-download!)
+    var resizeTimer = null;
+    window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            if (!nativeMode && pdfDoc) {
+                renderPage(currentPage);
+            } else if (nativeMode && activeBlobUrl) {
+                mountNativeEmbed();
+            }
+        }, 120);
+    });
+
+    window.addEventListener('beforeunload', function() {
+        cancelPrefetch();
+        clearSlideCache();
+        if (activeBlobUrl) {
+            try { URL.revokeObjectURL(activeBlobUrl); } catch (e) {}
+        }
+    });
+
+    loadPdf();
+})();
+</script>
 </body>
 </html>

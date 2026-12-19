@@ -1,28 +1,321 @@
 {% extends "layout.html" %}
 {% block content %}
-<div class="intro-page" style="height:82vh;">
-  <br><h1 class="hero-header adjust-doc-boarder", style="text-align: center;">trades executed daily</h1><hr><br>
-  <div class="intro-inner-div" style="height:60vh;">
-    {% for post in posts.items %}
-      <div class="adjust-doc-border" style="border:1px solid black;background-image: linear-gradient(-45deg, #9ba6b1, white);">
-        <h3 class="teaser-title" style="background-color:transparent"><a style="color:black" href="{{ url_for('posts.post', post_id=post.id) }}">{{ post.teaser_title }}</a> <span class="teaser-details">{{ post.teaser_details }}</span></h3>
-        <img class= "teaser-pic doc-float-l" src="{{ post.teaser_img }}{% if img_versions and img_versions.get(post.id) %}?v={{ img_versions[post.id] }}{% endif %}">
-        <p class="teaser-content" style="font-size: 16px;"><br>{{ post.teaser_caption }}</p>
-        <div class="doc-clear"></div>
+<style>
+  /* Scoped strictly to .trades-v2 — matches intro.html & methods.html visual system */
+  .trades-v2 {
+    font-family: 'Roboto', Arial, 'Helvetica Neue', Helvetica, sans-serif;
+    color: #2b2f36;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  /* Midnightblue / steel summary bar */
+  .trades-v2 .tv2-summary {
+    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    color: #ffffff;
+    border: 1px solid #000;
+    border-radius: 6px;
+    padding: 16px 22px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .trades-v2 .tv2-summary-text {
+    max-width: 560px;
+    color: #e6ecf5;
+    font-size: 14px;
+  }
+  .trades-v2 .tv2-summary-text strong {
+    color: #ffffff;
+  }
+  .trades-v2 .tv2-kpi-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .trades-v2 .tv2-kpi {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 5px;
+    padding: 8px 14px;
+    min-width: 115px;
+    text-align: center;
+  }
+  .trades-v2 .tv2-kpi-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #cbd5db;
+  }
+  .trades-v2 .tv2-kpi-val {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  /* Weekly Trade Post Cards */
+  .trades-v2 .tv2-card {
+    border: 1px solid #000000;
+    border-radius: 5px;
+    background: #ffffff;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: box-shadow 0.15s ease;
+  }
+  .trades-v2 .tv2-card:hover {
+    box-shadow: 0 4px 14px rgba(25, 25, 112, 0.14);
+  }
+  .trades-v2 .tv2-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 18px;
+    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    border-bottom: 1px solid #333;
+  }
+  .trades-v2 .tv2-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .trades-v2 .tv2-card-head h3 {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .trades-v2 .tv2-card-head h3 a {
+    color: #191970;
+    text-decoration: none;
+  }
+  .trades-v2 .tv2-card-head h3 a:hover {
+    text-decoration: underline;
+    color: #0f172a;
+  }
+  .trades-v2 .tv2-date-badge {
+    display: inline-block;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    background: #191970;
+    color: #ffffff;
+    padding: 3px 9px;
+    border-radius: 12px;
+  }
+  .trades-v2 .tv2-open-btn {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #191970;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #191970;
+    border-radius: 4px;
+    padding: 4px 11px;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .trades-v2 .tv2-open-btn:hover {
+    background: #191970;
+    color: #ffffff;
+  }
+
+  .trades-v2 .tv2-card-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 20px;
+    background: #f8fafc;
+  }
+  .trades-v2 .tv2-thumb-link {
+    display: block;
+    flex-shrink: 0;
+    border: 1px solid #666;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #ffffff;
+    line-height: 0;
+  }
+  .trades-v2 .teaser-pic {
+    width: 292px;
+    height: 168px;
+    margin: 0;
+    display: block;
+    object-fit: cover;
+    transform: translateZ(0);
+  }
+  .trades-v2 .tv2-meta {
+    flex: 1 1 280px;
+    min-width: 220px;
+  }
+  .trades-v2 .tv2-caption {
+    font-size: 15px;
+    color: #374151;
+    margin: 0 0 12px;
+  }
+  .trades-v2 .tv2-submeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: #556070;
+  }
+  .trades-v2 .tv2-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 12px;
+    background: #e8ecf5;
+    color: #191970;
+    border: 1px solid #9ba6b1;
+  }
+
+  /* Pagination matching midnightblue theme */
+  .trades-v2 .tv2-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 22px 0 16px;
+    padding: 12px 14px;
+    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    border: 1px solid #333;
+    border-radius: 5px;
+  }
+  .trades-v2 .tv2-page-btn {
+    display: inline-block;
+    min-width: 38px;
+    text-align: center;
+    padding: 6px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid #191970;
+    background: rgba(255, 255, 255, 0.9);
+    color: #191970;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .trades-v2 .tv2-page-btn:hover {
+    background: #191970;
+    color: #ffffff;
+  }
+  .trades-v2 .tv2-page-btn.active {
+    background: #191970;
+    color: #ffffff;
+  }
+  .trades-v2 .tv2-page-btn.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .trades-v2 .tv2-ellipsis {
+    padding: 0 6px;
+    font-weight: 700;
+    color: #334155;
+  }
+</style>
+
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div trades-v2" style="height: 79vh;">
+    <br>
+    <span class="welcome-caption" style="margin-top: 10px;">Weekly Trade Logs</span>
+    <h1 class="hero-header" style="text-align: center;">Trades Executed Daily</h1>
+    <hr>
+
+    <!-- Summary Strip -->
+    <div class="tv2-summary">
+      <div class="tv2-summary-text">
+        <strong>Live Trading Journal &amp; Execution Archive:</strong> Select any trading week below to view its tabulated daily P&amp;L report,
+        equity curve, and full trade-by-trade chart PDF viewer.
       </div>
-      <br>
+      <div class="tv2-kpi-row">
+        <div class="tv2-kpi">
+          <div class="tv2-kpi-label">Total Weeks</div>
+          <div class="tv2-kpi-val">{{ posts.total }}</div>
+        </div>
+        <div class="tv2-kpi">
+          <div class="tv2-kpi-label">Page</div>
+          <div class="tv2-kpi-val">{{ posts.page }} / {{ posts.pages }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trade Cards -->
+    {% for post in posts.items %}
+      <div class="tv2-card">
+        <div class="tv2-card-head">
+          <div class="tv2-title-group">
+            <h3>
+              <a href="{{ url_for('posts.post', post_id=post.id) }}">{{ post.teaser_title }}</a>
+            </h3>
+            {% if post.teaser_details %}
+              <span class="tv2-date-badge">{{ post.teaser_details }}</span>
+            {% endif %}
+          </div>
+          <a class="tv2-open-btn" href="{{ url_for('posts.post', post_id=post.id) }}">View Report &rarr;</a>
+        </div>
+
+        <div class="tv2-card-body">
+          <a class="tv2-thumb-link" href="{{ url_for('posts.post', post_id=post.id) }}">
+            <img class="teaser-pic" src="{{ post.teaser_img }}{% if img_versions and img_versions.get(post.id) %}?v={{ img_versions[post.id] }}{% endif %}" alt="{{ post.teaser_title }}">
+          </a>
+          <div class="tv2-meta">
+            {% if post.teaser_caption and post.teaser_caption.strip() != '.' %}
+              <p class="tv2-caption">{{ post.teaser_caption }}</p>
+            {% endif %}
+            <div class="tv2-submeta">
+              <span class="tv2-pill">Posted {{ post.date_posted.strftime('%b %d, %Y') }}</span>
+              {% if post.teaser_wkid %}
+                <span class="tv2-pill">Week ID: {{ post.teaser_wkid }}</span>
+              {% endif %}
+              <span>Click card or image for tabulated P&amp;L &amp; trade charts</span>
+            </div>
+          </div>
+        </div>
+      </div>
     {% endfor %}
-    {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
-      {% if page_num %}
-        {% if posts.page == page_num %}
-          <a class="btn btn-primary btn-lg mb-8" href="{{ url_for('main.trades', page=page_num) }}">{{ page_num }}</a>
-        {% else %}
-          <a class="btn btn-outline-primary btn-lg mb-8" href="{{ url_for('main.trades', page=page_num) }}">{{ page_num }}</a>
-        {% endif %}
+
+    <!-- Pagination -->
+    <div class="tv2-pagination">
+      {% if posts.has_prev %}
+        <a class="tv2-page-btn" href="{{ url_for('main.trades', page=posts.prev_num) }}">&larr; Prev</a>
       {% else %}
-        ...
+        <span class="tv2-page-btn disabled">&larr; Prev</span>
       {% endif %}
-    {% endfor %}
+
+      {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+        {% if page_num %}
+          {% if posts.page == page_num %}
+            <a class="tv2-page-btn active" href="{{ url_for('main.trades', page=page_num) }}">{{ page_num }}</a>
+          {% else %}
+            <a class="tv2-page-btn" href="{{ url_for('main.trades', page=page_num) }}">{{ page_num }}</a>
+          {% endif %}
+        {% else %}
+          <span class="tv2-ellipsis">&hellip;</span>
+        {% endif %}
+      {% endfor %}
+
+      {% if posts.has_next %}
+        <a class="tv2-page-btn" href="{{ url_for('main.trades', page=posts.next_num) }}">Next &rarr;</a>
+      {% else %}
+        <span class="tv2-page-btn disabled">Next &rarr;</span>
+      {% endif %}
+    </div>
+
+    <br>
   </div>
 </div>
 {% endblock content %}

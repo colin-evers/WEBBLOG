@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Trading Methodology — Multi-Timeframe UniRenko Playbook (Draft)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Lobster+Two:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #191970;
+      --navy-dark: #0f172a;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--slate-800);
+      background: #eef2f6;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    /* Sticky Top Navigation (mirrors Flask WebBlog midnightblue header) */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-family: 'Lobster Two', cursive;
+      font-size: 26px;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+    }
+    .brand span {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.16);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 10px;
+      vertical-align: middle;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+    }
+
+    /* Main Page Shell */
+    .container {
+      max-width: 1240px;
+      margin: 26px auto 64px;
+      padding: 0 20px;
+    }
+
+    .draft-banner {
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      border: 1px solid #f59e0b;
+      border-left: 5px solid #d97706;
+      border-radius: 8px;
+      padding: 12px 18px;
+      margin-bottom: 22px;
+      font-size: 13.5px;
+      color: #78350f;
+    }
+    .draft-banner strong { color: #92400e; }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #191970 55%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 38px 40px 32px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+      margin-bottom: 28px;
+    }
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.18;
+    }
+    .hero p.lead {
+      margin: 0 0 24px;
+      max-width: 920px;
+      color: #dbeafe;
+      font-size: 15.5px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+    }
+    .kpi {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #bfdbfe;
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    /* Section Cards */
+    section.card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 30px 34px;
+      margin-bottom: 26px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .sec-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid var(--slate-100);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+    .sec-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--blue-bg);
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    h2 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.3px;
+    }
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+    h4 {
+      margin: 14px 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+    p { margin: 0 0 12px; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: var(--slate-100);
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--slate-200);
+    }
+
+    /* Badges & Swatches */
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+    .b-green { background: var(--green-bg); color: var(--green); }
+    .b-red   { background: var(--red-bg); color: var(--red); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-blue  { background: var(--blue-bg); color: var(--blue); }
+    .b-purple{ background: var(--purple-bg); color: var(--purple); }
+    .b-slate { background: var(--slate-100); color: var(--slate-700); }
+
+    .swatch {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      vertical-align: -3px;
+      margin-right: 6px;
+    }
+    .swatch-oval-price {
+      background: rgba(255, 218, 185, 0.45);
+      border: 2px dashed #b8860b;
+    }
+    .swatch-oval-vol {
+      background: rgba(250, 204, 21, 0.35);
+      border: 2px solid #475569;
+      box-shadow: inset 0 0 0 1px #fff;
+    }
+    .swatch-box {
+      border-radius: 2px;
+      background: rgba(15, 23, 42, 0.25);
+      border: 2px solid #475569;
+    }
+    .swatch-div-g {
+      border-radius: 2px;
+      height: 5px;
+      vertical-align: 2px;
+      background: #15803d;
+    }
+    .swatch-div-r {
+      border-radius: 2px;
+      height: 5px;
+      vertical-align: 2px;
+      background: #b91c1c;
+    }
+
+    /* Grids & Callouts */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin: 16px 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 20px;
+      margin: 16px 0;
+    }
+    .box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .box-accent-gold { border-top: 4px solid #d97706; }
+    .box-accent-green { border-top: 4px solid #16a34a; }
+    .box-accent-red { border-top: 4px solid #dc2626; }
+    .box-accent-blue { border-top: 4px solid #2563eb; }
+    .box-accent-purple { border-top: 4px solid #7c3aed; }
+
+    .callout {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      border-left: 4px solid var(--blue);
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+    .callout.warn {
+      border-left-color: #d97706;
+      background: #fffbeb;
+      color: #78350f;
+    }
+    .callout.danger {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+      color: #7f1d1d;
+    }
+    .callout.success {
+      border-left-color: #16a34a;
+      background: #f0fdf4;
+      color: #14532d;
+    }
+
+    .formula {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0 12px;
+      line-height: 1.55;
+    }
+    .formula .kw { color: #93c5fd; }
+    .formula .num { color: #fde047; }
+    .formula .cm { color: #94a3b8; }
+
+    /* Chart Figures & Interactive Zoom */
+    figure.chart-fig {
+      margin: 16px 0 22px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    figure.chart-fig img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+      transition: opacity 0.15s;
+    }
+    figure.chart-fig img:hover {
+      opacity: 0.94;
+    }
+    figure.chart-fig figcaption {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--slate-700);
+      border-top: 1px solid var(--slate-200);
+      background: #fff;
+    }
+    figure.chart-fig figcaption strong { color: var(--slate-900); }
+    .zoom-hint {
+      float: right;
+      font-size: 11.5px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      background: var(--slate-900);
+      color: #fff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 9px 12px;
+      border-top: 1px solid var(--slate-200);
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) { background: var(--slate-50); }
+    tbody tr:hover { background: #eff6ff; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+    .num-pos { color: var(--green); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .num-neg { color: var(--red); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+    /* Filter Bar for Audit Log */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .filter-btn {
+      border: 1px solid var(--slate-300);
+      background: #fff;
+      color: var(--slate-700);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--navy); color: var(--navy); }
+    .filter-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 23, 42, 0.92);
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 84vh;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .lightbox-cap {
+      margin-top: 14px;
+      color: #e2e8f0;
+      font-size: 14px;
+      max-width: 1000px;
+      text-align: center;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 26px;
+      color: #fff;
+      font-size: 36px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      user-select: none;
+    }
+    .lightbox-close:hover { color: #93c5fd; }
+
+    /* Accordion for indicator table */
+    details {
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 12px 16px;
+      background: var(--slate-50);
+      margin-top: 14px;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 14px;
+      user-select: none;
+    }
+
+    ul.clean-list {
+      margin: 8px 0 14px;
+      padding-left: 20px;
+    }
+    ul.clean-list li {
+      margin-bottom: 7px;
+    }
+
+    footer.doc-footer {
+      text-align: center;
+      color: var(--slate-500);
+      font-size: 12.5px;
+      margin-top: 32px;
+    }
+
+    @media (max-width: 720px) {
+      .hero { padding: 26px 22px; }
+      section.card { padding: 22px 18px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="top-nav">
+    <a class="brand" href="#top">EMINI Futures <span>Methods V2 Draft</span></a>
+    <div class="nav-links">
+      <a href="#architecture">1. Chart Architecture</a>
+      <a href="#signals">2. Signals &amp; Ovals</a>
+      <a href="#setups">3. Trade Setups &amp; ATM</a>
+      <a href="#style">4. Trade Style &amp; Risk</a>
+      <a href="#audit">5. Weekly121426 Audit (16 Trades)</a>
+      <a href="#refine">6. Refinement Notes</a>
+    </div>
+  </nav>
+
+  <div class="container" id="top">
+
+    <div class="draft-banner">
+      <strong>Illustration Platform (<code>dummy.html</code>):</strong> Built directly from reverse-engineering NinjaTrader 8 workspace
+      <code>0028_YM_NQ_ES (RTH) (RENKO) (VERSION J).xml</code>, all 22 custom C# indicator source files, the 6-contract ATM template,
+      and a complete slide-by-slide review of all <strong>77 pages (16 live trades)</strong> in <code>weekly121426.pdf</code> (Dec 14–18, 2026).
+      Click any chart screenshot to zoom full-screen. Once refined, this replaces <code>flaskblog/templates/methods.html</code>.
+    </div>
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-eyebrow">E-Micro Nasdaq-100 (MNQ) &bull; NinjaTrader 8 Multi-Timeframe UniRenko Methodology</div>
+      <h1>Multi-Timeframe UniRenko Order-Flow Scalping</h1>
+      <p class="lead">
+        A systematic, discretionary scalping framework built on three harmonically scaled <strong>2&times; UniRenko</strong> charts
+        (<code>20 / 40 / 80 UniRenko</code>), institutional <strong>absorption &amp; volume-surge oval markers</strong>,
+        zero-lag MACD divergences, dynamic support/resistance zones, congestion boxes, and modular <strong>6-contract MNQ bracket tranches</strong>
+        targeting +10pt and +20pt impulses primarily during cleaner Globex / Premarket Afterhours order flow.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Chart Hierarchy</div>
+          <div class="kpi-val">20 / 40 / 80</div>
+          <div class="kpi-sub">2&times; Harmonic UniRenko (MNQ)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Base ATM Unit</div>
+          <div class="kpi-val">6 MNQ (3+3)</div>
+          <div class="kpi-sub">+10pt T1 / +20pt T2 (BE+2)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Typical Deployment</div>
+          <div class="kpi-val">18 MNQ (3&times;)</div>
+          <div class="kpi-sub">Scales 6 &rarr; 12 &rarr; 18 &rarr; 24 &rarr; 30 cts</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Weekly121426 Audit</div>
+          <div class="kpi-val">+$5,463.40</div>
+          <div class="kpi-sub">16 Trades &bull; 5 Sessions &bull; ~92% Fills</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Workspace Stack</div>
+          <div class="kpi-val">22 Indicators</div>
+          <div class="kpi-sub">Custom NinjaScript + OrderFlow+</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: CHART ARCHITECTURE -->
+    <!-- =================================================================== -->
+    <section class="card" id="architecture">
+      <div class="sec-header">
+        <h2><span class="sec-num">01</span>Chart Architecture &amp; Indicator Stack</h2>
+        <span class="badge b-blue">Workspace: 0028_YM_NQ_ES (RTH) (RENKO) (VERSION J)</span>
+      </div>
+
+      <p>
+        The legacy Range Bar layout has been completely replaced by a <strong>three-window, side-by-side UniRenko workspace</strong> on MNQ.
+        Each window scales brick size, reversal threshold, and open offset by an exact <strong>2&times; harmonic multiple</strong>,
+        allowing you to read macro institutional structure on the right, intermediate swing validation in the center, and tick-accurate trigger
+        execution on the left &mdash; all sharing the exact same indicator grammar.
+      </p>
+
+      <div class="grid-3">
+        <div class="box box-accent-blue">
+          <span class="badge b-blue">Left Window &bull; Execution</span>
+          <h4>20 UniRenko &mdash; <code>T20 R96 O48</code></h4>
+          <ul class="clean-list">
+            <li><strong>Trend Brick:</strong> 20 ticks (<strong>5.00 pts</strong>)</li>
+            <li><strong>Reversal:</strong> 96 ticks (<strong>24.00 pts</strong>)</li>
+            <li><strong>Open Offset:</strong> 48 ticks (<strong>12.00 pts</strong>)</li>
+            <li><strong>Role:</strong> Entry triggers, resting <code>Buy STP / Sell STP</code> placement, absorption ovals, volume surges, and <code>AlignStopsToFurthest</code> (<code>Ctrl+Alt+L</code>).</li>
+            <li><strong>Secondary Tab:</strong> <code>Tracking</code> (3-min MNQ / MES / MYM correlation).</li>
+          </ul>
+        </div>
+
+        <div class="box box-accent-purple">
+          <span class="badge b-purple">Middle Window &bull; Structure</span>
+          <h4>40 UniRenko &mdash; <code>T40 R192 O96</code></h4>
+          <ul class="clean-list">
+            <li><strong>Trend Brick:</strong> 40 ticks (<strong>10.00 pts</strong>)</li>
+            <li><strong>Reversal:</strong> 192 ticks (<strong>48.00 pts</strong>)</li>
+            <li><strong>Open Offset:</strong> 96 ticks (<strong>24.00 pts</strong>)</li>
+            <li><strong>Role:</strong> Primary filter for swing direction, EMA cloud rejections, 50% Fib sweet-spot reclaims, intermediate congestion boxes, and 40U divergences / volume surges.</li>
+          </ul>
+        </div>
+
+        <div class="box box-accent-gold">
+          <span class="badge b-amber">Right Window &bull; Macro Context</span>
+          <h4>80 UniRenko &mdash; <code>T80 R384 O192</code></h4>
+          <ul class="clean-list">
+            <li><strong>Trend Brick:</strong> 80 ticks (<strong>20.00 pts</strong>)</li>
+            <li><strong>Reversal:</strong> 384 ticks (<strong>96.00 pts</strong>)</li>
+            <li><strong>Open Offset:</strong> 192 ticks (<strong>48.00 pts</strong>)</li>
+            <li><strong>Role:</strong> Multi-hour/multi-day trend regime, major S/R walls, weekly Volume Profile, daily pivots (<code>PP/R1/S1</code>), and macro divergence bottoms/tops.</li>
+            <li><strong>Secondary Tabs:</strong> <code>MNQ 1-Minute</code> &amp; <code>^NDX / ^SP500</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Visible &amp; Hidden Chart Panel Anatomy</h3>
+      <p>
+        Each UniRenko window actually runs <strong>five NinjaTrader panels</strong>, with Panels 1 and 4 intentionally compressed so their
+        calculations draw directly onto the Price Panel without cluttering vertical screen space:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Panel</th>
+              <th>Display State</th>
+              <th>Indicators Hosted</th>
+              <th>What You See on Screen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>Panel 0</strong></td>
+              <td><span class="badge b-green">Main Price Pane</span></td>
+              <td>
+                <code>stwMarkersSR</code>, <code>stwMarkersHiLo</code>, <code>stwMarkersCauseandEffect</code>,
+                <code>MACrossBuilder</code> (&times;5), <code>EMA</code> (13/21/34/55/89/200), <code>VWAP8</code>,
+                <code>NTSvePivots</code>, <code>CurrentDay/PriorDay OHL</code>, <code>OrderFlowVolumeProfile</code>,
+                <code>Fractals</code>, <code>UnirenkoPrice</code>, <code>BzvVerticalLineAtTimeV1</code> (&times;5),
+                <code>AlignStopsToFurthest</code> (20U)
+              </td>
+              <td>UniRenko bars, dashed pale-gold price ovals, white congestion boxes, green/red S/R zones, Fib EMA clouds, purple EMA200, cream VWAP8, pivots, Volume Profile, dark-green/red divergence lines, and green/red backdrop gradient.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Panel 1</strong></td>
+              <td><span class="badge b-slate">Compressed (Engine)</span></td>
+              <td><code>MACDZeroLagColors (7, 28, 7)</code> + 3&times; <code>GenericDivergenceIndicator (Nbars=3, 5, 7)</code></td>
+              <td>Projects dark-green (bullish) and dark-red (bearish) dash-dot divergence lines &amp; pivot dots directly onto Panel 0.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Panel 2</strong></td>
+              <td><span class="badge b-blue">Middle Sub-Pane</span></td>
+              <td><code>OrderFlowCumulativeDelta</code> (<code>DeltaType=UpDownTick</code>, <code>Period=Bar</code>)</td>
+              <td>Per-bar net buying vs. selling pressure histogram (green positive / red negative) with real-time numeric delta pill on the right axis.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Panel 3</strong></td>
+              <td><span class="badge b-amber">Bottom Sub-Pane</span></td>
+              <td><code>TimeMarker</code> (Volume + Absorption + Surge + Backdrop) + <code>VOLMA (9)</code></td>
+              <td>Directional Up/Down volume bars, yellow <code>VOLMA(9)</code> average line, white-outlined yellow Volume Surge ovals, and yellow dashed surge threshold line.</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>Panel 4</strong></td>
+              <td><span class="badge b-slate">Compressed (Engine)</span></td>
+              <td><code>TrainingWheels</code> (6-swing FIFO Renko congestion state machine)</td>
+              <td>Draws white-outlined dark congestion/consolidation rectangles onto Panel 0 until a swing breaks &gt;5 consecutive bricks.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="chart-fig">
+        <img src="flaskblog/static/img/MethodsV2/trade01_entry_3chart.png" alt="Three-chart UniRenko layout — Trade 1 entry on Monday Dec 14">
+        <figcaption>
+          <span class="zoom-hint">Click to Zoom</span>
+          <strong>Full 3-Chart Workspace in Action (Mon Dec 14, Trade 1 Entry &mdash; <code>weekly121426.pdf</code> p.3):</strong>
+          Left <code>20 UniRenko</code> shows entry (Long 18 MNQ @ 26437.75) with simultaneous pale-gold absorption oval + white-outlined green Volume Surge oval and all 3&times;6 ATM brackets;
+          Center <code>40 UniRenko</code> shows the dark-green bullish MACDZeroLag divergence off EMA200 &amp; green S/R support;
+          Right <code>80 UniRenko</code> confirms macro bullish trend above EMA200 &amp; VWAP8 with +577 green delta.
+        </figcaption>
+      </figure>
+
+      <details>
+        <summary>Expand Complete 22-Indicator Reference Table (Decoded from Workspace XML &amp; C# Source)</summary>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Indicator</th>
+                <th>Key Workspace Parameters</th>
+                <th>Visual Signature &amp; Exact Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>TimeMarker</code></td><td class="mono">AvgTimeMult=200%, MinTime=60s, AvgTimePer=4, AvgVolMult=226%, AvgVolPer=30, surge=10, fade=30, mult=1.15, GradMACD=7/28/7</td><td>4-in-1 engine: (1) yellow outline on slow bars, (2) dashed pale-gold <strong>Absorption oval</strong> on slow+high-vol bars, (3) white/yellow <strong>Volume Surge oval</strong> + dashed yellow line on bottom pane, (4) green/red <code>AggregateM</code> backdrop gradient.</td></tr>
+              <tr><td><code>stwMarkersCauseandEffect</code></td><td class="mono">VolumeAvg=15, MinVol=100, HighVolMult=3, CauseEffectMult=4, AutoTrail.wav</td><td>Draws dashed pale-gold oval on <strong>Wyckoff Cause &amp; No-Effect</strong> reversals (huge vol spike &ge;3&times; SMA15 &amp; &ge;4&times; next opposing bar).</td></tr>
+              <tr><td><code>GenericDivergenceIndicator</code> (&times;3)</td><td class="mono">Nbars=3, 5, 7; Input=MACDZeroLagColors(7,28,7)</td><td>Draws dark-green (bullish) &amp; dark-red (bearish) dash-dot divergence lines + dots onto price across short/medium/long pivot windows.</td></tr>
+              <tr><td><code>MACDZeroLagColors</code></td><td class="mono">Fast=7, Slow=28, Smooth=7, Accel=1</td><td>Zero-lag momentum oscillator (Big Mike ZLEMA MACD) feeding all 3 divergence detectors.</td></tr>
+              <tr><td><code>TrainingWheels</code></td><td class="mono">6-swing FIFO queue; breakout &gt; 5 bricks</td><td>Draws <strong>white-outlined congestion box</strong> when adjacent opposite swings cancel out; box terminates when price trends &gt;5 bricks.</td></tr>
+              <tr><td><code>stwMarkersSR</code></td><td class="mono">barsback=3, transparent=30%, opaque=40%</td><td>Dynamic shaded green support / red resistance zones. Transparent when formed, opaque when confirmed away, auto-erased when pierced.</td></tr>
+              <tr><td><code>stwMarkersHiLo</code></td><td class="mono">Nbars=5, FibLabel=true, HSLabel=true, PivotLabel=false</td><td>Tracks swing pivots, draws dynamic <strong>50% Fibonacci retracement ("sweet spot")</strong> once price retraces halfway, and flags S/R retests.</td></tr>
+              <tr><td><code>MACrossBuilder</code> (&times;5)</td><td class="mono">EMA5/SMA13 (50% cloud), EMA1/EMA21 (Dots), EMA13/34, 13/55, 13/89 (20% clouds)</td><td>Layered Fibonacci trend ribbons (blue/cool bullish, orange/warm bearish) plus green/red dots on Close crossing EMA21.</td></tr>
+              <tr><td><code>EMA</code> (&times;6 visible)</td><td class="mono">Periods: 13, 21, 34, 55, 89, 200 (5 &amp; 8 hidden)</td><td>Pure Fibonacci moving average ladder; thick purple <strong>EMA 200</strong> is a primary dynamic S/R barrier and structural stop anchor.</td></tr>
+              <tr><td><code>VWAP8</code></td><td class="mono">Session reset, Typical Price (H+L+C)/3</td><td>Cream-colored session VWAP acting as institutional fair-value magnet &amp; trend boundary.</td></tr>
+              <tr><td><code>OrderFlowCumulativeDelta</code></td><td class="mono">DeltaType=UpDownTick, Period=Bar</td><td>Middle sub-pane bar-by-bar delta histogram confirming whether buyers or sellers control each UniRenko brick.</td></tr>
+              <tr><td><code>OrderFlowVolumeProfile</code></td><td class="mono">VA=68%, Sessions (20U/40U), Weeks (80U)</td><td>Left-aligned translucent volume profile with Point of Control (POC) &amp; Value Area highlighting high-volume nodes.</td></tr>
+              <tr><td><code>NTSvePivots</code></td><td class="mono">Daily, CalcFromIntradayData</td><td>Sylvain Vervoort V-Trade Daily Pivots (<code>PP</code>, <code>R1–R3</code>, <code>S1–S3</code>, mid-pivots <code>R1M/S1M</code>).</td></tr>
+              <tr><td><code>CurrentDayOHLModified</code> / <code>PriorDayOHLCModified</code></td><td class="mono">ShowHigh=true, ShowLow=true</td><td>Horizontal session &amp; prior-day High/Low rails marking HOD/LOD rejection &amp; stop boundaries.</td></tr>
+              <tr><td><code>Fractals</code></td><td class="mono">Bill Williams 5-bar fractal</td><td>Small swing high/low dots pinpointing micro-pivots for stop placement and structure breaks.</td></tr>
+              <tr><td><code>UnirenkoPrice</code></td><td class="mono">ShowPrice=true, LineLength=2</td><td>Projects exact next UniRenko continuation tick and reversal tick right beside the live forming bar.</td></tr>
+              <tr><td><code>VOLMA</code></td><td class="mono">Period=9 (Panel 3)</td><td>Yellow 9-bar volume moving average overlay inside the bottom volume pane.</td></tr>
+              <tr><td><code>BzvVerticalLineAtTimeV1</code> (&times;5)</td><td class="mono">09:30, 10:00, 10:30, 11:00, 11:30 ET</td><td>Vertical time dividers marking key RTH 30-minute institutional rotation checkpoints (on 20U &amp; 40U).</td></tr>
+              <tr><td><code>AlignStopsToFurthest</code></td><td class="mono">Hotkey: Ctrl+Alt+L (on 20U)</td><td>Execution utility: snaps all active working <code>StopMarket</code> orders to the furthest stop (lowest for Long, highest for Short) while leaving targets untouched.</td></tr>
+              <tr><td><code>dayofweek</code> / <code>VolumeUpDown</code></td><td class="mono">Context labels &amp; 1-min tab volume</td><td>Displays weekday watermark on charts and up/down volume on the 1-minute reference tab.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: WHAT CAUSES A TRADE SIGNAL (OVALS & CONFLUENCE) -->
+    <!-- =================================================================== -->
+    <section class="card" id="signals">
+      <div class="sec-header">
+        <h2><span class="sec-num">02</span>What Causes a Trade Signal &mdash; Decoding the Highlighted Oval Bars</h2>
+        <span class="badge b-amber">Core Trigger Engine</span>
+      </div>
+
+      <p>
+        A trade signal is <strong>never a single isolated dot or line</strong>. It is a sequence where <strong>institutional effort shows up first</strong>
+        (via highlighted oval bars and divergences at a structural level), followed by <strong>directional confirmation</strong> (reclaiming/losing EMA200,
+        VWAP8, or the EMA cloud, breaking a congestion box, and aligning Order Flow Delta across 20U / 40U / 80U).
+      </p>
+
+      <h3>A. The Two Types of Highlighted Oval Bars (Three Exact Formulas)</h3>
+      <p>
+        Inspecting the NinjaScript source code reveals that the ellipses highlighted on your charts come from <strong>two distinct visual categories</strong>
+        powered by <strong>three exact mathematical triggers</strong>:
+      </p>
+
+      <div class="grid-2">
+        <div class="box box-accent-gold">
+          <h4><span class="swatch swatch-oval-price"></span>1. Dashed Pale-Gold Oval on PRICE Bars (Absorption / Exhaustion)</h4>
+          <p>
+            Drawn directly around a turning UniRenko candle on Panel 0 whenever <strong>either</strong> of two custom exhaustion detectors fires:
+          </p>
+          <p><strong>Trigger 1A &mdash; <code>TimeMarker</code> Absorption Bar:</strong></p>
+          <div class="formula"><span class="cm">// Step 1: Excessive Time -> paints YELLOW candle outline</span>
+barTime[0] &gt; <span class="num">2.00</span> * SMA(barTime, <span class="num">4</span>)[1]  <span class="kw">AND</span>  barTime[0] &gt; <span class="num">60s</span>
+<span class="cm">// Step 2: Excessive Volume + Excessive Time -> SeaGreen/IndianRed body + PRICE OVAL</span>
+Volume[0]  &gt; <span class="num">2.26</span> * SMA(Volume, <span class="num">30</span>)[1] <span class="kw">AND</span>  ExcessTimeAlreadyDrawn</div>
+          <p><strong>Trigger 1B &mdash; <code>stwMarkersCauseandEffect</code> (Wyckoff Effort vs. Result):</strong></p>
+          <div class="formula"><span class="cm">// Huge volume spike that immediately reverses on &le;25% volume (Alert: AutoTrail.wav)</span>
+Volume[1] &gt;= <span class="num">3</span> * SMA(Volume, <span class="num">15</span>)[1]  <span class="kw">AND</span>  Volume[1] &gt; <span class="num">100</span>
+<span class="kw">AND</span>  Volume[1] &gt;= <span class="num">4</span> * Volume[0]
+<span class="kw">AND</span>  (Bar[1] Down &amp; Bar[0] Up)  <span class="kw">OR</span>  (Bar[1] Up &amp; Bar[0] Down)</div>
+          <p style="margin-bottom:0;">
+            <strong>What it means in plain English:</strong> Passive institutional limit orders <em>absorbed</em> an aggressive wave of market orders.
+            Either a fixed-size UniRenko brick took abnormally long while soaking up &gt;2.26&times; normal volume (<strong>Absorption</strong>),
+            or a &ge;3&times; volume blast failed to continue and snapped back the opposite way on tiny volume (<strong>Cause &amp; No-Effect</strong>).
+            When this oval prints at a swing low/high, EMA cloud, or S/R zone &mdash; especially on <strong>both 20U and 40U simultaneously</strong>
+            (e.g., <code>p.31</code>) &mdash; it marks a high-probability inflection point.
+          </p>
+        </div>
+
+        <div class="box box-accent-green">
+          <h4><span class="swatch swatch-oval-vol"></span>2. White-Outlined Yellow Oval on VOLUME Pane (Volume Surge)</h4>
+          <p>
+            Drawn around a tall green or red bar in Panel 3 alongside a <strong>horizontal dashed yellow line</strong> by <code>TimeMarker.PaintVolumeSurgeBar()</code>:
+          </p>
+          <p><strong>Trigger 2 &mdash; Attack / Decay Volume Surge (<code>Alert1.wav</code>):</strong></p>
+          <div class="formula"><span class="cm">// Attack: new volume bar beats 10-bar max by &ge;15%</span>
+Volume[1] &gt; <span class="num">1.15</span> * MAX(Volume, <span class="num">10</span>)[2]
+<span class="cm">// Escalation during 30-bar Decay window:</span>
+Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="kw">within</span> <span class="num">30</span> bars)
+<span class="cm">// Otherwise expires after 30 bars and resets</span></div>
+          <p>
+            <strong>Context determines whether it is Ignition or Stopping Volume:</strong>
+          </p>
+          <ul class="clean-list" style="margin-bottom:0;">
+            <li><strong>Breakout Ignition (GO signal):</strong> A green Volume Surge oval firing as price breaks <em>above</em> a white congestion box, EMA200, or resistance shelf (<code>p.03</code>, <code>p.13</code>, <code>p.28</code>, <code>p.37</code>) &mdash; or a red Volume Surge oval breaking <em>below</em> support/cloud (<code>p.58</code>, <code>p.65</code>, <code>p.76</code>) &mdash; confirms institutional participation driving the impulse.</li>
+            <li><strong>Exhaustion / Stopping Climax (WARNING / FADE signal):</strong> A surge oval firing into overhead resistance / EMA200 after a stretched run with opposing divergence (<code>p.49</code>, <code>p.72</code>) warns the move is climaxing and about to snap back.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/zoom_20u_ovals_atm.png" alt="Zoomed 20 UniRenko showing Absorption Oval and Volume Surge Oval">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Zoom: Both Ovals Firing Together (20U, <code>p.03</code>):</strong>
+            Note the dashed pale-gold <strong>Absorption/Cause-Effect ovals</strong> on turning bars AND the <strong>white-outlined green Volume Surge oval</strong>
+            in the bottom pane crossing the yellow dashed line right as price breaks above purple EMA200, cream VWAP8, and the MA cloud.
+          </figcaption>
+        </figure>
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/zoom_40u_divergence.png" alt="Zoomed 40 UniRenko showing dark-green bullish MACDZeroLag divergence">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Zoom: Zero-Lag MACD Divergence + EMA200 + S/R (40U, <code>p.03</code>):</strong>
+            Dark-green dash-dot divergence line connects two lower price lows (both holding green <code>stwMarkersSR</code> support &amp; purple EMA200)
+            while <code>MACDZeroLagColors(7,28,7)</code> prints a higher low, setting up the 20U breakout.
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3>B. The Five Structural &amp; Momentum Confluence Filters</h3>
+      <div class="grid-3">
+        <div class="box">
+          <h4><span class="swatch swatch-div-g"></span><span class="swatch swatch-div-r"></span>Zero-Lag MACD Divergence</h4>
+          <p>
+            Three parallel <code>GenericDivergenceIndicator</code> instances (<code>Nbars=3, 5, 7</code>) watch <code>MACDZeroLagColors(7, 28, 7)</code>.
+            <strong>Dark-green dash-dot lines</strong> under price lows flag hidden buying strength (e.g., 80U macro bottom at <code>25907.75</code> on <code>p.18</code>);
+            <strong>dark-red dash-dot lines</strong> above highs flag fading rally momentum (e.g., 40U at <code>26169.25</code> on <code>p.42</code>, 80U at <code>27725.25</code> on <code>p.76</code>).
+          </p>
+        </div>
+        <div class="box">
+          <h4><span class="swatch swatch-box"></span><code>TrainingWheels</code> Congestion Box</h4>
+          <p>
+            White-outlined dark rectangle opens when consecutive opposite UniRenko swings net to <code>{-1, 0, +1}</code> with neither swing trending
+            (<code>&lt;6</code> bricks), and stays open until a directional breakout exceeds <strong>5 consecutive bricks</strong>.
+            Acts as a visual chop filter: trade the <em>rejection at box edges</em> or stage stop orders for the <em>breakout beyond the box</em>.
+          </p>
+        </div>
+        <div class="box">
+          <h4>Dynamic S/R, EMA Clouds &amp; Delta</h4>
+          <p>
+            <strong><code>stwMarkersSR</code></strong> paints green/red bands that solidify on rejection and vanish once broken.
+            <strong>Fibonacci EMA clouds</strong> (<code>5/13</code>, <code>13/34/55/89</code>), purple <strong>EMA200</strong>, cream <strong>VWAP8</strong>,
+            and <strong>50% Fib sweet spots</strong> define dynamic value. <strong>OrderFlow Cumulative Delta</strong> + the green/red <strong>Macro MACD backdrop</strong>
+            confirm that real aggressive order flow agrees with the setup.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/zoom_20u_congestion_box.png" alt="Zoomed 20 UniRenko showing TrainingWheels Congestion Box and Shakeout Absorption">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Zoom: Congestion Box + Shakeout Absorption (20U, <code>p.14</code>):</strong>
+            Price retraced ~29 pts back into the white <code>TrainingWheels</code> box, hit the yellow MA cloud, printed a
+            <strong>dashed pale-gold oval + fresh green Volume Surge oval</strong>, and launched straight to T2.
+          </figcaption>
+        </figure>
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/zoom_80u_macro_div.png" alt="Zoomed 80 UniRenko showing multi-hour bullish divergence at 25907.75">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Zoom: 80U Macro Bullish Divergence Bottom (80U, <code>p.18</code>):</strong>
+            Multi-hour dark-green dash-dot divergence + pale-gold absorption ovals at <code>25907.75</code> inside green S/R support
+            set the bullish directional bias for <em>six consecutive long trades</em> during Monday evening's session.
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="callout success">
+        <strong>Signal Confluence Rule of Thumb (Observed in <code>weekly121426</code>):</strong>
+        High-conviction entries stack <strong>at least 3–4 concurrent elements across timeframes</strong>:
+        (1) Higher-TF structure or divergence on <strong>40U/80U</strong>,
+        (2) <strong>Pale-gold absorption oval</strong> at a key level (S/R band, EMA200, VWAP8, MA cloud, or congestion box edge),
+        (3) <strong>Volume Surge oval</strong> + directional <strong>OrderFlow Delta</strong> alignment on 20U/40U, and
+        (4) Price reclaiming/losing the 20U EMA cloud &amp; EMA200 (or breaking a congestion box via resting stop order).
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: TRADE SETUPS & ATM EXECUTION -->
+    <!-- =================================================================== -->
+    <section class="card" id="setups">
+      <div class="sec-header">
+        <h2><span class="sec-num">03</span>Trade Setup Archetypes &amp; Execution Mechanics</h2>
+        <span class="badge b-green">4 Core Setups + 6-Lot ATM Bracket</span>
+      </div>
+
+      <p>
+        Across all 16 live trades in <code>weekly121426.pdf</code>, every single entry falls cleanly into one of <strong>four repeating setup archetypes</strong>:
+      </p>
+
+      <!-- Setup 1 -->
+      <h3>Setup 1: Higher-Timeframe Divergence + Absorption Reversal Breakout</h3>
+      <p>
+        <strong>Context:</strong> An extended move on <code>40U</code> or <code>80U</code> reaches a dynamic green/red <code>stwMarkersSR</code> zone,
+        purple <code>EMA200</code>, or prior swing extreme while printing a <strong>Zero-Lag MACD divergence line</strong> and one or more
+        <strong>pale-gold absorption ovals</strong>.<br>
+        <strong>Trigger:</strong> Wait for <code>20U</code> to break back across <code>EMA200</code>, <code>VWAP8</code>, and the fast EMA cloud
+        (ideally with a <code>40U</code> 50% Fib reclaim and a 20U Volume Surge oval).<br>
+        <strong>Examples in <code>weekly121426</code>:</strong> Mon Trade 1 (<code>p.02–05</code>, +$516.60), Mon Evening Trade 1 (<code>p.18–20</code>).
+      </p>
+      <figure class="chart-fig">
+        <img src="flaskblog/static/img/MethodsV2/trade04_macro_divergence.png" alt="Setup 1 — 80U Macro Divergence + 40U 50% Fib Reclaim + 20U Box Breakout">
+        <figcaption>
+          <span class="zoom-hint">Click to Zoom</span>
+          <strong>Setup 1 Pre-Entry Textbook (<code>p.18</code>):</strong>
+          80U multi-hour dark-green bullish divergence into <code>25907.75</code> + absorption ovals; 40U reclaims <code>50.00% Fib (26097.88)</code> &amp; MA cloud;
+          20U breaks out above the white congestion box, VWAP8, and EMA200.
+        </figcaption>
+      </figure>
+
+      <!-- Setup 2 -->
+      <h3>Setup 2: Congestion-Box Breakout via Resting Stop Orders (or Symmetrical Bracket)</h3>
+      <p>
+        <strong>Context:</strong> Price pauses and coils inside a white <code>TrainingWheels</code> congestion box or beneath a clean multi-touch
+        resistance/support rail.<br>
+        <strong>Trigger:</strong> Rather than guessing inside chop, stage <strong>3&times; <code>6 Buy STP</code></strong> just above the box/triple-top
+        or <strong>3&times; <code>6 Sell STP</code></strong> just below the support shelf &mdash; or stage <strong>both sides symmetrically</strong>
+        when direction is unresolved (<code>p.68</code>) so the market proves direction before filling. Confirm with a Volume Surge oval on the breakout bar.<br>
+        <strong>Examples in <code>weekly121426</code>:</strong> Mon Trade 3 (<code>p.11–16</code>), Mon Evening Trade 6 (<code>p.36–40</code>),
+        Tue Shorts (<code>p.53–58</code>), Wed Bracket Breakout Long (<code>p.68–71</code>).
+      </p>
+      <div class="grid-2">
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/trade06_breakout_atm.png" alt="Setup 2 — Buy Stop Breakout above Triple Top and 40U Box">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Buy-Stop Breakout + Structural ATM Stop (<code>p.37</code>):</strong>
+            3&times; <code>6 Buy STP</code> triggered @ <code>26157.25</code> above the triple-top &amp; 40U box on a 20U green Volume Surge oval.
+            Standard -18pt ATM stop (<code>26139.25</code>) sat directly on broken resistance (<code>26138.25</code>).
+          </figcaption>
+        </figure>
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/trade11_short_sellstp.png" alt="Setup 2 — Sell Stop Breakdown Staged">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Sell-Stop Breakdown Staging (<code>p.53</code>):</strong>
+            Following EMA200/40U-cloud rejection, 3&times; <code>6 Sell STP</code> staged cleanly @ <code>26042.00</code> below micro-support
+            with 20U delta <code>-146</code> and 80U delta <code>-1007</code> &mdash; resulting in a clean full T1+T2 win by <code>p.56</code>.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="grid-2">
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/trade15_bracket_staged.png" alt="Symmetrical Breakout Bracket Staged — p.68">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Symmetrical Two-Way Bracket Staged (<code>p.68</code>):</strong>
+            3&times; <code>6 Buy STP</code> @ <code>26578.50</code> (above 20U EMA200/cloud) &amp; 3&times; <code>6 Sell STP</code> @ <code>26516.75</code>
+            (below green S/R low) framing a 20U bullish divergence + absorption bounce.
+          </figcaption>
+        </figure>
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/trade15_bracket_filled.png" alt="Symmetrical Breakout Bracket Triggered Long — p.69">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Upside Breakout Triggered (<code>p.69</code>):</strong>
+            Filled Long 18 cts @ <code>26578.75</code> with 80U delta surging to <code>+1101</code>; stops tucked structurally under the <code>26520</code> low
+            (<code>26513.00</code>), hitting both T1 &amp; T2 within 4 minutes (<code>p.71</code>).
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Setup 3 -->
+      <h3>Setup 3: Pullback Absorption Continuation &amp; Multi-Tranche Scale-In</h3>
+      <p>
+        <strong>Context:</strong> The 40U and 80U charts are already trending cleanly (greenish or reddish backdrop, aligned MA clouds).
+        Price pulls back into the <code>20U/40U</code> EMA cloud, <code>VWAP8</code>, or <code>EMA200</code>.<br>
+        <strong>Trigger:</strong> Pullback prints a <strong>dashed pale-gold absorption oval</strong> (highest conviction when appearing simultaneously on
+        <strong>both 20U and 40U</strong>) or a flush-reversal green/red Volume Surge oval, followed by delta flipping back with the trend.
+        Used both for fresh continuation entries AND for <strong>scaling in additional 6-lot tranches</strong> on a higher-low dip.<br>
+        <strong>Examples in <code>weekly121426</code>:</strong> Mon Trade 2 (<code>p.07–10</code>), Mon Evening Scale-In to 24 cts (<code>p.22</code>),
+        Mon Evening Flush-Reversal + Higher-Low Scale-In to 30 cts (<code>p.28–35</code>, 100% full win across all 30 contracts).
+      </p>
+      <div class="grid-2">
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/trade05_flush_reversal.png" alt="Setup 3 — Flush below congestion box with 20U Surge + 40U Absorption Oval">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Flush-Reversal Setup (<code>p.28</code>):</strong>
+            Sharp sweep below 20U box to <code>26058.50</code> prints a <strong>40U pale-gold absorption oval</strong> at the low and snaps back above
+            20U EMA200/VWAP8 on a massive <strong>20U green Volume Surge oval</strong> &mdash; launching an 18-lot entry @ <code>26106.25</code>.
+          </figcaption>
+        </figure>
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/trade05_dual_oval_scalein.png" alt="Setup 3 — Simultaneous 20U & 40U Absorption Ovals Scale-In to 30 contracts">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Dual-Timeframe Oval Scale-In to 30 MNQ (<code>p.31</code>):</strong>
+            Higher-low pullback to <code>26076</code> prints <strong>dashed pale-gold absorption ovals on BOTH 20U and 40U simultaneously</strong>.
+            Added +12 cts (2 tranches @ <code>26100.75</code>) on top of 18 cts; all 30 contracts filled T1 &amp; T2 by <code>p.35</code>.
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Setup 4 -->
+      <h3>Setup 4: Macro Double-Top / HOD Rejection &amp; 3-Timeframe Momentum Breakdown</h3>
+      <p>
+        <strong>Context:</strong> Multi-swing bearish divergence forms across <code>20U/40U/80U</code> into HOD / 100% Fib / upper congestion box ceiling,
+        followed by a break below <code>VWAP8</code> and the EMA cloud.<br>
+        <strong>Trigger:</strong> Lower-high rejection under the falling EMA cloud / red S/R zone (often marked by a pale-gold oval), confirmed by
+        <strong>red Volume Surge ovals on 20U &amp; 40U</strong> and <strong>all three chart deltas flipping negative simultaneously</strong>.<br>
+        <strong>Examples in <code>weekly121426</code>:</strong> Mon Late Short (<code>p.42–45</code>), Wed Afterhours 24-lot Short (<code>p.63–67</code>, +$685.30),
+        Fri Overnight 18-lot Short (<code>p.73–77</code>, +$515.10).
+      </p>
+      <figure class="chart-fig">
+        <img src="flaskblog/static/img/MethodsV2/trade16_3tf_breakdown.png" alt="Setup 4 — 3-Timeframe Bearish Momentum Breakdown on Friday Dec 18">
+        <figcaption>
+          <span class="zoom-hint">Click to Zoom</span>
+          <strong>Textbook 3-Timeframe Breakdown (Fri Dec 18, <code>p.76</code>):</strong>
+          80U multi-swing bearish divergence off Thursday's <code>27725.25</code> high flips delta negative (<code>-140</code>);
+          40U breaks EMA200 on a massive red Volume Surge oval (<code>-599</code> delta);
+          20U breaks down out of its white congestion box on a simultaneous red Volume Surge oval (<code>-92</code> delta) straight into T2.
+        </figcaption>
+      </figure>
+
+      <!-- ATM Execution Engine -->
+      <h3>Exact Order Execution Engine (ATM Bracket + Stop Aligner)</h3>
+      <div class="grid-2">
+        <div class="box box-accent-blue">
+          <h4>ATM Template: <code>NQ 6 CONTRACT SCALP WITH BREAK EVEN STOP VERSSION 3.0</code></h4>
+          <div class="table-wrap" style="margin:10px 0;">
+            <table>
+              <thead>
+                <tr><th>Leg</th><th>Qty</th><th>Target</th><th>Default Stop</th><th>Auto Stop Rule</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Bracket 1 (Scalp)</strong></td>
+                  <td class="mono">3 MNQ</td>
+                  <td class="mono">+40 ticks (+10.00 pts)</td>
+                  <td class="mono">-72 ticks (-18.00 pts)</td>
+                  <td>Fixed</td>
+                </tr>
+                <tr>
+                  <td><strong>Bracket 2 (Runner)</strong></td>
+                  <td class="mono">3 MNQ</td>
+                  <td class="mono">+80 ticks (+20.00 pts)</td>
+                  <td class="mono">-72 ticks (-18.00 pts)</td>
+                  <td><strong>Auto-BE +2 ticks</strong> triggered at +40 ticks</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:13px; margin-bottom:0;">
+            <strong>Standard 3-Tranche Deployment (18 MNQ):</strong> 9 cts @ +10 pts ($180) + 9 cts @ +20 pts ($360) =
+            <strong>+$540.00 gross (~$510–$517 net after commissions)</strong> per completed full cycle.
+          </p>
+        </div>
+
+        <div class="box box-accent-purple">
+          <h4>Multi-Tranche Stop Unification: <code>AlignStopsToFurthest</code></h4>
+          <p>
+            Running on the <code>20 UniRenko</code> execution chart via hotkey <strong><code>Ctrl + Alt + L</code></strong>:
+          </p>
+          <ul class="clean-list" style="margin-bottom:0;">
+            <li>Scans all working <code>StopMarket</code> / <code>StopLimit</code> orders for MNQ while keeping every profit-target <code>Limit</code> order strictly untouched.</li>
+            <li>For <strong>Longs</strong>, aligns every Sell Stop to the <strong>lowest</strong> active stop price; for <strong>Shorts</strong>, aligns every Buy Stop to the <strong>highest</strong> active stop price.</li>
+            <li>Enables rapid scaling (3–5 tranches at staggered fills) with a single unified structural invalidation line.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: TRADE STYLE & RISK PROFILE -->
+    <!-- =================================================================== -->
+    <section class="card" id="style">
+      <div class="sec-header">
+        <h2><span class="sec-num">04</span>Trade Style &amp; Empirical Risk Profile</h2>
+        <span class="badge b-purple">Derived from All 16 Live Trades</span>
+      </div>
+
+      <p>
+        Reviewing the live executions in <code>weekly121426.pdf</code> alongside the Post #395 P&amp;L ledger reveals five defining traits
+        of your actual trading style &mdash; including both its edge and the specific risk discipline it requires:
+      </p>
+
+      <div class="grid-2">
+        <div class="box box-accent-green">
+          <h4>1. High-Probability Mean-Target Scalping</h4>
+          <p>
+            Rather than trying to capture multi-hundred-point swings, every trade harvests repeatable <strong>+10 pt and +20 pt MNQ bursts</strong>
+            (just 2–6 continuation bricks on 20 UniRenko). Typical hold times are <strong>30 seconds to 15 minutes</strong> (with outlier
+            pullback holds up to ~30–48 minutes). Across <code>weekly121426</code>, <strong>16 of 16 trades filled T1 (100%)</strong> and
+            <strong>12 of 16 filled full T2</strong> (2 closed early via <code>clsout</code>, 2 partial runner stop-outs).
+          </p>
+        </div>
+
+        <div class="box box-accent-amber">
+          <h4>2. Globex / Premarket Afterhours Edge</h4>
+          <p>
+            Every single trade in <code>weekly121426</code> was executed during <strong>PREMARKET AFTERHOURS</strong>
+            (<code>18:04–20:15 ET</code> Asian/Globex open and <code>00:24–03:00 ET</code> overnight/pre-London), deliberately avoiding the
+            violent algorithmic whipsaw of the 09:30 ET RTH cash open. Overnight MNQ liquidity moves in smoother UniRenko waves where
+            absorption ovals and 10/20pt scalp brackets resolve cleanly.
+          </p>
+        </div>
+
+        <div class="box box-accent-blue">
+          <h4>3. Session-Level Directional Alignment</h4>
+          <p>
+            You commit firmly to the session's dominant <code>40U/80U</code> bias instead of flipping back and forth in chop:
+            Monday overnight = <strong>3/3 Longs</strong>; Monday evening = <strong>6/6 Longs</strong> (riding the 80U <code>25907.75</code> divergence);
+            Tuesday evening = <strong>4/4 Shorts</strong>; Friday overnight = <strong>Short</strong>. Direction only flipped mid-session on Wednesday
+            (<code>p.68–71</code>) after clear 20U bullish divergence + absorption + EMA200 breakout.
+          </p>
+        </div>
+
+        <div class="box box-accent-purple">
+          <h4>4. Three-Mode Discretionary Runner Management</h4>
+          <ul class="clean-list" style="margin-bottom:0;">
+            <li><strong>Mode A &mdash; Auto-BE+2 Lock:</strong> Left untouched when momentum is vertical and the initial -18pt stop sits cleanly on broken S/R (<code>p.38</code>, <code>p.55</code>, <code>p.60</code>).</li>
+            <li><strong>Mode B &mdash; Structural Breathing Room:</strong> Manually overrides Auto-BE+2 after T1 fills, keeping runner stops behind EMA200, the MA cloud, or HOD/LOD to survive normal retest noise (<code>p.04</code>, <code>p.13</code>, <code>p.33</code>, <code>p.66</code>).</li>
+            <li><strong>Mode C &mdash; Discretionary Closeout (<code>clsout</code>):</strong> Manually flattens remaining runners before T2 if opposing divergence/absorption appears (Mon Trade 6, Tue Trade 4).</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>5. Active Structural Stop Widening &mdash; The Asymmetric Risk/Reward Reality</h3>
+      <p>
+        One of the most important empirical patterns across all 76 chart slides is how stops are actually managed vs. the ATM default.
+        While the ATM initializes stops at <strong>-18 pts</strong>, on roughly <strong>75% of trades</strong> you proactively widen and align stops
+        to <strong>-40 to -66 pts</strong> so they rest outside genuine structural invalidation (below/above 20U EMA200, VWAP8, 40U MA cloud,
+        congestion box, or HOD/LOD).
+      </p>
+
+      <div class="grid-2">
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/trade14_stop_management.png" alt="Active stop widening above HOD on Wednesday Short — p.66">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Where Structural Stops Pay Off (Wed Short, <code>p.66</code>):</strong>
+            After T1 filled (12/24 cts banked), price bounced to <code>26612</code> inside a 20U chop box. Raising the 4 remaining stops to
+            <code>26659.25</code> (just above HOD <code>26655.50</code>) survived the squeeze; price rejected VWAP8/red S/R and hit T2 @ <code>26565.25</code> on <code>p.67</code>.
+          </figcaption>
+        </figure>
+        <figure class="chart-fig">
+          <img src="flaskblog/static/img/MethodsV2/trade11_short_be_runner.png" alt="Clean Auto-BE+2 runner management on Tuesday Short — p.55">
+          <figcaption>
+            <span class="zoom-hint">Click to Zoom</span>
+            <strong>Contrast: Clean Auto-BE+2 Protection (Tue Short, <code>p.55</code>):</strong>
+            When 20U, 40U, and 80U deltas are all red (<code>-16 / -39 / -64</code>) in a clean breakdown, letting Auto-BE+2 snap stops to
+            <code>26041.50</code> creates a risk-free runner directly into T2 @ <code>26022.00</code> (<code>p.56</code>).
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="callout warn">
+        <strong>Key Risk Discipline Note (Asymmetry Check):</strong>
+        Widening stops to 40–65 pts while targeting +10/+20 pts produces an asymmetric ~<strong>2.5:1 to 3:1 risk-to-reward ratio per trade</strong>.
+        That approach thrives at an <strong>85–95%+ win rate</strong> (turning 25–30 pt MNQ noise sweeps like <code>p.14</code>, <code>p.30</code>,
+        and <code>p.66</code> into full winners), <em>provided</em> two hard guardrails hold:
+        (1) <strong>never widen a stop after a brand-new opposing absorption oval + higher-TF divergence prints against your runner</strong>
+        (note <code>p.26–27</code>, where dragging a 6-lot runner stop down from BE <code>26103.50</code> to <code>26070.75</code> after a fresh 20U top oval
+        and 40U bearish divergence caused the week's largest single drawdown of <code>-$483.60</code>), and
+        (2) cap maximum scale-in exposure when macro 80U structure breaks.
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: COMPLETE WEEKLY121426 TRADE AUDIT LOG -->
+    <!-- =================================================================== -->
+    <section class="card" id="audit">
+      <div class="sec-header">
+        <h2><span class="sec-num">05</span>Complete <code>weekly121426.pdf</code> Trade-by-Trade Audit (All 16 Trades)</h2>
+        <span class="badge b-green">Cross-Referenced with Post #395 Ledger</span>
+      </div>
+
+      <p>
+        Every trade executed during the 3rd Week of December (<code>12/14/26–12/18/26</code>) mapped to its exact PDF slide range,
+        setup archetype, trigger confluence, and stop/target management. Use the day filters below to isolate sessions:
+      </p>
+
+      <div class="filter-bar" id="dayFilters">
+        <button class="filter-btn active" data-day="ALL">All 5 Sessions (16 Trades)</button>
+        <button class="filter-btn" data-day="MON_AM">Mon Overnight (3)</button>
+        <button class="filter-btn" data-day="MON_PM">Mon Evening (6)</button>
+        <button class="filter-btn" data-day="TUE">Tue Evening (4)</button>
+        <button class="filter-btn" data-day="WED">Wed Afterhours (2)</button>
+        <button class="filter-btn" data-day="FRI">Fri Overnight (1)</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tradeAuditTable">
+          <thead>
+            <tr>
+              <th>Session / #</th>
+              <th>PDF Pages</th>
+              <th>Time (ET)</th>
+              <th>Dir / Qty</th>
+              <th>Setup Archetype</th>
+              <th>Key Signals (20U / 40U / 80U)</th>
+              <th>Stop / Runner Mgmt</th>
+              <th>Targets</th>
+              <th>Cum. Net</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Session 1: Mon Dec 14 Overnight -->
+            <tr data-day="MON_AM">
+              <td><strong>Mon AM #1</strong></td>
+              <td class="mono">p.02–06</td>
+              <td class="mono">01:38–01:40</td>
+              <td><span class="badge b-green">L 18</span></td>
+              <td>Setup 1: Div + Absorption</td>
+              <td>20U pale-gold oval + green Vol Surge breaking EMA200/VWAP8; 40U bullish MACD div off EMA200 &amp; green S/R; 80U +577 delta.</td>
+              <td>Init -18pt (26419.75) &rarr; raised to 26425.75 (-12pt, above EMA200) after T1.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$516.60</td>
+            </tr>
+            <tr data-day="MON_AM">
+              <td><strong>Mon AM #2</strong></td>
+              <td class="mono">p.07–10</td>
+              <td class="mono">01:42–02:06</td>
+              <td><span class="badge b-green">L 18</span></td>
+              <td>Setup 3: Trend Continuation</td>
+              <td>20U/40U bullishly fanned MA clouds above VWAP8 &amp; EMA200; 80U +1270 delta; pullback near T2 printed 20U pale-gold oval.</td>
+              <td>Widened stop to 26419.50 (-50pt, under EMA200/VWAP8); held untouched through 12pt dip.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$1,030.20</td>
+            </tr>
+            <tr data-day="MON_AM">
+              <td><strong>Mon AM #3</strong></td>
+              <td class="mono">p.11–17</td>
+              <td class="mono">02:45–03:00</td>
+              <td><span class="badge b-green">L 18</span></td>
+              <td>Setup 2: Box Buy-Stop</td>
+              <td>3&times; <code>6 Buy STP</code> above 20U white box (26509); 40U green Vol Surge on p.13; 29pt dip hit 20U yellow cloud w/ oval + Vol Surge (p.14).</td>
+              <td>Widened to 26448.75 (-60.5pt) &rarr; 26455 after T1; survived -29pt shakeout into T2.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$1,540.80</td>
+            </tr>
+
+            <!-- Session 2: Mon Dec 14 Evening -->
+            <tr data-day="MON_PM">
+              <td><strong>Mon PM #1</strong></td>
+              <td class="mono">p.18–20</td>
+              <td class="mono">18:16–18:23</td>
+              <td><span class="badge b-green">L 6</span></td>
+              <td>Setup 1: Macro Div Reversal</td>
+              <td>80U multi-hour bullish div @ 25907.75 + absorption ovals; 40U 50% Fib reclaim; 20U box + EMA200 breakout + green Vol Surge (p.20).</td>
+              <td>First tranche of 18-lot entry; stops wide at 26059 &rarr; 26062.50 under EMA200.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$169.70</td>
+            </tr>
+            <tr data-day="MON_PM">
+              <td><strong>Mon PM #2</strong></td>
+              <td class="mono">p.21–24</td>
+              <td class="mono">18:37–18:45</td>
+              <td><span class="badge b-green">L 18</span></td>
+              <td>Setup 3: Dip Scale-In</td>
+              <td>Dip into 20U EMA200/cloud &amp; 40U VWAP8 printed pale-gold absorption ovals on both 20U &amp; 40U + 20U green Vol Surge (p.22).</td>
+              <td>Scaled +18 cts onto open 6-ct runner; aligned all stops at 26062.50 &rarr; 26050.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$679.80</td>
+            </tr>
+            <tr data-day="MON_PM">
+              <td><strong>Mon PM #3</strong></td>
+              <td class="mono">p.19–27</td>
+              <td class="mono">18:16–19:05</td>
+              <td><span class="badge b-green">L 12</span></td>
+              <td>Runner Hold (from #1)</td>
+              <td>Remaining 2 tranches from 18:16 entry missed 26139 T2 by 5.75 pts; 20U top oval + 40U bearish div printed at 26133.25 (p.26).</td>
+              <td>Dragged runner stop from BE (26103.50) down to 26070.75; stopped out on flush (DD -$483.60).</td>
+              <td><span class="badge b-red">T1 / 2/3 StpOut</span></td>
+              <td class="num-pos">+$196.20</td>
+            </tr>
+            <tr data-day="MON_PM">
+              <td><strong>Mon PM #4</strong></td>
+              <td class="mono">p.31–34</td>
+              <td class="mono">19:22–19:29</td>
+              <td><span class="badge b-green">L 12</span></td>
+              <td>Setup 3: Dual-Oval Scale-In</td>
+              <td>Higher-low pullback (26076) printed <strong>simultaneous pale-gold ovals on 20U &amp; 40U</strong> + green delta across all 3 charts (p.31).</td>
+              <td>2&times;6 tranches added @ 26100.75; stops at 26062.75 &rarr; BE+2 &rarr; 26070.75 breathing room.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$536.10</td>
+            </tr>
+            <tr data-day="MON_PM">
+              <td><strong>Mon PM #5</strong></td>
+              <td class="mono">p.28–35</td>
+              <td class="mono">19:11–19:30</td>
+              <td><span class="badge b-green">L 18</span></td>
+              <td>Setup 3: Flush Reversal</td>
+              <td>Sweep below 20U box to 26058.50 printed 40U pale-gold oval + explosive 20U green Vol Surge reclaiming EMA200/VWAP8 (p.28–29).</td>
+              <td>Widened -18pt stop to 26055.50 (below flush low) on p.30; gave runner room @ 26101 into T2.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$1,046.70</td>
+            </tr>
+            <tr data-day="MON_PM">
+              <td><strong>Mon PM #6</strong></td>
+              <td class="mono">p.36–41</td>
+              <td class="mono">19:33–19:33</td>
+              <td><span class="badge b-green">L 18</span></td>
+              <td>Setup 2: Triple-Top Buy-Stop</td>
+              <td>3&times; <code>6 Buy STP</code> @ 26157.25 broke 26138 triple-top &amp; 40U box on 1813-ct green Vol Surge oval (p.37); all 3 charts green.</td>
+              <td>Kept exact -18pt stop (26139.25 = broken resistance); Auto-BE+2 @ 26157.75 / manual closeout on stall.</td>
+              <td><span class="badge b-amber">T1 / ClsOut</span></td>
+              <td class="num-pos">+$1,188.30</td>
+            </tr>
+
+            <!-- Session 3: Tue Dec 15 Evening -->
+            <tr data-day="TUE">
+              <td><strong>Tue PM #1</strong></td>
+              <td class="mono">p.42–45</td>
+              <td class="mono">18:05–18:07</td>
+              <td><span class="badge b-red">S 12</span></td>
+              <td>Setup 4: Div Breakdown</td>
+              <td>40U extended dark-red bearish div into 26169.25; 20U breakdown below EMA200/VWAP8 w/ tall red Vol Surge oval &amp; pullback pale-gold oval.</td>
+              <td>Scaled to 18 cts w/ stops aligned @ 26072.25; Auto-BE+2 engaged @ 26038.25 into T2.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$339.40</td>
+            </tr>
+            <tr data-day="TUE">
+              <td><strong>Tue PM #2</strong></td>
+              <td class="mono">p.48–52</td>
+              <td class="mono">18:04–18:08</td>
+              <td><span class="badge b-red">S 6</span></td>
+              <td>Setup 3: EMA200 / Cloud Reject</td>
+              <td>MNQ 03-27 rollover; bounce into 20U EMA200 (26140) + falling 40U EMA cloud + 20U red Vol Surge oval in bearish 80U downtrend (p.49).</td>
+              <td>Stops aligned right above 20U EMA200 (26139.75); 15/18 filled, final runner BE stopout @ 26121.50.</td>
+              <td><span class="badge b-amber">T1 / 1/3 StpOut</span></td>
+              <td class="num-pos">+$333.10</td>
+            </tr>
+            <tr data-day="TUE">
+              <td><strong>Tue PM #3</strong></td>
+              <td class="mono">p.53–56</td>
+              <td class="mono">18:19–18:22</td>
+              <td><span class="badge b-red">S 18</span></td>
+              <td>Setup 2: Sell-Stop Breakdown</td>
+              <td>3&times; <code>6 Sell STP</code> @ 26042.00 after pale-gold oval peak &amp; break below all clouds; 20U delta -146, 80U delta -1007 (p.53–54).</td>
+              <td>Widened init stop to 26073.50 above 20U cloud; Auto-BE+2 @ 26041.50 on T1 fill straight into T2.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$842.20</td>
+            </tr>
+            <tr data-day="TUE">
+              <td><strong>Tue PM #4</strong></td>
+              <td class="mono">p.57–62</td>
+              <td class="mono">18:30–18:31</td>
+              <td><span class="badge b-red">S 18</span></td>
+              <td>Setup 2: Sell-Stop Continuation</td>
+              <td>3&times; <code>6 Sell STP</code> @ 26012.00 on lower-high cloud rejection + fresh 20U red Vol Surge oval (p.58) &amp; 80U box breakdown. *(20U bullish div warning).*</td>
+              <td>Widened init stop to 26053.25; tightened straight to BE (26011.50) after T1 fill to protect vs. bounce.</td>
+              <td><span class="badge b-amber">T1 / ClsOut</span></td>
+              <td class="num-pos">+$1,022.80</td>
+            </tr>
+
+            <!-- Session 4: Wed Dec 16 Afterhours -->
+            <tr data-day="WED">
+              <td><strong>Wed PM #1</strong></td>
+              <td class="mono">p.63–67</td>
+              <td class="mono">18:34–19:05</td>
+              <td><span class="badge b-red">S 24</span></td>
+              <td>Setup 4: HOD Double-Top Short</td>
+              <td>Multi-swing 20U/40U/80U bearish div + double-top @ 26655.50 (100% Fib); break below VWAP8/cloud + red Vol Surge oval + -1170 80U delta.</td>
+              <td>4 tranches (24 cts); widened stops from 26630.50 &rarr; 26606.75 &rarr; lifted above HOD (26659.25, p.66) to survive chop into T2.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$685.30</td>
+            </tr>
+            <tr data-day="WED">
+              <td><strong>Wed PM #2</strong></td>
+              <td class="mono">p.68–72</td>
+              <td class="mono">19:31–19:33</td>
+              <td><span class="badge b-green">L 18</span></td>
+              <td>Setup 2: OCO Bracket Long</td>
+              <td>20U bullish div + absorption oval at 26520 green S/R; symmetrical bracket staged (p.68); upside <code>6 Buy STP</code> &times;3 filled @ 26578.75 w/ +1101 80U delta.</td>
+              <td>Structural stop tucked under 26520 box low (26513.00); filled T1 &amp; T2 cleanly in ~2 min.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$1,196.40</td>
+            </tr>
+
+            <!-- Session 5: Fri Dec 18 Overnight -->
+            <tr data-day="FRI">
+              <td><strong>Fri AM #1</strong></td>
+              <td class="mono">p.73–77</td>
+              <td class="mono">00:24–00:52</td>
+              <td><span class="badge b-red">S 18</span></td>
+              <td>Setup 4: 3-TF Breakdown</td>
+              <td>80U multi-swing bearish div off 27725.25 + negative delta flip (-140); 40U massive red Vol Surge oval breaking EMA200; 20U box breakdown + red Vol Surge oval.</td>
+              <td>Widened init stop to 27446.00 (+43.25pt, above 20U VWAP8 &amp; 40U cloud); held through slight -4.5pt heat into full T1+T2 win.</td>
+              <td><span class="badge b-green">T1+T2 Filled</span></td>
+              <td class="num-pos">+$515.10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 6: REFINEMENT CHECKLIST FOR NEXT ITERATION -->
+    <!-- =================================================================== -->
+    <section class="card" id="refine">
+      <div class="sec-header">
+        <h2><span class="sec-num">06</span>Starting-Point Refinement Checklist</h2>
+        <span class="badge b-amber">Next Iteration Before Replacing methods.html</span>
+      </div>
+      <p>
+        This draft is our baseline derived objectively from your NinjaTrader 8 workspace, C# indicator code, and all 77 pages of
+        <code>weekly121426.pdf</code>. As we refine this into the final <code>flaskblog/templates/methods.html</code>, here are the key areas
+        where your personal nuance will sharpen it further:
+      </p>
+      <ul class="clean-list">
+        <li><strong>Terminology &amp; Naming:</strong> Do you have preferred personal names for the two oval signals (e.g., <em>Absorption</em> / <em>Cause &amp; No-Effect</em> / <em>Volume Surge</em>) and the <code>TrainingWheels</code> box?</li>
+        <li><strong>Entry Priority Weighting:</strong> Between the 20U, 40U, and 80U signals, which single trigger is your primary "green light" vs. a supporting filter?</li>
+        <li><strong>Stop-Widening Rules:</strong> What exact criteria tell you to leave the -18pt ATM / BE+2 stop alone vs. drag stops wide behind EMA200/HOD/LOD &mdash; and what is your hard abort ("abrogate position") rule?</li>
+        <li><strong>RTH vs. Afterhours:</strong> Do you want the final Methods page to cover RTH 09:30–11:30 vertical time lines (<code>BzvVerticalLineAtTimeV1</code>) and the <code>Tracking</code> (MNQ/MES/MYM) / <code>^NDX/^SP500</code> tabs as well, or focus primarily on the 20/40/80 UniRenko execution flow?</li>
+        <li><strong>Additional Weeks:</strong> If you want to include examples of a losing trade, a chop-avoidance day, or an RTH session, we can pull additional pages from other weekly PDFs in <code>flaskblog/static/pdf/</code>.</li>
+      </ul>
+    </section>
+
+    <footer class="doc-footer">
+      WebBlog Methods V2 Draft (<code>dummy.html</code>) &bull; Generated from NinjaTrader 8 Workspace Version J &amp; <code>weekly121426.pdf</code> (77 pages, 16 trades)
+    </footer>
+  </div>
+
+  <!-- Full-Screen Lightbox Modal -->
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-close" id="lbClose">&times;</span>
+    <img id="lbImg" src="" alt="">
+    <div class="lightbox-cap" id="lbCap"></div>
+  </div>
+
+  <script>
+    // Interactive Lightbox for all chart screenshots
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbCap = document.getElementById('lbCap');
+    const lbClose = document.getElementById('lbClose');
+
+    document.querySelectorAll('figure.chart-fig img').forEach(img => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        const figcap = img.closest('figure').querySelector('figcaption');
+        lbCap.textContent = figcap ? figcap.innerText.replace('Click to Zoom', '').trim() : img.alt;
+        lb.classList.add('open');
+      });
+    });
+
+    function closeLightbox() { lb.classList.remove('open'); }
+    lbClose.addEventListener('click', closeLightbox);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    // Interactive Session Filter for Trade Audit Log
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const rows = document.querySelectorAll('#tradeAuditTable tbody tr');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const day = btn.dataset.day;
+        rows.forEach(tr => {
+          tr.style.display = (day === 'ALL' || tr.dataset.day === day) ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
