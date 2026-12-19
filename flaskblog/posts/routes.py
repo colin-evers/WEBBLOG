@@ -11,6 +11,8 @@ posts = Blueprint('posts', __name__)
 @posts.route("/post/new", methods=['GET', 'POST'])
 @login_required
 def new_post():
+    if current_user.username == "GuestUser":
+        abort(403)
     form = PostForm()
     if form.validate_on_submit():
         post = Post(title=form.title.data, content=form.content.data, author=current_user, teaser_title=form.teaser_title.data, teaser_details=form.teaser_details.data,teaser_caption=form.teaser_caption.data, teaser_img=form.teaser_img.data, teaser_content=form.teaser_content.data, teaser_wkid=form.teaser_wkid.data)
@@ -25,10 +27,7 @@ def new_post():
 @posts.route("/post/<int:post_id>")
 def post(post_id):
     post = Post.query.get_or_404(post_id)
-    if len(post.teaser_wkid) != 0:
-        weekly = post.teaser_wkid
-    else:
-        weekly = ""        
+    weekly = post.teaser_wkid or ""
     return render_template('post.html', weekly=weekly, title=post.title, post=post)
 
 @posts.route("/embed_viewer/<weekly_id>")

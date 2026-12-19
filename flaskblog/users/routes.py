@@ -1,4 +1,5 @@
-from flask import render_template, url_for, flash, redirect, request, Blueprint
+from urllib.parse import urlparse
+from flask import render_template, url_for, flash, redirect, request, abort, Blueprint
 from flask_login import login_user, current_user, logout_user, login_required
 from flaskblog import db, bcrypt
 from flaskblog.models import User, Post
@@ -54,6 +55,10 @@ def login():
         if user and bcrypt.check_password_hash(user.password, form.password.data):
             login_user(user, remember=form.remember.data)
             next_page = request.args.get('next')
+            if next_page:
+                parsed = urlparse(next_page)
+                if parsed.scheme or parsed.netloc or not next_page.startswith('/') or next_page.startswith('//'):
+                    next_page = None
             return redirect(next_page) if next_page else redirect(url_for('main.intro'))
         else:
             flash('Login Unsuccessful. Please check email and password', 'danger')
@@ -70,6 +75,8 @@ def logout():
 @users.route("/account", methods=['GET', 'POST'])
 @login_required
 def account():
+    if current_user.username == "GuestUser":
+        abort(403)
     form = UpdateAccountForm()
     if form.validate_on_submit():
         if form.picture.data:

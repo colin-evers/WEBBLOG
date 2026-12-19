@@ -138,12 +138,17 @@ li {
 <pre><code>WEBBLOG/
 ├── run.py                          # Application entry point &amp; CLI parser
 ├── requirements.txt                # Python dependencies
-├── ARCHITECTURE.md                 # Architecture &amp; codebase documentation
+├── ARCHITECTURE.md / .html         # Architecture &amp; design reference (this document)
+├── codebase_analysis.md / .html    # Security audit, bugs &amp; remediation roadmap
+├── git_push.py / git_push.bat      # Tkinter Git automation GUI (935 lines) &amp; launcher
+├── append.ps1                      # PowerShell helper script
+├── .teaser_image_registry.json     # Teaser image placement registry (update_post_pnl.py)
+├── .post_content_backup.json       # Post backup metadata (update_post_pnl.py)
 └── flaskblog/                      # Main package
     ├── __init__.py                 # Application factory (create_app) &amp; extensions
     ├── config.py                   # App configuration &amp; environment variables
     ├── models.py                   # SQLAlchemy Models (User, Post)
-    ├── site.db                     # SQLite Database file
+    ├── site.db                     # SQLite Database file (185 posts, 4 users)
     ├── users/                      # User authentication &amp; profile management
     │   ├── forms.py                # WTForms (Login, Register, Account Update, Password Reset)
     │   ├── routes.py               # User endpoints (login, logout, account, user_posts)
@@ -157,13 +162,15 @@ li {
     │   └── handlers.py             # Custom 404, 403, 500 error pages
     ├── templates/                  # Jinja2 HTML templates
     │   ├── layout.html             # Base layout template with nav &amp; assets
-    │   ├── frontend.html           # Landing page / Login entry
+    │   ├── frontend.html           # Landing page / Guest login entry
     │   ├── intro.html, methods.html, trades.html, pnl.html, about.html ...
     │   └── errors/                 # 404.html, 403.html, 500.html
     └── static/                     # CSS stylesheets, JS scripts, images, PDFs
         ├── main.css, study.css, modal.css, stylesheet.css, login.css
-        ├── js/ modalpics.js
-        └── profile_pics/</code></pre>
+        ├── js/                     # modalpics.js &amp; vendor scripts
+        ├── img/BlogPics/           # Weekly teaser images (weeklyMMDDYYcap.jpg)
+        ├── pdf/                    # Weekly trade chart PDFs (weeklyMMDDYY.pdf)
+        └── profile_pics/           # Resized user avatar images</code></pre>
 
 <hr>
 
@@ -186,7 +193,7 @@ li {
 <li><code>-fdt_redirect</code>: Controls DebugToolbar redirect intercepts (<code>DEBUG_TB_INTERCEPT_REDIRECTS</code>).</li>
 </ul></li>
 <li><strong>App Instantiation:</strong> <code>run.py</code> calls <code>create_app()</code> from <code>flaskblog/__init__.py</code>.</li>
-<li><strong>Extension Binding:</strong> Loads <code>Config</code> settings from <code>flaskblog/config.py</code> and initializes extensions (<code>db</code>, <code>bcrypt</code>, <code>login_manager</code>, <code>mail</code>).</li>
+<li><strong>Extension Binding:</strong> Loads <code>config_class</code> settings from <code>flaskblog/config.py</code> (which prioritizes <code>os.environ.get(...)</code> with local fallback defaults) and initializes extensions (<code>db</code>, <code>bcrypt</code>, <code>login_manager</code>, <code>mail</code>).</li>
 <li><strong>Blueprint Registration:</strong> Registers blueprinted route modules (<code>users</code>, <code>posts</code>, <code>main</code>, <code>errors</code>).</li>
 </ol>
 
@@ -228,9 +235,10 @@ li {
 
 <ul>
 <li><strong>Landing Route (<code>/</code>):</strong> Serves <code>frontend.html</code>. If user is authenticated, redirects straight to <code>/intro</code>.</li>
-<li><strong>Guest User Mode:</strong> Special check in <code>index()</code> route allowing <code>"GuestUser"</code> fast pass to <code>/intro</code>.</li>
+<li><strong>Guest User Mode:</strong> Special check in <code>index()</code> route allowing <code>"GuestUser"</code> fast pass to <code>/intro</code>. <code>GuestUser</code> is explicitly blocked (<code>403</code>) on <code>/post/new</code> and <code>/account</code>.</li>
+<li><strong>Member Login (<code>/login</code>):</strong> Authenticates member/author accounts and validates the optional <code>next</code> query parameter via <code>urllib.parse.urlparse()</code> so only relative same-host paths are allowed (preventing open redirects).</li>
 <li><strong>Register (<code>/register</code>):</strong> Hashes password via <code>bcrypt.generate_password_hash()</code> and stores user.</li>
-<li><strong>Account Updates (<code>/account</code>):</strong> <span class="badge-guard">@login_required</span>. Allows updating username, email, and uploading profile pictures. <code>save_picture()</code> generates a random hex filename, resizes the image to 125x125 using Pillow (<code>PIL.Image</code>), and stores it in <code>static/profile_pics/</code>.</li>
+<li><strong>Account Updates (<code>/account</code>):</strong> <span class="badge-guard">@login_required</span> (blocks <code>GuestUser</code> with <code>403</code>). Allows updating username, email, and uploading profile pictures. <code>save_picture()</code> generates a random hex filename, resizes the image to 125x125 using Pillow (<code>PIL.Image</code>), and stores it in <code>static/profile_pics/</code>.</li>
 <li><strong>Password Reset (<code>/reset_password</code> &amp; <code>/reset_password/&lt;token&gt;</code>):</strong> Generates time-sensitive token, emails recipient via <code>Flask-Mail</code> (<code>send_reset_email()</code>), and verifies token before updating the password.</li>
 </ul>
 
@@ -253,14 +261,14 @@ li {
 <tr>
 <td><code>/post/new</code></td>
 <td><span class="badge-method">GET, POST</span></td>
-<td><span class="badge-guard">@login_required</span></td>
-<td>Creates a new post with teaser metadata fields.</td>
+<td><span class="badge-guard">@login_required (non-Guest)</span></td>
+<td>Creates a new post with teaser metadata fields; blocks <code>GuestUser</code> with <code>403</code>.</td>
 </tr>
 <tr>
 <td><code>/post/&lt;post_id&gt;</code></td>
 <td><span class="badge-method">GET</span></td>
 <td>Public</td>
-<td>Displays post details. Checks <code>teaser_wkid</code> to pass <code>weekly</code> variable to template.</td>
+<td>Displays post details. Safely passes <code>weekly = post.teaser_wkid or ""</code> to template.</td>
 </tr>
 <tr>
 <td><code>/embed_viewer/&lt;weekly_id&gt;</code></td>
@@ -296,11 +304,11 @@ li {
 <p>Handled in <code>flaskblog/main/routes.py</code>:</p>
 
 <ul>
-<li>All main views require authentication (<code>current_user.is_authenticated</code>). Unauthenticated visitors are redirected to <code>users.index</code> (<code>/</code>).</li>
+<li>All main views are protected by the <code>@auth_required</code> decorator in <code>flaskblog/main/routes.py</code>, redirecting unauthenticated visitors to <code>users.index</code> (<code>/</code>).</li>
 <li><strong><code>/intro</code></strong>: High-level E-Micro Futures trading intro (<code>intro.html</code>), contract specs, schedule, strategy notes, and poem ("Shattered Innocence").</li>
 <li><strong><code>/methods</code></strong>: Trading methodology notes and study documentation (<code>methods.html</code>).</li>
-<li><strong><code>/trades</code></strong>: Paginated list of blog/trade posts (4 per page) using SQLAlchemy <code>.paginate()</code>.</li>
-<li><strong><code>/pnl</code></strong>: Profit &amp; loss tracking metrics and visualizations (<code>pnl.html</code>).</li>
+<li><strong><code>/trades</code></strong>: Paginated list of blog/trade posts (4 per page) using SQLAlchemy <code>.paginate()</code>. Computes file modification timestamps (<code>img_versions</code>) for each card's static teaser image so <code>trades.html</code> appends <code>?v=&lt;mtime&gt;</code> for automatic cache-busting whenever a teaser image is replaced.</li>
+<li><strong><code>/pnl</code></strong>: Currently renders a placeholder ("Page under construction") template (<code>pnl.html</code>); see Section 9 for the planned static chart caching specification.</li>
 <li><strong><code>/about</code></strong>: System info, app root path, and instance path details (<code>about.html</code>).</li>
 </ul>
 
@@ -334,7 +342,7 @@ li {
 <p>Assets in <code>flaskblog/static/</code>:</p>
 
 <ol>
-<li><strong><code>main.css</code></strong>: Core styling for layout, navigation bar (<code>bg-steel</code>), site header, content blocks, and flash message centering.</li>
+<li><strong><code>main.css</code></strong>: Core styling for layout, navigation bar (<code>bg-steel</code>), site header, content blocks, flash message centering, and <code>.teaser-pic</code> (including <code>transform: translateZ(0)</code> to promote teaser GIFs to their own compositor layer and prevent Chromium repaint stalls inside <code>.intro-inner-div</code>'s <code>overflow: auto</code> container).</li>
 <li><strong><code>study.css</code></strong>: Deep styling for trading study notes, method cards, code/chart containers, and typography.</li>
 <li><strong><code>modal.css</code></strong>: Popup modal overlay rules for viewing full-size chart images.</li>
 <li><strong><code>stylesheet.css</code></strong>: Custom layout overrides and utility styles.</li>
@@ -379,6 +387,13 @@ li {
 <li><strong>Cache Miss:</strong> If file does not exist, Flask queries trade data, computes statistics, generates the <code>.png</code> plot (e.g. via Matplotlib), saves it to disk, and serves the static image.</li>
 </ul></li>
 </ol>
+
+<hr>
+
+<h2>10. Security Audit &amp; Technical Debt</h2>
+<ul>
+<li>Known security findings, code defects, legacy dependency notes, and the prioritized remediation roadmap are tracked separately in <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/codebase_analysis.md"><code>codebase_analysis.md</code></a> (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/codebase_analysis.html">HTML</a>).</li>
+</ul>
 
 </body>
 </html>
