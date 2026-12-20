@@ -322,7 +322,86 @@
   .methods-v2 table.mv2-table tbody tr:nth-child(even) { background: #f8fafc; }
   .methods-v2 table.mv2-table tbody tr:hover { background: #e8ecf5; }
   .methods-v2 .mono { font-family: Consolas, 'Courier New', monospace !important; font-size: 12px !important; white-space: nowrap !important; }
+  .methods-v2 .mono-wrap {
+    font-family: Consolas, 'Courier New', monospace !important;
+    font-size: 11.5px !important;
+    line-height: 1.55 !important;
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    color: #1e293b !important;
+  }
   .methods-v2 .num-pos { color: #166534 !important; font-weight: 700; font-family: Consolas, monospace !important; white-space: nowrap !important; }
+
+  /* Dedicated 22-Indicator Reference Table formatting */
+  .methods-v2 table.mv2-ind-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .methods-v2 table.mv2-ind-table thead th {
+    padding: 9px 12px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-right: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .methods-v2 table.mv2-ind-table thead th:last-child { border-right: none; }
+  .methods-v2 table.mv2-ind-table tbody td {
+    padding: 9px 12px;
+    line-height: 1.55;
+    border-right: 1px solid #e2e8f0;
+    vertical-align: top;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  .methods-v2 table.mv2-ind-table tbody td:last-child { border-right: none; }
+  .methods-v2 .ind-name {
+    display: inline-block;
+    max-width: 100%;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #191970;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin: 0 2px 4px 0;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .methods-v2 .ind-count {
+    display: inline-block;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-left: 2px;
+  }
+  .methods-v2 .ind-role-tag {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #64748b;
+  }
+  .methods-v2 .ind-param {
+    display: inline-block;
+    max-width: 100%;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 1px 5px;
+    margin: 0 4px 4px 0;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11px;
+    color: #0f172a;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
 
   /* Filter Buttons */
   .methods-v2 .mv2-filters {
@@ -348,17 +427,159 @@
   }
 
   .methods-v2 details {
-    border: 1px solid #9ba6b1;
+    border: 1px solid #333333;
     border-radius: 5px;
-    padding: 10px 14px;
-    background: #f8fafc;
-    margin-top: 12px;
+    padding: 0;
+    background: #ffffff;
+    margin-top: 14px;
+    overflow: hidden;
   }
   .methods-v2 details summary {
     cursor: pointer;
     font-weight: 700;
     color: #191970;
     font-size: 13.5px;
+    padding: 10px 16px;
+    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    list-style-position: inside;
+    user-select: none;
+  }
+  .methods-v2 details[open] summary {
+    border-bottom: 1px solid #333333;
+  }
+  .methods-v2 details summary:hover {
+    background-image: linear-gradient(-45deg, #8896a4, #f8fafc);
+  }
+  .methods-v2 .mv2-details-body {
+    padding: 12px 14px;
+  }
+
+  /* Animated 4-Stage Bracket Trade Lifecycle Card */
+  .methods-v2 .mv2-anim-card {
+    margin-top: 18px;
+    margin-bottom: 4px;
+    border: 1px solid #000000;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(25, 25, 112, 0.10);
+  }
+  .methods-v2 .mv2-anim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    color: #ffffff;
+    border-bottom: 1px solid #000000;
+  }
+  .methods-v2 .mv2-anim-head h4 {
+    margin: 0;
+    padding: 0;
+    color: #ffffff;
+    font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .methods-v2 .mv2-anim-ctrls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .methods-v2 .mv2-anim-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s;
+  }
+  .methods-v2 .mv2-anim-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .methods-v2 .mv2-anim-btn.active {
+    background: #ffffff;
+    color: #191970;
+  }
+  .methods-v2 .mv2-anim-stage {
+    position: relative;
+    width: 100%;
+    background: #0f172a;
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+  .methods-v2 .mv2-anim-stage img.mv2-anim-frame {
+    display: block;
+    width: 100%;
+    height: auto;
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+  }
+  .methods-v2 .mv2-anim-stage img.mv2-anim-frame.first-sizer {
+    position: relative;
+  }
+  .methods-v2 .mv2-anim-stage img.mv2-anim-frame.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .methods-v2 .mv2-anim-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid #333333;
+    background: #f1f5f9;
+  }
+  @media (max-width: 760px) {
+    .methods-v2 .mv2-anim-steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .methods-v2 .mv2-anim-step {
+    border: none;
+    border-right: 1px solid #cbd5e1;
+    background: transparent;
+    padding: 9px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s;
+  }
+  .methods-v2 .mv2-anim-step:last-child { border-right: none; }
+  .methods-v2 .mv2-anim-step:hover { background: #e2e8f0; }
+  .methods-v2 .mv2-anim-step.active {
+    background: #191970;
+    color: #ffffff;
+  }
+  .methods-v2 .mv2-anim-step .st-num {
+    display: block;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .methods-v2 .mv2-anim-step.active .st-num { color: #93c5fd; }
+  .methods-v2 .mv2-anim-step .st-lbl {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .methods-v2 .mv2-anim-step.active .st-lbl { color: #ffffff; }
+  .methods-v2 .mv2-anim-foot {
+    padding: 9px 14px;
+    background: #f8fafc;
+    border-top: 1px solid #cbd5e1;
+    font-size: 12.5px;
+    color: #334155;
   }
   .methods-v2 ul.mv2-list {
     margin: 6px 0 12px;
@@ -384,10 +605,51 @@
   #mv2Lightbox.open { display: flex; }
   #mv2Lightbox img {
     max-width: 96vw;
-    max-height: 82vh;
+    max-height: 76vh;
     border: 2px solid #9ba6b1;
     border-radius: 6px;
     margin-bottom: 0;
+  }
+  #mv2Lightbox .mv2-lb-ctrls {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: rgba(25, 25, 112, 0.88);
+    border: 1px solid #9ba6b1;
+    border-radius: 6px;
+    max-width: 94vw;
+  }
+  #mv2Lightbox.anim-mode .mv2-lb-ctrls {
+    display: flex;
+  }
+  #mv2Lightbox .mv2-lb-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  #mv2Lightbox .mv2-lb-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  #mv2Lightbox .mv2-lb-btn.active {
+    background: #ffffff;
+    color: #191970;
+    border-color: #ffffff;
+  }
+  #mv2Lightbox .mv2-lb-div {
+    width: 1px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.28);
+    margin: 0 2px;
   }
   #mv2Lightbox .mv2-lb-cap {
     margin-top: 12px;
@@ -524,11 +786,18 @@
 
         <h3>Visible &amp; Hidden Chart Panel Anatomy</h3>
         <p>
-          Each UniRenko window hosts <strong>five NinjaTrader panels</strong>, with Panels 1 and 4 compressed vertically so their engines project
-          divergence lines and congestion boxes directly onto the Price Panel without consuming vertical screen space:
+          Each UniRenko window hosts <strong>five NinjaTrader panels</strong> &mdash; three visible panes (<code>Panel 0</code>, <code>Panel 2</code>, <code>Panel 3</code>)
+          and two vertically compressed hidden engine panes (<code>Panel 1</code>, <code>Panel 4</code>) that project divergence lines and congestion boxes
+          directly onto the main Price Panel without consuming vertical screen space:
         </p>
         <div class="mv2-table-wrap">
-          <table class="mv2-table">
+          <table class="mv2-table mv2-ind-table">
+            <colgroup>
+              <col style="width: 11%;">
+              <col style="width: 17%;">
+              <col style="width: 37%;">
+              <col style="width: 35%;">
+            </colgroup>
             <thead>
               <tr>
                 <th>Panel</th>
@@ -540,39 +809,64 @@
             <tbody>
               <tr>
                 <td class="mono"><strong>Panel 0</strong></td>
-                <td><span class="mv2-badge b-green">Main Price Pane</span></td>
+                <td><span class="mv2-badge b-green">Visible &bull; Main Price</span></td>
                 <td>
-                  <code>stwMarkersSR</code>, <code>stwMarkersHiLo</code>, <code>stwMarkersCauseandEffect</code>,
-                  <code>MACrossBuilder</code> (&times;5), <code>EMA</code> (13/21/34/55/89/200), <code>VWAP8</code>,
-                  <code>NTSvePivots</code>, <code>CurrentDay/PriorDay OHL</code>, <code>OrderFlowVolumeProfile</code>,
-                  <code>Fractals</code>, <code>UnirenkoPrice</code>, <code>BzvVerticalLineAtTimeV1</code> (&times;5),
-                  <code>AlignStopsToFurthest</code> (20U)
+                  <span class="ind-name">stwMarkersSR</span>
+                  <span class="ind-name">stwMarkersHiLo</span>
+                  <span class="ind-name">stwMarkersCauseandEffect</span>
+                  <span class="ind-name">MACrossBuilder</span><span class="ind-count">(&times;5)</span>
+                  <span class="ind-name">EMA</span><span class="ind-count">(13/21/34/55/89/200)</span>
+                  <span class="ind-name">VWAP8</span>
+                  <span class="ind-name">NTSvePivots</span>
+                  <span class="ind-name">CurrentDay / PriorDay OHL</span>
+                  <span class="ind-name">OrderFlowVolumeProfile</span>
+                  <span class="ind-name">Fractals</span>
+                  <span class="ind-name">UnirenkoPrice</span>
+                  <span class="ind-name">dayofweek</span>
+                  <span class="ind-name">BzvVerticalLineAtTimeV1</span><span class="ind-count">(&times;5, 20U/40U)</span>
+                  <span class="ind-name">AlignStopsToFurthest</span><span class="ind-count">(20U)</span>
                 </td>
-                <td>UniRenko bars, dashed pale-gold price ovals, white congestion boxes, green/red S/R zones, Fib EMA clouds, purple EMA200, cream VWAP8, pivots, Volume Profile, dark-green/red divergence lines, and green/red backdrop gradient.</td>
+                <td>
+                  UniRenko bars, Cause-and-Effect pale-gold ovals, green/red S/R zones, Fib EMA clouds, purple EMA200, cream VWAP8, pivots, Volume Profile, and weekday watermark &mdash; plus overlays <em>projected from Panels 1, 3 &amp; 4</em> (divergence lines, Absorption ovals, green/red backdrop gradient, and white congestion boxes).
+                </td>
               </tr>
               <tr>
                 <td class="mono"><strong>Panel 1</strong></td>
-                <td><span class="mv2-badge b-slate">Compressed Engine</span></td>
-                <td><code>MACDZeroLagColors (7, 28, 7)</code> + 3&times; <code>GenericDivergenceIndicator (Nbars=3, 5, 7)</code></td>
-                <td>Projects dark-green (bullish) and dark-red (bearish) dash-dot divergence lines &amp; pivot dots directly onto Panel 0.</td>
+                <td><span class="mv2-badge b-slate">Hidden &bull; Compressed</span></td>
+                <td>
+                  <span class="ind-name">MACDZeroLagColors</span><span class="ind-count">(7, 28, 7)</span><br>
+                  <span class="ind-name">GenericDivergenceIndicator</span><span class="ind-count">(&times;3: Nbars=3, 5, 7)</span>
+                </td>
+                <td>Projects dark-green (bullish) and dark-red (bearish) dash-dot divergence lines &amp; pivot dots directly onto <strong>Panel 0</strong>.</td>
               </tr>
               <tr>
                 <td class="mono"><strong>Panel 2</strong></td>
-                <td><span class="mv2-badge b-navy">Middle Sub-Pane</span></td>
-                <td><code>OrderFlowCumulativeDelta</code> (<code>DeltaType=UpDownTick</code>, <code>Period=Bar</code>)</td>
+                <td><span class="mv2-badge b-navy">Visible &bull; Middle Pane</span></td>
+                <td>
+                  <span class="ind-name">OrderFlowCumulativeDelta</span><br>
+                  <span class="ind-param">DeltaType=UpDownTick</span>
+                  <span class="ind-param">Period=Bar</span>
+                </td>
                 <td>Per-bar net buying vs. selling pressure histogram (green positive / red negative) with real-time numeric delta pill on the right axis.</td>
               </tr>
               <tr>
                 <td class="mono"><strong>Panel 3</strong></td>
-                <td><span class="mv2-badge b-amber">Bottom Sub-Pane</span></td>
-                <td><code>TimeMarker</code> (Volume + Absorption + Surge + Backdrop) + <code>VOLMA (9)</code></td>
-                <td>Directional Up/Down volume bars, yellow <code>VOLMA(9)</code> average line, white-outlined yellow Volume Surge ovals, and yellow dashed surge threshold line.</td>
+                <td><span class="mv2-badge b-amber">Visible &bull; Bottom Pane</span></td>
+                <td>
+                  <span class="ind-name">TimeMarker</span><span class="ind-count">(4-in-1 Engine)</span><br>
+                  <span class="ind-name">VOLMA</span><span class="ind-count">(Period=9)</span>
+                </td>
+                <td>Directional Up/Down volume bars, yellow <code>VOLMA(9)</code> average line, white-outlined yellow Volume Surge ovals, and yellow dashed surge threshold &mdash; while also projecting yellow slow-bar outlines, dashed pale-gold <strong>Absorption ovals</strong>, and the green/red <code>AggregateM</code> backdrop onto <strong>Panel 0</strong>.</td>
               </tr>
               <tr>
                 <td class="mono"><strong>Panel 4</strong></td>
-                <td><span class="mv2-badge b-slate">Compressed Engine</span></td>
-                <td><code>TrainingWheels</code> (6-swing FIFO Renko congestion state machine)</td>
-                <td>Draws white-outlined dark congestion/consolidation rectangles onto Panel 0 until a swing breaks &gt;5 consecutive bricks.</td>
+                <td><span class="mv2-badge b-slate">Hidden &bull; Compressed</span></td>
+                <td>
+                  <span class="ind-name">TrainingWheels</span><br>
+                  <span class="ind-param">6-swing FIFO</span>
+                  <span class="ind-param">breakout &gt; 5 bricks</span>
+                </td>
+                <td>Projects white-outlined dark congestion/consolidation rectangles directly onto <strong>Panel 0</strong> until a directional swing breaks &gt;5 consecutive bricks.</td>
               </tr>
             </tbody>
           </table>
@@ -591,40 +885,362 @@
 
         <details>
           <summary>Expand Complete 22-Indicator Reference Table (Decoded from Workspace XML &amp; C# Source)</summary>
-          <div class="mv2-table-wrap" style="margin-top: 10px;">
-            <table class="mv2-table">
-              <thead>
-                <tr>
-                  <th>Indicator</th>
-                  <th>Key Workspace Parameters</th>
-                  <th>Visual Signature &amp; Exact Role</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><code>TimeMarker</code></td><td class="mono">AvgTime=200%, MinTime=60s, AvgVol=226%/30, surge=10, fade=30, mult=1.15, GradMACD=7/28/7</td><td>4-in-1 engine: (1) yellow outline on slow bars, (2) dashed pale-gold <strong>Absorption oval</strong> on slow+high-vol bars, (3) white/yellow <strong>Volume Surge oval</strong> + dashed yellow line on bottom pane, (4) green/red <code>AggregateM</code> backdrop gradient.</td></tr>
-                <tr><td><code>stwMarkersCauseandEffect</code></td><td class="mono">VolAvg=15, MinVol=100, HighMult=3, CEMult=4, AutoTrail.wav</td><td>Draws dashed pale-gold oval on <strong>Wyckoff Cause &amp; No-Effect</strong> reversals (vol spike &ge;3&times; SMA15 &amp; &ge;4&times; next opposing bar).</td></tr>
-                <tr><td><code>GenericDivergenceIndicator</code> (&times;3)</td><td class="mono">Nbars=3, 5, 7; Input=MACDZeroLagColors(7,28,7)</td><td>Draws dark-green (bullish) &amp; dark-red (bearish) dash-dot divergence lines + dots onto price across short/medium/long pivot windows.</td></tr>
-                <tr><td><code>MACDZeroLagColors</code></td><td class="mono">Fast=7, Slow=28, Smooth=7, Accel=1</td><td>Zero-lag momentum oscillator (Big Mike ZLEMA MACD) feeding all 3 divergence detectors.</td></tr>
-                <tr><td><code>TrainingWheels</code></td><td class="mono">6-swing FIFO queue; breakout &gt; 5 bricks</td><td>Draws <strong>white-outlined congestion box</strong> when adjacent opposite swings cancel out; terminates when price trends &gt;5 bricks.</td></tr>
-                <tr><td><code>stwMarkersSR</code></td><td class="mono">barsback=3, transparent=30%, opaque=40%</td><td>Dynamic shaded green support / red resistance zones. Transparent on formation, opaque on confirmation, auto-erased when pierced.</td></tr>
-                <tr><td><code>stwMarkersHiLo</code></td><td class="mono">Nbars=5, FibLabel=true, HSLabel=true</td><td>Tracks swing pivots, draws dynamic <strong>50% Fibonacci retracement ("sweet spot")</strong> once price retraces halfway, and flags S/R retests.</td></tr>
-                <tr><td><code>MACrossBuilder</code> (&times;5)</td><td class="mono">EMA5/SMA13 (50%), EMA1/21 (Dots), EMA13/34/55/89 (20%)</td><td>Layered Fibonacci trend ribbons (blue bullish, orange bearish) plus green/red dots on Close crossing EMA21.</td></tr>
-                <tr><td><code>EMA</code> (&times;6 visible)</td><td class="mono">Periods: 13, 21, 34, 55, 89, 200</td><td>Fibonacci moving average ladder; thick purple <strong>EMA 200</strong> is a primary dynamic S/R barrier and structural stop anchor.</td></tr>
-                <tr><td><code>VWAP8</code></td><td class="mono">Session reset, Typical Price (H+L+C)/3</td><td>Cream-colored session VWAP acting as institutional fair-value magnet &amp; trend boundary.</td></tr>
-                <tr><td><code>OrderFlowCumulativeDelta</code></td><td class="mono">DeltaType=UpDownTick, Period=Bar</td><td>Middle sub-pane bar-by-bar delta histogram confirming whether buyers or sellers control each UniRenko brick.</td></tr>
-                <tr><td><code>OrderFlowVolumeProfile</code></td><td class="mono">VA=68%, Sessions (20U/40U), Weeks (80U)</td><td>Left-aligned translucent volume profile with POC &amp; Value Area highlighting high-volume nodes.</td></tr>
-                <tr><td><code>NTSvePivots</code></td><td class="mono">Daily, CalcFromIntradayData</td><td>Sylvain Vervoort V-Trade Daily Pivots (<code>PP</code>, <code>R1–R3</code>, <code>S1–S3</code>, mid-pivots <code>R1M/S1M</code>).</td></tr>
-                <tr><td><code>CurrentDayOHLModified</code> / <code>PriorDayOHLCModified</code></td><td class="mono">ShowHigh=true, ShowLow=true</td><td>Horizontal session &amp; prior-day High/Low rails marking HOD/LOD rejection &amp; stop boundaries.</td></tr>
-                <tr><td><code>Fractals</code></td><td class="mono">Bill Williams 5-bar fractal</td><td>Small swing high/low dots pinpointing micro-pivots for stop placement and structure breaks.</td></tr>
-                <tr><td><code>UnirenkoPrice</code></td><td class="mono">ShowPrice=true, LineLength=2</td><td>Projects exact next UniRenko continuation tick and reversal tick right beside the live forming bar.</td></tr>
-                <tr><td><code>VOLMA</code></td><td class="mono">Period=9 (Panel 3)</td><td>Yellow 9-bar volume moving average overlay inside the bottom volume pane.</td></tr>
-                <tr><td><code>BzvVerticalLineAtTimeV1</code> (&times;5)</td><td class="mono">09:30, 10:00, 10:30, 11:00, 11:30 ET</td><td>Vertical time dividers marking key RTH 30-minute institutional rotation checkpoints (on 20U &amp; 40U).</td></tr>
-                <tr><td><code>AlignStopsToFurthest</code></td><td class="mono">Hotkey: Ctrl+Alt+L (on 20U)</td><td>Execution utility: snaps all active working <code>StopMarket</code> orders to the furthest stop while leaving targets untouched.</td></tr>
-                <tr><td><code>dayofweek</code> / <code>VolumeUpDown</code></td><td class="mono">Context labels &amp; 1-min tab volume</td><td>Displays weekday watermark on charts and up/down volume on the 1-minute reference tab.</td></tr>
-              </tbody>
-            </table>
+          <div class="mv2-details-body">
+            <div class="mv2-table-wrap" style="margin: 0;">
+              <table class="mv2-table mv2-ind-table">
+                <colgroup>
+                  <col style="width: 24%;">
+                  <col style="width: 29%;">
+                  <col style="width: 47%;">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Indicator</th>
+                    <th>Key Workspace Parameters</th>
+                    <th>Visual Signature &amp; Exact Role</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <span class="ind-name">TimeMarker</span>
+                      <span class="ind-role-tag">Trigger &bull; Panel 3 &rarr; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">AvgTime=200%</span>
+                      <span class="ind-param">MinTime=60s</span>
+                      <span class="ind-param">AvgVol=226%/30</span>
+                      <span class="ind-param">surge=10</span>
+                      <span class="ind-param">fade=30</span>
+                      <span class="ind-param">mult=1.15</span>
+                      <span class="ind-param">GradMACD=7/28/7</span>
+                    </td>
+                    <td>4-in-1 engine: (1) yellow outline on slow bars, (2) dashed pale-gold <strong>Absorption oval</strong> on slow+high-vol bars, (3) white/yellow <strong>Volume Surge oval</strong> + dashed yellow line on bottom pane, (4) green/red <code>AggregateM</code> backdrop gradient.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">stwMarkersCauseandEffect</span>
+                      <span class="ind-role-tag">Trigger &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">VolAvg=15</span>
+                      <span class="ind-param">MinVol=100</span>
+                      <span class="ind-param">HighMult=3</span>
+                      <span class="ind-param">CEMult=4</span>
+                      <span class="ind-param">AutoTrail.wav</span>
+                    </td>
+                    <td>Draws dashed pale-gold oval on <strong>Wyckoff Cause &amp; No-Effect</strong> reversals (vol spike &ge;3&times; SMA15 &amp; &ge;4&times; next opposing bar).</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">GenericDivergenceIndicator</span><span class="ind-count">(&times;3)</span>
+                      <span class="ind-role-tag">Momentum Filter &bull; Panel 1 &rarr; 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Nbars=3, 5, 7</span>
+                      <span class="ind-param">Input=MACDZeroLag(7,28,7)</span>
+                    </td>
+                    <td>Draws dark-green (bullish) &amp; dark-red (bearish) dash-dot divergence lines + dots onto price across short/medium/long pivot windows.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">MACDZeroLagColors</span>
+                      <span class="ind-role-tag">Momentum Engine &bull; Panel 1</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Fast=7</span>
+                      <span class="ind-param">Slow=28</span>
+                      <span class="ind-param">Smooth=7</span>
+                      <span class="ind-param">Accel=1</span>
+                    </td>
+                    <td>Zero-lag momentum oscillator (Big Mike ZLEMA MACD) feeding all 3 divergence detectors.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">TrainingWheels</span>
+                      <span class="ind-role-tag">Structure &bull; Panel 4 &rarr; 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">6-swing FIFO</span>
+                      <span class="ind-param">breakout &gt; 5 bricks</span>
+                    </td>
+                    <td>Draws <strong>white-outlined congestion box</strong> when adjacent opposite swings cancel out; terminates when price trends &gt;5 bricks.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">stwMarkersSR</span>
+                      <span class="ind-role-tag">Structure &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">barsback=3</span>
+                      <span class="ind-param">transparent=30%</span>
+                      <span class="ind-param">opaque=40%</span>
+                    </td>
+                    <td>Dynamic shaded green support / red resistance zones. Transparent on formation, opaque on confirmation, auto-erased when pierced.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">stwMarkersHiLo</span>
+                      <span class="ind-role-tag">Structure &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Nbars=5</span>
+                      <span class="ind-param">FibLabel=true</span>
+                      <span class="ind-param">HSLabel=true</span>
+                    </td>
+                    <td>Tracks swing pivots, draws dynamic <strong>50% Fibonacci retracement (&ldquo;sweet spot&rdquo;)</strong> once price retraces halfway, and flags S/R retests.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">MACrossBuilder</span><span class="ind-count">(&times;5)</span>
+                      <span class="ind-role-tag">Trend Cloud &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">EMA5/SMA13 (50%)</span>
+                      <span class="ind-param">EMA1/21 (Dots)</span>
+                      <span class="ind-param">EMA13/34/55/89 (20%)</span>
+                    </td>
+                    <td>Layered Fibonacci trend ribbons (blue bullish, orange bearish) plus green/red dots on Close crossing EMA21.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">EMA</span><span class="ind-count">(&times;6 visible)</span>
+                      <span class="ind-role-tag">Trend Ladder &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">13</span>
+                      <span class="ind-param">21</span>
+                      <span class="ind-param">34</span>
+                      <span class="ind-param">55</span>
+                      <span class="ind-param">89</span>
+                      <span class="ind-param">200 (Purple)</span>
+                    </td>
+                    <td>Fibonacci moving average ladder; thick purple <strong>EMA 200</strong> is a primary dynamic S/R barrier and structural stop anchor.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">VWAP8</span>
+                      <span class="ind-role-tag">Fair Value &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Session reset</span>
+                      <span class="ind-param">Typical (H+L+C)/3</span>
+                    </td>
+                    <td>Cream-colored session VWAP acting as institutional fair-value magnet &amp; trend boundary.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">OrderFlowCumulativeDelta</span>
+                      <span class="ind-role-tag">Order Flow &bull; Panel 2</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">DeltaType=UpDownTick</span>
+                      <span class="ind-param">Period=Bar</span>
+                    </td>
+                    <td>Middle sub-pane bar-by-bar delta histogram confirming whether buyers or sellers control each UniRenko brick.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">OrderFlowVolumeProfile</span>
+                      <span class="ind-role-tag">Order Flow &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">VA=68%</span>
+                      <span class="ind-param">Sessions (20U/40U)</span>
+                      <span class="ind-param">Weeks (80U)</span>
+                    </td>
+                    <td>Left-aligned translucent volume profile with POC &amp; Value Area highlighting high-volume nodes.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">NTSvePivots</span>
+                      <span class="ind-role-tag">Levels &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Daily</span>
+                      <span class="ind-param">CalcFromIntradayData</span>
+                    </td>
+                    <td>Sylvain Vervoort V-Trade Daily Pivots (<code>PP</code>, <code>R1&ndash;R3</code>, <code>S1&ndash;S3</code>, mid-pivots <code>R1M/S1M</code>).</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">CurrentDayOHLModified</span><br>
+                      <span class="ind-name">PriorDayOHLCModified</span>
+                      <span class="ind-role-tag">Levels &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">ShowHigh=true</span>
+                      <span class="ind-param">ShowLow=true</span>
+                    </td>
+                    <td>Horizontal session &amp; prior-day High/Low rails marking HOD/LOD rejection &amp; stop boundaries.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">Fractals</span>
+                      <span class="ind-role-tag">Micro-Structure &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Bill Williams 5-bar</span>
+                    </td>
+                    <td>Small swing high/low dots pinpointing micro-pivots for stop placement and structure breaks.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">UnirenkoPrice</span>
+                      <span class="ind-role-tag">Execution Aid &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">ShowPrice=true</span>
+                      <span class="ind-param">LineLength=2</span>
+                    </td>
+                    <td>Projects exact next UniRenko continuation tick and reversal tick right beside the live forming bar.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">VOLMA</span>
+                      <span class="ind-role-tag">Volume &bull; Panel 3</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Period=9</span>
+                      <span class="ind-param">Panel 3</span>
+                    </td>
+                    <td>Yellow 9-bar volume moving average overlay inside the bottom volume pane.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">BzvVerticalLineAtTimeV1</span><span class="ind-count">(&times;5)</span>
+                      <span class="ind-role-tag">Session Timing &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">09:30</span>
+                      <span class="ind-param">10:00</span>
+                      <span class="ind-param">10:30</span>
+                      <span class="ind-param">11:00</span>
+                      <span class="ind-param">11:30 ET</span>
+                    </td>
+                    <td>Vertical time dividers marking key RTH 30-minute institutional rotation checkpoints (on 20U &amp; 40U).</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">AlignStopsToFurthest</span>
+                      <span class="ind-role-tag">Order Utility &bull; 20U</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Hotkey: Ctrl+Alt+L</span>
+                      <span class="ind-param">20U only</span>
+                    </td>
+                    <td>Execution utility: snaps all active working <code>StopMarket</code> orders to the furthest stop while leaving targets untouched.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">dayofweek</span><br>
+                      <span class="ind-name">VolumeUpDown</span>
+                      <span class="ind-role-tag">Context &bull; Aux Tabs</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Weekday watermark</span>
+                      <span class="ind-param">1-min tab volume</span>
+                    </td>
+                    <td>Displays weekday watermark on charts and up/down volume on the 1-minute reference tab.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </details>
+
+        <div class="mv2-box top-gold" style="margin-top: 16px;">
+          <span class="mv2-badge b-amber">Trader's Quick Read</span>
+          <h4 style="margin-top: 6px;">In a Nutshell &mdash; Reading the Three Panels</h4>
+          <p style="margin-bottom: 10px;">
+            In a nutshell, the <strong>top panel is price action</strong>, the <strong>middle panel is order flow</strong>,
+            and the <strong>bottom panel is volume</strong>.
+          </p>
+          <ul class="mv2-list" style="margin-bottom: 0;">
+            <li>
+              <strong>What to Avoid:</strong> Choppy price action, sideways price action, congestion where <strong>200 EMA, POC, and VWAP</strong> are all congregating together, <strong>counter-trend (swing) trades</strong>, and <strong>violent, volatile price action</strong>.
+            </li>
+            <li>
+              <strong>What to Look For:</strong> Clean <strong>V-shape formations</strong> in price, clear <strong>price magnets</strong>
+              (e.g., <code>HOD</code>, <code>YHOD</code>, <code>LOD</code>, <code>YLOD</code>), open <strong>gaps between resistance and support formations</strong>,
+              <strong>spinning tops or hammers on order flow bars</strong>, and <strong>pullbacks on definitive swing trends</strong>.
+            </li>
+            <li>
+              <strong>Where to Bracket Entry:</strong> Within these formations, look for bracket entry points inside
+              <strong>stalled heavy-volume bars</strong> indicated by the <strong>yellow-outlined</strong> and <strong>ellipse-drawn</strong> bars.
+            </li>
+            <li>
+              <strong>Window Selection:</strong> The majority of trades are taken from the <strong>left window (20 UniRenko)</strong>.
+              However, under excessive price chop and slop, entries may be taken from the <strong>middle window (40 UniRenko)</strong>
+              with wider stops and greater conviction of price direction.
+            </li>
+          </ul>
+        </div>
+
+        <figure class="mv2-fig" style="margin-top: 16px; margin-bottom: 4px;">
+          <img src="{{ url_for('static', filename='img/MethodsV2/key_levels_labeled.png') }}?v=4" alt="Annotated MNQ 80 UniRenko chart labeling YHOD, VWAP, POC, 200 EMA, HOD, LOD, YLOD, Resistance, Support, Divergence, Congestion, and Pullback">
+          <figcaption>
+            <span class="mv2-zoom-hint">[Click to Zoom]</span>
+            <strong>Key Reference Levels, Zones &amp; Price Magnets Labeled (80 UniRenko, <code>weekly121426.pdf</code> p.37):</strong>
+            Visual guide to <strong>YHOD</strong> (dark green), <strong>VWAP</strong> (cream/peach curve), <strong>POC</strong> (white dotted line),
+            <strong>200 EMA</strong> (thick purple curve), <strong>HOD</strong> (bright lime green), <strong>LOD</strong> (bright red),
+            <strong>YLOD</strong> (dark red), plus horizontal <strong>Resistance</strong> (red shaded zone), <strong>Support</strong> (transparent green zone),
+            white rectangular <strong>Congestion</strong> box, forest-green dash-dot <strong>Divergence</strong> lines, and a textbook <strong>Pullback</strong> peak within the downswing.
+          </figcaption>
+        </figure>
+
+        <!-- Animated 4-Stage Bracket Trade Lifecycle Card -->
+        <div class="mv2-anim-card" id="mv2BracketAnim">
+          <div class="mv2-anim-head">
+            <h4>Live Bracket Trade Lifecycle &mdash; Setup &rarr; Entry &rarr; T1 Filled &rarr; T2 Filled</h4>
+            <div class="mv2-anim-ctrls">
+              <button type="button" class="mv2-anim-btn" id="mv2AnimPrev" title="Previous step">&larr;</button>
+              <button type="button" class="mv2-anim-btn" id="mv2AnimPlay" title="Play or pause animation">&#9654; Play</button>
+              <button type="button" class="mv2-anim-btn" id="mv2AnimNext" title="Next step">&rarr;</button>
+              <button type="button" class="mv2-anim-btn" id="mv2AnimSpeed" title="Toggle cycle speed">2.6s</button>
+            </div>
+          </div>
+
+          <div class="mv2-anim-stage" id="mv2AnimStage" title="Click chart to zoom current frame full-screen">
+            <img class="mv2-anim-frame first-sizer active" data-step="0"
+                 src="{{ url_for('static', filename='img/MethodsV2/bracket_anim_1_setup.png') }}"
+                 alt="Step 1 of 4: Bracket Setup Staged — 3x 6 Buy STP @ 26578.50 & 3x 6 Sell STP @ 26516.75">
+            <img class="mv2-anim-frame" data-step="1"
+                 src="{{ url_for('static', filename='img/MethodsV2/bracket_anim_2_entry.png') }}"
+                 alt="Step 2 of 4: Entry Filled — Long 18 MNQ @ 26578.75 with T1 @ 26588.50, T2 @ 26598.50 & Stops @ 26513.00">
+            <img class="mv2-anim-frame" data-step="2"
+                 src="{{ url_for('static', filename='img/MethodsV2/bracket_anim_3_t1.png') }}"
+                 alt="Step 3 of 4: 1st Target Filled — 9 MNQ booked @ 26588.50 (+10 pts), 9 MNQ running (+$285 open) to T2">
+            <img class="mv2-anim-frame" data-step="3"
+                 src="{{ url_for('static', filename='img/MethodsV2/bracket_anim_4_t2.png') }}"
+                 alt="Step 4 of 4: 2nd Target Filled — Final 9 MNQ booked @ 26598.50 (+20 pts), flat for +$511.10 net">
+          </div>
+
+          <div class="mv2-anim-steps" id="mv2AnimSteps">
+            <button type="button" class="mv2-anim-step active" data-step="0">
+              <span class="st-num">Step 1 &bull; p.68</span>
+              <span class="st-lbl">Bracket Setup Staged</span>
+            </button>
+            <button type="button" class="mv2-anim-step" data-step="1">
+              <span class="st-num">Step 2 &bull; p.69</span>
+              <span class="st-lbl">Entry Filled (18 MNQ)</span>
+            </button>
+            <button type="button" class="mv2-anim-step" data-step="2">
+              <span class="st-num">Step 3 &bull; p.70</span>
+              <span class="st-lbl">1st Target Filled (+10pt)</span>
+            </button>
+            <button type="button" class="mv2-anim-step" data-step="3">
+              <span class="st-num">Step 4 &bull; p.71</span>
+              <span class="st-lbl">2nd Target Filled (+20pt)</span>
+            </button>
+          </div>
+
+          <div class="mv2-anim-foot" id="mv2AnimCaption">
+            <span class="mv2-zoom-hint">[Click Chart to Zoom]</span>
+            <strong>Step 1 &mdash; Bracket Setup (Wed Dec 16, <code>weekly121426.pdf</code> p.68):</strong>
+            Following a V-shape bounce off green Support + bullish Divergence, symmetrical resting stops (<code>3&times; 6 Buy STP @ 26578.50</code> &amp; <code>3&times; 6 Sell STP @ 26516.75</code>) frame the congestion breakout.
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1197,6 +1813,17 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
 <div id="mv2Lightbox">
   <span class="mv2-lb-close" id="mv2LbClose">&times;</span>
   <img id="mv2LbImg" src="" alt="">
+  <div class="mv2-lb-ctrls" id="mv2LbCtrls">
+    <button type="button" class="mv2-lb-btn" id="mv2LbPrev" title="Previous step (Left Arrow)">&larr; Prev</button>
+    <button type="button" class="mv2-lb-btn" id="mv2LbPlay" title="Play or Pause (Space)">&#9654; Play</button>
+    <button type="button" class="mv2-lb-btn" id="mv2LbNext" title="Next step (Right Arrow)">Next &rarr;</button>
+    <button type="button" class="mv2-lb-btn" id="mv2LbSpeed" title="Toggle cycle speed">2.6s</button>
+    <span class="mv2-lb-div"></span>
+    <button type="button" class="mv2-lb-btn active" data-lb-step="0">1. Setup</button>
+    <button type="button" class="mv2-lb-btn" data-lb-step="1">2. Entry</button>
+    <button type="button" class="mv2-lb-btn" data-lb-step="2">3. T1 Filled</button>
+    <button type="button" class="mv2-lb-btn" data-lb-step="3">4. T2 Filled</button>
+  </div>
   <div class="mv2-lb-cap" id="mv2LbCap"></div>
 </div>
 
@@ -1206,9 +1833,12 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
     var lbImg = document.getElementById('mv2LbImg');
     var lbCap = document.getElementById('mv2LbCap');
     var lbClose = document.getElementById('mv2LbClose');
+    var lbAnimActive = false;
 
     document.querySelectorAll('.methods-v2 figure.mv2-fig img').forEach(function(img) {
       img.addEventListener('click', function() {
+        lbAnimActive = false;
+        lb.classList.remove('anim-mode');
         lbImg.src = img.src;
         lbImg.alt = img.alt;
         var cap = img.closest('figure').querySelector('figcaption');
@@ -1217,10 +1847,13 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
       });
     });
 
-    function closeLb() { lb.classList.remove('open'); }
+    function closeLb() {
+      lbAnimActive = false;
+      lb.classList.remove('open');
+      lb.classList.remove('anim-mode');
+    }
     if (lbClose) lbClose.addEventListener('click', closeLb);
     if (lb) lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
-    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLb(); });
 
     var btns = document.querySelectorAll('#mv2Filters .mv2-filter-btn');
     var rows = document.querySelectorAll('#mv2AuditTable tbody tr');
@@ -1234,6 +1867,132 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
         });
       });
     });
+
+    // 4-Stage Animated Bracket Trade Lifecycle Controller (starts Paused; works inline & in Zoom mode)
+    var animFrames = document.querySelectorAll('#mv2AnimStage .mv2-anim-frame');
+    var animStepBtns = document.querySelectorAll('#mv2AnimSteps .mv2-anim-step');
+    var animCapEl = document.getElementById('mv2AnimCaption');
+    var animPlayBtn = document.getElementById('mv2AnimPlay');
+    var animPrevBtn = document.getElementById('mv2AnimPrev');
+    var animNextBtn = document.getElementById('mv2AnimNext');
+    var animSpeedBtn = document.getElementById('mv2AnimSpeed');
+    var animStage = document.getElementById('mv2AnimStage');
+
+    var lbPrevBtn = document.getElementById('mv2LbPrev');
+    var lbPlayBtn = document.getElementById('mv2LbPlay');
+    var lbNextBtn = document.getElementById('mv2LbNext');
+    var lbSpeedBtn = document.getElementById('mv2LbSpeed');
+    var lbStepBtns = document.querySelectorAll('#mv2LbCtrls [data-lb-step]');
+
+    if (animFrames.length === 4) {
+      var animCaptions = [
+        '<span class="mv2-zoom-hint">[Click Chart to Zoom]</span><strong>Step 1 &mdash; Bracket Setup (Wed Dec 16, <code>weekly121426.pdf</code> p.68):</strong> Following a V-shape bounce off green Support + bullish Divergence, symmetrical resting stops (<code>3&times; 6 Buy STP @ 26578.50</code> &amp; <code>3&times; 6 Sell STP @ 26516.75</code>) frame the congestion breakout.',
+        '<span class="mv2-zoom-hint">[Click Chart to Zoom]</span><strong>Step 2 &mdash; Entry Filled (p.69):</strong> Upside breakout fills <strong>Long 18 MNQ @ 26578.75</strong> (80U delta surging to <code>+1101</code>), automatically staging <strong>T1</strong> (<code>3&times; 3 Sell LMT @ 26588.50</code>, +10 pts), <strong>T2</strong> (<code>3&times; 3 Sell LMT @ 26598.50</code>, +20 pts), and structural stops at <code>26513.00</code>.',
+        '<span class="mv2-zoom-hint">[Click Chart to Zoom]</span><strong>Step 3 &mdash; 1st Target Filled (p.70):</strong> <strong>T1 @ 26588.50 fills</strong> (booking 9 MNQ for +10 pts). Remaining <strong>9 MNQ</strong> (<code>+$285.00</code> open) drives cleanly toward <strong>T2 @ 26598.50</strong> with stops trimmed to <code>3&times; 3 Sell STP</code>.',
+        '<span class="mv2-zoom-hint">[Click Chart to Zoom]</span><strong>Step 4 &mdash; 2nd Target Filled (p.71):</strong> <strong>T2 @ 26598.50 fills</strong> as price breaks through to <code>26603.75</code>. All 18 MNQ flat for a full <strong>+$511.10 net</strong> (+10pt T1 / +20pt T2) bracket win in under 4 minutes.'
+      ];
+      var curStep = 0;
+      var playing = false; // Initial mode: Paused until user clicks Play
+      var intervalMs = 2600;
+      var timerId = null;
+
+      function syncLightboxFrame() {
+        if (!lbAnimActive || !lbImg || !lbCap) return;
+        var activeImg = animFrames[curStep];
+        if (activeImg) {
+          lbImg.src = activeImg.src;
+          lbImg.alt = activeImg.alt;
+          lbCap.textContent = animCapEl ? animCapEl.innerText.replace('[Click Chart to Zoom]', '').trim() : activeImg.alt;
+        }
+        lbStepBtns.forEach(function(b, i) { b.classList.toggle('active', i === curStep); });
+      }
+
+      function showStep(idx) {
+        curStep = (idx + animFrames.length) % animFrames.length;
+        animFrames.forEach(function(img, i) { img.classList.toggle('active', i === curStep); });
+        animStepBtns.forEach(function(b, i) { b.classList.toggle('active', i === curStep); });
+        if (animCapEl) animCapEl.innerHTML = animCaptions[curStep];
+        syncLightboxFrame();
+      }
+
+      function restartTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        if (playing) {
+          timerId = setInterval(function() { showStep(curStep + 1); }, intervalMs);
+        }
+      }
+
+      function setPlaying(state) {
+        playing = state;
+        [animPlayBtn, lbPlayBtn].forEach(function(btn) {
+          if (!btn) return;
+          btn.classList.toggle('active', playing);
+          btn.innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+        });
+        restartTimer();
+      }
+
+      function toggleSpeed() {
+        intervalMs = (intervalMs === 2600) ? 4200 : 2600;
+        var label = (intervalMs / 1000).toFixed(1) + 's';
+        if (animSpeedBtn) animSpeedBtn.textContent = label;
+        if (lbSpeedBtn) lbSpeedBtn.textContent = label;
+        restartTimer();
+      }
+
+      animStepBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          showStep(parseInt(btn.getAttribute('data-step'), 10));
+          setPlaying(false);
+        });
+      });
+      if (animPrevBtn) animPrevBtn.addEventListener('click', function() { showStep(curStep - 1); setPlaying(false); });
+      if (animNextBtn) animNextBtn.addEventListener('click', function() { showStep(curStep + 1); setPlaying(false); });
+      if (animPlayBtn) animPlayBtn.addEventListener('click', function() { setPlaying(!playing); });
+      if (animSpeedBtn) animSpeedBtn.addEventListener('click', toggleSpeed);
+
+      // Zoom Lightbox controls
+      lbStepBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          showStep(parseInt(btn.getAttribute('data-lb-step'), 10));
+          setPlaying(false);
+        });
+      });
+      if (lbPrevBtn) lbPrevBtn.addEventListener('click', function(e) { e.stopPropagation(); showStep(curStep - 1); setPlaying(false); });
+      if (lbNextBtn) lbNextBtn.addEventListener('click', function(e) { e.stopPropagation(); showStep(curStep + 1); setPlaying(false); });
+      if (lbPlayBtn) lbPlayBtn.addEventListener('click', function(e) { e.stopPropagation(); setPlaying(!playing); });
+      if (lbSpeedBtn) lbSpeedBtn.addEventListener('click', function(e) { e.stopPropagation(); toggleSpeed(); });
+
+      if (animStage) {
+        animStage.addEventListener('click', function() {
+          lbAnimActive = true;
+          lb.classList.add('anim-mode');
+          syncLightboxFrame();
+          lb.classList.add('open');
+        });
+      }
+
+      document.addEventListener('keydown', function(e) {
+        if (!lb || !lb.classList.contains('open')) return;
+        if (e.key === 'Escape') {
+          closeLb();
+        } else if (lbAnimActive && e.key === 'ArrowRight') {
+          e.preventDefault();
+          showStep(curStep + 1);
+          setPlaying(false);
+        } else if (lbAnimActive && e.key === 'ArrowLeft') {
+          e.preventDefault();
+          showStep(curStep - 1);
+          setPlaying(false);
+        } else if (lbAnimActive && e.key === ' ') {
+          e.preventDefault();
+          setPlaying(!playing);
+        }
+      });
+    } else {
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLb(); });
+    }
   })();
 </script>
 {% endblock content %}

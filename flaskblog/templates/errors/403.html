@@ -1,9 +1,24 @@
-{% if current_user.is_authenticated %}
-	{% extends "layout.html" %}
-{% endif %}
+{% extends "layout.html" %}
 {% block content %}
-    <div class="content-section">
-        <h1>You don't have permission to do that (403)</h1>
-        <p>Please check your account and try again</p>
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div wb-page" style="height: 79vh;">
+    <br>
+    <div class="wb-card wb-narrow" style="margin-top: 48px;">
+      <div class="wb-card-head">
+        <div class="wb-error-code">403</div>
+        <h2>Access Restricted</h2>
+        <p>You do not have permission to view or perform this action.</p>
+      </div>
+      <div class="wb-card-body">
+        <p style="margin-bottom: 18px;">
+          This page requires a full member account (Admin). If you are browsing as a guest, please sign in via Members Login.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a class="wb-btn" href="{{ url_for('main.intro') }}">&larr; Back to Intro</a>
+          <a class="wb-btn wb-btn-secondary" href="{{ url_for('users.login') }}">Members Login</a>
+        </div>
+      </div>
     </div>
+  </div>
+</div>
 {% endblock content %}

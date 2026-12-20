@@ -423,11 +423,48 @@ def _build_dashboard_payload(days_list):
         "latest_month": latest_month,
     }
 
+    # Per-post weekly summary stats (for /trades badges & /post/<id> KPI strip)
+    post_map = defaultdict(list)
+    for d in days_list:
+        post_map[d["post_id"]].append(d)
+
+    post_stats = {}
+    for pid, drows in post_map.items():
+        w_net = round(sum(x["net"] for x in drows), 2)
+        w_days = len(drows)
+        w_win = sum(1 for x in drows if x["net"] > 0)
+        w_loss = sum(1 for x in drows if x["net"] < 0)
+        w_trades = sum(x["trades"] for x in drows)
+        w_contracts = sum(x["contracts"] for x in drows)
+        w_best = round(max(x["net"] for x in drows), 2)
+        w_worst = round(min(x["net"] for x in drows), 2)
+        w_dd = round(min(x["intraday_dd"] for x in drows), 2)
+        # Assign post to the majority month/year of its trading days (using last day tie-break)
+        last_d = drows[-1]
+        post_stats[pid] = {
+            "net": w_net,
+            "days": w_days,
+            "win_days": w_win,
+            "loss_days": w_loss,
+            "day_win_rate": round((w_win / w_days) * 100.0, 1) if w_days else 0.0,
+            "trades": w_trades,
+            "contracts": w_contracts,
+            "best_day": w_best,
+            "worst_day": w_worst,
+            "worst_intraday_dd": w_dd,
+            "year": last_d["year"],
+            "month": last_d["month"],
+            "ym": last_d["ym"],
+            "date_start": drows[0]["date"],
+            "date_end": last_d["date"],
+        }
+
     return {
         "summary": summary,
         "years": years,
         "months": months,
         "days": days_list,
+        "post_stats": post_stats,
     }
 
 
@@ -443,3 +480,8 @@ def get_pnl_dashboard_data():
     _CACHE_KEY = key
     _CACHE_PAYLOAD = payload
     return payload
+
+
+def get_post_weekly_stats():
+    """Return cached per-post weekly P&L summary dictionary keyed by post.id."""
+    return get_pnl_dashboard_data().get("post_stats", {})

@@ -176,6 +176,68 @@
     overflow-x: auto;
     background: #ffffff;
   }
+
+  /* Weekly Summary KPI Strip & Prev/Next Week Nav */
+  .post-v2 .pv2-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .post-v2 .pv2-kpi {
+    background: #ffffff;
+    border: 1px solid #000000;
+    border-top: 4px solid #191970;
+    border-radius: 5px;
+    padding: 9px 12px;
+  }
+  .post-v2 .pv2-kpi.pos { border-top-color: #15803d; }
+  .post-v2 .pv2-kpi.neg { border-top-color: #b91c1c; }
+  .post-v2 .pv2-kpi-lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+  }
+  .post-v2 .pv2-kpi-val {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: #191970;
+  }
+  .post-v2 .pv2-kpi-val.pos { color: #15803d; }
+  .post-v2 .pv2-kpi-val.neg { color: #b91c1c; }
+  .post-v2 .pv2-week-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .post-v2 .pv2-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    color: #191970;
+    border: 1px solid #191970;
+    border-radius: 4px;
+    padding: 6px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .post-v2 .pv2-nav-btn:hover {
+    background: #191970;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .post-v2 .pv2-nav-btn.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
 </style>
 
 <div class="intro-page" style="height: 82vh;">
@@ -192,12 +254,18 @@
         </div>
       </div>
 
-      {% if post.author == current_user %}
-        <div class="pv2-top-right">
+      <div class="pv2-top-right">
+        {% if prev_post %}
+          <a class="pv2-nav-btn" href="{{ url_for('posts.post', post_id=prev_post.id) }}" title="{{ prev_post.title }}">&larr; Older Week</a>
+        {% endif %}
+        {% if next_post %}
+          <a class="pv2-nav-btn" href="{{ url_for('posts.post', post_id=next_post.id) }}" title="{{ next_post.title }}">Newer Week &rarr;</a>
+        {% endif %}
+        {% if post.author == current_user %}
           <a class="btn btn-secondary btn-sm" href="{{ url_for('posts.update_post', post_id=post.id) }}">Update</a>
           <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal">Delete</button>
-        </div>
-      {% endif %}
+        {% endif %}
+      </div>
     </div>
 
     <!-- Hero Banner -->
@@ -242,6 +310,34 @@
     </script>
     {% endif %}
 
+    {% if week_stats %}
+    <!-- Weekly P&L KPI Summary Strip -->
+    <div class="pv2-kpi-strip">
+      <div class="pv2-kpi {{ 'pos' if week_stats.net >= 0 else 'neg' }}">
+        <div class="pv2-kpi-lbl">Week Net P&amp;L</div>
+        <div class="pv2-kpi-val {{ 'pos' if week_stats.net >= 0 else 'neg' }}">
+          {{ '+$' if week_stats.net >= 0 else '-$' }}{{ "{:,.2f}".format(week_stats.net|abs) }}
+        </div>
+      </div>
+      <div class="pv2-kpi">
+        <div class="pv2-kpi-lbl">Winning Days</div>
+        <div class="pv2-kpi-val">{{ week_stats.win_days }} / {{ week_stats.days }} ({{ week_stats.day_win_rate }}%)</div>
+      </div>
+      <div class="pv2-kpi">
+        <div class="pv2-kpi-lbl">Trade Cycles</div>
+        <div class="pv2-kpi-val">{{ week_stats.trades }}</div>
+      </div>
+      <div class="pv2-kpi">
+        <div class="pv2-kpi-lbl">Contracts</div>
+        <div class="pv2-kpi-val">{{ "{:,}".format(week_stats.contracts) }}</div>
+      </div>
+      <div class="pv2-kpi pos">
+        <div class="pv2-kpi-lbl">Best Session</div>
+        <div class="pv2-kpi-val pos">+${{ "{:,.2f}".format(week_stats.best_day) }}</div>
+      </div>
+    </div>
+    {% endif %}
+
     <!-- Tabulated Trades Content Card -->
     <div class="pv2-card">
       <div class="pv2-card-head">
@@ -251,6 +347,21 @@
       <div class="pv2-content-body">
         {{ post.content|safe }}
       </div>
+    </div>
+
+    <!-- Bottom Prev / Next Week Navigation -->
+    <div class="pv2-week-nav">
+      {% if prev_post %}
+        <a class="pv2-nav-btn" href="{{ url_for('posts.post', post_id=prev_post.id) }}">&larr; {{ prev_post.title }}</a>
+      {% else %}
+        <span class="pv2-nav-btn disabled">&larr; Oldest Week</span>
+      {% endif %}
+      <a class="pv2-nav-btn" href="{{ url_for('main.pnl') }}">View Full P&amp;L Analytics</a>
+      {% if next_post %}
+        <a class="pv2-nav-btn" href="{{ url_for('posts.post', post_id=next_post.id) }}">{{ next_post.title }} &rarr;</a>
+      {% else %}
+        <span class="pv2-nav-btn disabled">Latest Week &rarr;</span>
+      {% endif %}
     </div>
 
     <br>

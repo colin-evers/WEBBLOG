@@ -1,59 +1,85 @@
 {% extends "layout.html" %}
 {% block content %}
-<div class="intro-page" style="height:82vh;background-color:transparent;border:none;">
-    <div class="content-section">
-      <div class="media">
-        <img class="account-img" src="{{ image_file }}">
-        <div class="media-body">
-          <h2 class="account-heading">{{ current_user.username }}</h2>
-          <p class="text-secondary">{{ current_user.email }}</p>
-        </div>
-      </div>
-        <form method="POST" action="" enctype="multipart/form-data">
-            {{ form.hidden_tag() }}
-            <fieldset class="form-group">
-                <legend class="border-bottom mb-4">Account Info</legend>
-                <div class="form-group">
-                    {{ form.username.label(class="form-control-label") }}
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div wb-page" style="height: 79vh;">
+    <br>
+    <span class="welcome-caption" style="margin-top: 10px;">Member Profile</span>
+    <h1 class="hero-header" style="text-align: center;">Account Settings</h1>
+    <hr>
 
-                    {% if form.username.errors %}
-                        {{ form.username(class="form-control form-control-lg is-invalid") }}
-                        <div class="invalid-feedback">
-                            {% for error in form.username.errors %}
-                                <span>{{ error }}</span>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        {{ form.username(class="form-control form-control-lg") }}
-                    {% endif %}
-                </div>
-                <div class="form-group">
-                    {{ form.email.label(class="form-control-label") }}
-                    {% if form.email.errors %}
-                        {{ form.email(class="form-control form-control-lg is-invalid") }}
-                        <div class="invalid-feedback">
-                            {% for error in form.email.errors %}
-                                <span>{{ error }}</span>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        {{ form.email(class="form-control form-control-lg") }}
-                    {% endif %}
-                </div>
-                <div class="form-group">
-                    {{ form.picture.label() }}
-                    {{ form.picture(class="form-control-file") }}
-                    {% if form.picture.errors %}
-                        {% for error in form.picture.errors %}
-                            <span class="text-danger">{{ error }}</span></br>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-            </fieldset>
+    <div class="wb-card wb-narrow">
+      <div class="wb-card-head">
+        <h2>{{ current_user.username }}</h2>
+        <p>{{ current_user.email }}</p>
+      </div>
+
+      <div class="wb-card-body">
+        <div class="wb-profile-row">
+          <img class="wb-avatar" src="{{ image_file }}" alt="{{ current_user.username }}">
+          <div>
+            <div style="font-weight: 700; color: #191970; font-size: 16px;">{{ current_user.username }}</div>
+            <div style="font-size: 13px; color: #64748b;">{{ current_user.email }}</div>
+            <a class="wb-link" style="font-size: 12.5px;" href="{{ url_for('users.user_posts', username=current_user.username) }}">View Published Weeks &rarr;</a>
+          </div>
+        </div>
+
+        <form method="POST" action="" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+          <fieldset class="form-group" style="margin-bottom: 16px;">
             <div class="form-group">
-                {{ form.submit(class="btn btn-outline-info") }}
+              {{ form.username.label(class="wb-label") }}
+              {% if form.username.errors %}
+                {{ form.username(class="form-control wb-input is-invalid") }}
+                <div class="invalid-feedback">
+                  {% for error in form.username.errors %}
+                    <span>{{ error }}</span>
+                  {% endfor %}
+                </div>
+              {% else %}
+                {{ form.username(class="form-control wb-input") }}
+              {% endif %}
             </div>
+
+            <div class="form-group">
+              {{ form.email.label(class="wb-label") }}
+              {% if form.email.errors %}
+                {{ form.email(class="form-control wb-input is-invalid") }}
+                <div class="invalid-feedback">
+                  {% for error in form.email.errors %}
+                    <span>{{ error }}</span>
+                  {% endfor %}
+                </div>
+              {% else %}
+                {{ form.email(class="form-control wb-input") }}
+              {% endif %}
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              {{ form.picture.label(class="wb-label") }}
+              {{ form.picture(class="form-control-file") }}
+              {% if form.picture.errors %}
+                {% for error in form.picture.errors %}
+                  <div class="text-danger" style="font-size: 12.5px; margin-top: 4px;">{{ error }}</div>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </fieldset>
+
+          <div>
+            {{ form.submit(class="wb-btn wb-btn-block") }}
+          </div>
         </form>
+      </div>
+
+      <div class="wb-card-foot">
+        {% if current_user.username == 'Admin' %}
+          <a class="wb-link" href="{{ url_for('users.register') }}">+ Register New Member</a>
+        {% else %}
+          <span>Profile changes take effect immediately.</span>
+        {% endif %}
+        <a class="wb-link" href="{{ url_for('main.trades') }}">&larr; Back to Trades</a>
+      </div>
     </div>
+  </div>
 </div>
 {% endblock content %}

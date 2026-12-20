@@ -3,7 +3,7 @@ from functools import wraps
 from flask import render_template, request, Blueprint, url_for, redirect, current_app, jsonify
 from flask_login import current_user
 from flaskblog.models import Post
-from flaskblog.main.pnl_analytics import get_pnl_dashboard_data
+from flaskblog.main.pnl_analytics import get_pnl_dashboard_data, get_post_weekly_stats
 
 main = Blueprint('main', __name__)
 
@@ -20,20 +20,56 @@ def auth_required(f):
 @main.route("/intro")
 @auth_required
 def intro():
-    return render_template('intro.html')
+    return render_template('intro.html', title='Intro')
 
 
 @main.route("/methods")
 @auth_required
 def methods():
-    return render_template('methods.html')
+    return render_template('methods.html', title='Methods')
 
 
 @main.route("/trades")
 @auth_required
 def trades():
     page = request.args.get('page', 1, type=int)
-    posts = Post.query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=4)
+    selected_year = request.args.get('year', type=int)
+    selected_month = request.args.get('month', type=int)
+    search_query = (request.args.get('q') or '').strip()
+
+    week_stats = get_post_weekly_stats()
+    all_posts_meta = (
+        Post.query.with_entities(
+            Post.id, Post.date_posted, Post.title,
+            Post.teaser_title, Post.teaser_details, Post.teaser_caption
+        )
+        .order_by(Post.date_posted.desc())
+        .all()
+    )
+
+    years_set = set()
+    matching_ids = []
+    q_low = search_query.lower()
+
+    for pid, dt_posted, title, t_title, t_details, t_caption in all_posts_meta:
+        st = week_stats.get(pid)
+        p_year = st['year'] if st else dt_posted.year
+        p_month = st['month'] if st else dt_posted.month
+        years_set.add(p_year)
+
+        if selected_year and p_year != selected_year:
+            continue
+        if selected_month and p_month != selected_month:
+            continue
+        if q_low:
+            haystack = " ".join(filter(None, [title, t_title, t_details, t_caption])).lower()
+            if q_low not in haystack:
+                continue
+        matching_ids.append(pid)
+
+    query = Post.query.filter(Post.id.in_(matching_ids)) if (selected_year or selected_month or search_query) else Post.query
+    posts = query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=4)
+
     img_versions = {}
     for post in posts.items:
         if post.teaser_img and post.teaser_img.startswith('/static/'):
@@ -41,14 +77,25 @@ def trades():
             full_path = os.path.join(current_app.root_path, rel_path)
             if os.path.exists(full_path):
                 img_versions[post.id] = int(os.path.getmtime(full_path))
-    return render_template('trades.html', posts=posts, img_versions=img_versions)
+
+    return render_template(
+        'trades.html',
+        title='Trades',
+        posts=posts,
+        img_versions=img_versions,
+        week_stats=week_stats,
+        available_years=sorted(years_set, reverse=True),
+        selected_year=selected_year,
+        selected_month=selected_month,
+        search_query=search_query,
+    )
 
 
 @main.route("/pnl")
 @auth_required
 def pnl():
     data = get_pnl_dashboard_data()
-    return render_template('pnl.html', pnl_data=data, summary=data['summary'])
+    return render_template('pnl.html', title='P&L Analytics', pnl_data=data, summary=data['summary'])
 
 
 @main.route("/pnl/data")
@@ -61,7 +108,3 @@ def pnl_data():
 @auth_required
 def about():
     return render_template('about.html', rp=current_app.root_path, ip=current_app.instance_path, title='About')
-
-
-
-

@@ -1,11 +1,17 @@
+import re
 from flask import (render_template, url_for, flash,
                    redirect, request, abort, Blueprint)
 from flask_login import current_user, login_required
+from sqlalchemy import and_, or_
 from flaskblog import db
 from flaskblog.models import Post
 from flaskblog.posts.forms import PostForm
+from flaskblog.main.routes import auth_required
+from flaskblog.main.pnl_analytics import get_post_weekly_stats
 
 posts = Blueprint('posts', __name__)
+
+_WEEKLY_ID_RE = re.compile(r"^\d{6}$")
 
 
 @posts.route("/post/new", methods=['GET', 'POST'])
@@ -15,28 +21,79 @@ def new_post():
         abort(403)
     form = PostForm()
     if form.validate_on_submit():
-        post = Post(title=form.title.data, content=form.content.data, author=current_user, teaser_title=form.teaser_title.data, teaser_details=form.teaser_details.data,teaser_caption=form.teaser_caption.data, teaser_img=form.teaser_img.data, teaser_content=form.teaser_content.data, teaser_wkid=form.teaser_wkid.data)
+        post = Post(
+            title=form.title.data,
+            content=form.content.data,
+            author=current_user,
+            teaser_title=form.teaser_title.data,
+            teaser_details=form.teaser_details.data,
+            teaser_caption=form.teaser_caption.data,
+            teaser_img=form.teaser_img.data,
+            teaser_content=form.teaser_content.data,
+            teaser_wkid=form.teaser_wkid.data,
+        )
         db.session.add(post)
         db.session.commit()
         flash('Your post has been created!', 'success')
-        return redirect(url_for('main.intro'))
+        return redirect(url_for('posts.post', post_id=post.id))
     return render_template('create_post.html', title='New Post',
                            form=form, legend='New Post')
 
 
 @posts.route("/post/<int:post_id>")
+@auth_required
 def post(post_id):
     post = Post.query.get_or_404(post_id)
     weekly = post.teaser_wkid or ""
-    return render_template('post.html', weekly=weekly, title=post.title, post=post)
+    week_stats = get_post_weekly_stats().get(post.id)
+
+    prev_post = (
+        Post.query.filter(
+            or_(
+                Post.date_posted < post.date_posted,
+                and_(Post.date_posted == post.date_posted, Post.id < post.id),
+            )
+        )
+        .order_by(Post.date_posted.desc(), Post.id.desc())
+        .first()
+    )
+    next_post = (
+        Post.query.filter(
+            or_(
+                Post.date_posted > post.date_posted,
+                and_(Post.date_posted == post.date_posted, Post.id > post.id),
+            )
+        )
+        .order_by(Post.date_posted.asc(), Post.id.asc())
+        .first()
+    )
+
+    return render_template(
+        'post.html',
+        weekly=weekly,
+        title=post.title,
+        post=post,
+        week_stats=week_stats,
+        prev_post=prev_post,
+        next_post=next_post,
+    )
+
 
 @posts.route("/embed_viewer/<weekly_id>")
+@auth_required
 def embed_viewer(weekly_id):
-    return render_template('embed_viewer.html', weekly=weekly_id, title="embed viewer")
+    if not _WEEKLY_ID_RE.match(weekly_id):
+        abort(404)
+    return render_template('embed_viewer.html', weekly=weekly_id, title=f"Charts — weekly{weekly_id}")
+
 
 @posts.route("/detach_viewer/<weekly_id>")
+@auth_required
 def detach_viewer(weekly_id):
-    return render_template('detach_viewer.html', weekly=weekly_id, title="detach viewer")
+    if not _WEEKLY_ID_RE.match(weekly_id):
+        abort(404)
+    return render_template('detach_viewer.html', weekly=weekly_id, title=f"Charts — weekly{weekly_id}")
+
 
 @posts.route("/post/<int:post_id>/update", methods=['GET', 'POST'])
 @login_required
@@ -58,7 +115,7 @@ def update_post(post_id):
         flash('Your post has been updated!', 'success')
         return redirect(url_for('posts.post', post_id=post.id))
     elif request.method == 'GET':
-        form.title.data = post.title        
+        form.title.data = post.title
         form.content.data = post.content
         form.teaser_title.data = post.teaser_title
         form.teaser_details.data = post.teaser_details
@@ -79,4 +136,4 @@ def delete_post(post_id):
     db.session.delete(post)
     db.session.commit()
     flash('Your post has been deleted!', 'success')
-    return redirect(url_for('main.intro'))
+    return redirect(url_for('main.trades'))

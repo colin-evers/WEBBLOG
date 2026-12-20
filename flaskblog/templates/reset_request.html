@@ -1,27 +1,44 @@
 {% extends "layout.html" %}
 {% block content %}
-    <div class="content-section">
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div wb-page" style="height: 79vh;">
+    <br>
+    <span class="welcome-caption" style="margin-top: 10px;">Account Recovery</span>
+    <h1 class="hero-header" style="text-align: center;">Reset Password</h1>
+    <hr>
+
+    <div class="wb-card wb-narrow">
+      <div class="wb-card-head">
+        <h2>Request Password Reset</h2>
+        <p>Enter your member email to receive a time-limited password reset link.</p>
+      </div>
+
+      <div class="wb-card-body">
         <form method="POST" action="">
-            {{ form.hidden_tag() }}
-            <fieldset class="form-group">
-                <legend class="border-bottom mb-4">Reset Password</legend>
-                <div class="form-group">
-                    {{ form.email.label(class="form-control-label") }}
-                    {% if form.email.errors %}
-                        {{ form.email(class="form-control form-control-lg is-invalid") }}
-                        <div class="invalid-feedback">
-                            {% for error in form.email.errors %}
-                                <span>{{ error }}</span>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        {{ form.email(class="form-control form-control-lg") }}
-                    {% endif %}
-                </div>
-            </fieldset>
-            <div class="form-group">
-                {{ form.submit(class="btn btn-outline-info") }}
+          {{ form.hidden_tag() }}
+          <fieldset class="form-group" style="margin-bottom: 18px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              {{ form.email.label(class="wb-label") }}
+              {% if form.email.errors %}
+                {{ form.email(class="form-control wb-input is-invalid") }}
+                <div class="invalid-feedback">{% for e in form.email.errors %}<span>{{ e }}</span>{% endfor %}</div>
+              {% else %}
+                {{ form.email(class="form-control wb-input", placeholder="member@example.com") }}
+              {% endif %}
             </div>
+          </fieldset>
+
+          <div>
+            {{ form.submit(class="wb-btn wb-btn-block") }}
+          </div>
         </form>
+      </div>
+
+      <div class="wb-card-foot">
+        <span>Remembered your password?</span>
+        <a class="wb-link" href="{{ url_for('users.login') }}">&larr; Back to Members Login</a>
+      </div>
     </div>
+  </div>
+</div>
 {% endblock content %}

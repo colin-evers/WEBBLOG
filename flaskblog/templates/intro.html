@@ -21,34 +21,6 @@
     background-repeat: no-repeat;
   }
 
-  .intro-v2 .iv2-jumpbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: 14px 0 20px;
-    padding: 10px 14px;
-    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
-    border: 1px solid #333;
-    border-radius: 5px;
-  }
-  .intro-v2 .iv2-jumpbar a {
-    color: #191970;
-    font-weight: 600;
-    font-size: 13px;
-    padding: 5px 11px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid #9ba6b1;
-    text-decoration: none;
-    transition: background 0.15s, color 0.15s;
-  }
-  .intro-v2 .iv2-jumpbar a:hover {
-    background: #191970;
-    color: #ffffff;
-    border-color: #191970;
-  }
-
   /* Midnightblue / steel summary hero */
   .intro-v2 .iv2-summary {
     background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
@@ -300,17 +272,8 @@
     <h1 class="hero-header" style="text-align: center;">E-Micro Futures Trading</h1>
     <hr>
 
-    <!-- Internal Section Navigation -->
-    <div class="iv2-jumpbar">
-      <a href="#iv2-specs">1. Contract Specifications</a>
-      <a href="#iv2-schedule">2. Schedule &amp; Strategy</a>
-      <a href="#iv2-mindset">3. Growing Pains &amp; Mindset</a>
-      <a href="#iv2-reflection">4. Self Reflection</a>
-      <a href="{{ url_for('main.methods') }}">Explore Methods &rarr;</a>
-    </div>
-
-    <!-- Summary Strip -->
-    <div class="iv2-summary">
+    <!-- Summary & Contract Specifications Strip -->
+    <div class="iv2-summary" id="iv2-specs">
       <p>
         E-micros are futures contracts that represent a fraction of the value of standard futures. They are traded primarily on the
         Chicago Mercantile Exchange's Globex electronic trading platform and the New York Board of Trade.
@@ -324,12 +287,17 @@
         <div class="iv2-kpi">
           <div class="iv2-kpi-label">Exchange</div>
           <div class="iv2-kpi-val">CME</div>
-          <div class="iv2-kpi-sub">Globex Electronic Platform</div>
+          <div class="iv2-kpi-sub">Chicago Mercantile (Globex)</div>
+        </div>
+        <div class="iv2-kpi">
+          <div class="iv2-kpi-label">Currency</div>
+          <div class="iv2-kpi-val">USD</div>
+          <div class="iv2-kpi-sub">U.S. Dollar</div>
         </div>
         <div class="iv2-kpi">
           <div class="iv2-kpi-label">Tick Size</div>
           <div class="iv2-kpi-val">0.25 pt</div>
-          <div class="iv2-kpi-sub">4 Ticks Per Index Point</div>
+          <div class="iv2-kpi-sub">Min. Move (4 Ticks / Point)</div>
         </div>
         <div class="iv2-kpi">
           <div class="iv2-kpi-label">Tick Value</div>
@@ -345,64 +313,11 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- SECTION 1: CONTRACT SPECIFICATIONS -->
-    <!-- =================================================================== -->
-    <div class="iv2-section" id="iv2-specs">
-      <div class="iv2-sec-head">
-        <h2><span class="iv2-sec-num">01</span>Contract Specifications</h2>
-        <span class="iv2-badge b-navy">MNQ &bull; CME Globex</span>
-      </div>
-      <div class="iv2-sec-body">
-        <p>The contract specifications for the NQ micro futures market are as follows:</p>
-        <div class="iv2-table-wrap">
-          <table class="iv2-table">
-            <thead>
-              <tr>
-                <th style="width: 34%;">Specification</th>
-                <th>Details</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Symbol</strong></td>
-                <td class="mono">MNQ</td>
-              </tr>
-              <tr>
-                <td><strong>Expiration Months</strong></td>
-                <td>March, June, September, and December (<span class="mono">H M U Z</span>)</td>
-              </tr>
-              <tr>
-                <td><strong>Exchange</strong></td>
-                <td>Chicago Mercantile Exchange (CME)</td>
-              </tr>
-              <tr>
-                <td><strong>Currency</strong></td>
-                <td>U.S. Dollar</td>
-              </tr>
-              <tr>
-                <td><strong>Tick Size / Minimum Price Fluctuation</strong></td>
-                <td class="mono">0.25 point</td>
-              </tr>
-              <tr>
-                <td><strong>Tick Value (P&amp;L Per Tick)</strong></td>
-                <td class="mono">$0.50</td>
-              </tr>
-              <tr>
-                <td><strong>Ticks Per Point</strong></td>
-                <td>Four, making each point worth <span class="mono">$2.00</span> per contract</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- SECTION 2: SCHEDULE & STRATEGY -->
+    <!-- SECTION 1: SCHEDULE & STRATEGY -->
     <!-- =================================================================== -->
     <div class="iv2-section" id="iv2-schedule">
       <div class="iv2-sec-head">
-        <h2><span class="iv2-sec-num">02</span>Schedule &amp; Strategy</h2>
+        <h2><span class="iv2-sec-num">01</span>Schedule &amp; Strategy</h2>
         <span class="iv2-badge b-green">Intraday Scalping</span>
       </div>
       <div class="iv2-sec-body">
@@ -424,8 +339,12 @@
               Method must work in nearly all market conditions.
             </p>
             <p style="margin-bottom: 0;">
-              Trading the MNQ is setup as entering either a buy stop, sell stop, or market order. Positions are bracketed with a target
-              and stop loss typically of 20 points. This translates to a profit/loss of $100.00 per contract. This does not include commissions.
+              Trading the MNQ is set up using a buy stop, sell stop, or market order in <strong>6-contract ATM bracket units</strong>
+              split into two 3-contract legs: <strong>Target 1 (T1) at +10 points</strong> ($20.00/contract, or $60.00 gross) and
+              <strong>Target 2 (T2) at +20 points</strong> ($40.00/contract, or $120.00 gross), with a default <strong>-18 point stop loss</strong>
+              (-$36.00/contract). Once T1 fills, the T2 stop automatically trails to breakeven (+2 ticks), yielding
+              <strong>$180.00 gross per 6-contract unit</strong>. Typically, <strong>3&times; units (18 MNQ contracts)</strong> are deployed per trade
+              &mdash; generating <strong>$540.00 gross</strong> on a full T1 + T2 fill (before commissions).
             </p>
           </div>
         </div>
@@ -433,11 +352,11 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- SECTION 3: GROWING PAINS & DISCOURAGEMENT -->
+    <!-- SECTION 2: GROWING PAINS & DISCOURAGEMENT -->
     <!-- =================================================================== -->
     <div class="iv2-section" id="iv2-mindset">
       <div class="iv2-sec-head">
-        <h2><span class="iv2-sec-num">03</span>Growing Pains &amp; Trading Psychology</h2>
+        <h2><span class="iv2-sec-num">02</span>Growing Pains &amp; Trading Psychology</h2>
         <span class="iv2-badge b-amber">Discipline &amp; Fortitude</span>
       </div>
       <div class="iv2-sec-body">
@@ -473,11 +392,11 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- SECTION 4: A MOMENT OF SELF REFLECTION -->
+    <!-- SECTION 3: A MOMENT OF SELF REFLECTION -->
     <!-- =================================================================== -->
     <div class="iv2-section" id="iv2-reflection">
       <div class="iv2-sec-head">
-        <h2><span class="iv2-sec-num">04</span>A Moment of Self Reflection&hellip;</h2>
+        <h2><span class="iv2-sec-num">03</span>A Moment of Self Reflection&hellip;</h2>
         <span class="iv2-badge b-navy">Bernardo Kastrup</span>
       </div>
       <div class="iv2-sec-body">

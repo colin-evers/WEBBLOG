@@ -1,42 +1,60 @@
 {% extends "layout.html" %}
 {% block content %}
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div wb-page" style="height: 79vh;">
+    <br>
+    <span class="welcome-caption" style="margin-top: 10px;">Legal &amp; Risk Notice</span>
+    <h1 class="hero-header" style="text-align: center;">Disclosures &amp; About</h1>
+    <hr>
 
+    <div class="wb-card">
+      <div class="wb-card-head">
+        <h2>Futures Risk Disclosure</h2>
+        <p>Important notice regarding leveraged security futures and E-Micro index contracts</p>
+      </div>
+      <div class="wb-card-body">
+        <p style="margin-bottom: 0;">
+          Trading security futures involves substantial risk of loss, including the possibility of loss greater than your initial investment.
+          Prior to buying or selling a security future, a person must receive a copy of the Risk Disclosure Statement for Security Futures Contracts.
+        </p>
+      </div>
+    </div>
 
-<style>
-#myVideo {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  min-width: 100%; 
-  min-height: 100%;
-}
+    <div class="wb-card">
+      <div class="wb-card-head steel">
+        <h3>Website Disclaimer</h3>
+        <p>Educational trading journal &mdash; not financial, legal, or investment advice</p>
+      </div>
+      <div class="wb-card-body">
+        <p style="margin-bottom: 0;">
+          Use at your own risk. While we endeavor to keep the information up to date and correct, we make no representations or warranties of any kind,
+          express or implied, about the completeness, accuracy, reliability, suitability, or availability with respect to the website or the information,
+          services, or related graphics contained on the website for any purpose. Any reliance you place on such information is therefore strictly at your own risk.
+          In no event will we be liable for any loss or damage, including, without limitation, indirect or consequential loss or damage, or any loss or damage
+          whatsoever arising from loss of data or profits arising out of, or in connection with, the use of this website. This presentation is for educational
+          purposes only. Opinions or points of view expressed in this presentation represent the view of the presenter only. Nothing in this presentation
+          constitutes legal, technical, or financial advice. The individuals appearing in this presentation, if any, are depicted for illustrative purposes only.
+        </p>
+      </div>
+    </div>
 
-.
-</style>
-<body>
-
-<video autoplay muted loop id="myVideo">
-  <source src="/static/videoplayback2.mp4" type="video/mp4">
-  Your browser does not support HTML5 video.
-</video>
-
-<div class="intro-page" style="max-height: 77vh;overflow:auto;font-size:14px;line-height:21px;"> 
-  <div class="intro-inner-div" style="color:white;">
-  	<div class="container-fluid col-md-10">
-  		<h1>Disclosure</h1>
-  		<p>
-  			Trading security futures involves the risk of loss, including the possibility of loss greater than your initial investment. Prior to buying or selling a security future, a person must receive a copy of the Risk Disclosure Statement for Security Futures Contracts.
-				<br>
-				<br>WebSite Disclaimer: Use at your own risk. While we endeavour to keep the information up to date and correct, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability or availability with respect to the website or the information, services related graphics contained on the website for any purpose. Any reliance you place on such information is therefore strictly at your own risk. In no event will we be liable for any loss or damage, including, without limitation, indirect or consequential loss or damage, or any loss or damage whatsoever arising from loss of data or profits arising out of, or in connection with, the use of this website. This presentation is for educational purposes only. Opinions or points of view expressed in this presentation represent the view of the presenter only. Nothing in this presentation constitutes legal, technical, financial advice. The individuals appearing in this presentation, if any, are depicted for illustrative purpose only.
-				<br>
-				<br>Copyright Disclaimer: Under section 107 of the Copyright Act of 1976, allowance is made for “fair use” for purposes such as criticism, comment, news reporting, teaching, scholarship, education and research. Fair use is a use permitted by copyright statute that might otherwise be infringing. Educational or personal use tips the balance in favor of fair use.
-				<br>
-        <br>
-			</p>
-		</div>
-	</div>
+    <div class="wb-card">
+      <div class="wb-card-head steel">
+        <h3>Copyright Disclaimer</h3>
+        <p>Section 107 of the Copyright Act of 1976</p>
+      </div>
+      <div class="wb-card-body">
+        <p style="margin-bottom: 0;">
+          Under section 107 of the Copyright Act of 1976, allowance is made for &ldquo;fair use&rdquo; for purposes such as criticism, comment,
+          news reporting, teaching, scholarship, education, and research. Fair use is a use permitted by copyright statute that might otherwise be infringing.
+          Educational or personal use tips the balance in favor of fair use.
+        </p>
+      </div>
+      <div class="wb-card-foot">
+        <span>EMINI Futures &bull; Micro E-mini Nasdaq-100 (MNQ) Trading Archive</span>
+        <a class="wb-link" href="{{ url_for('main.intro') }}">&larr; Back to Intro</a>
+      </div>
+    </div>
+  </div>
 </div>
-</body>
-
-
-{% endblock content %}  
+{% endblock content %}

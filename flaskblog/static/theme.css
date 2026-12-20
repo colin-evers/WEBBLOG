@@ -1,0 +1,214 @@
+/* Shared WebBlog Midnightblue / Steel Theme Primitives (used across unified templates) */
+
+/* Active Navbar Highlight */
+.site-header .navbar-nav .nav-link {
+  position: relative;
+  transition: color 0.15s ease;
+}
+.site-header .navbar-nav .nav-link.active {
+  color: #ffffff !important;
+  font-weight: 700;
+}
+.site-header .navbar-nav .nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 2px;
+  background: #ffffff;
+  border-radius: 2px;
+}
+
+/* Unified Page & Card System */
+.wb-page {
+  font-family: 'Roboto', Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  color: #2b2f36;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.wb-card {
+  background: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(25, 25, 112, 0.10);
+}
+.wb-card.wb-narrow {
+  max-width: 540px;
+  margin: 22px auto 28px;
+}
+.wb-card.wb-medium {
+  max-width: 780px;
+  margin: 20px auto 28px;
+}
+
+.wb-card-head {
+  background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+  color: #ffffff;
+  padding: 16px 22px;
+  border-bottom: 1px solid #000000;
+}
+.wb-card-head.steel {
+  background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+  color: #191970;
+  border-bottom: 1px solid #333333;
+}
+.wb-card-head h2,
+.wb-card-head h3 {
+  margin: 0 0 3px;
+  padding: 0;
+  background: transparent;
+  font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.wb-card-head p {
+  margin: 0;
+  font-size: 13px;
+  color: #dbe4f0;
+}
+.wb-card-head.steel p {
+  color: #334155;
+}
+
+.wb-card-body {
+  padding: 22px 24px;
+}
+
+.wb-card-foot {
+  padding: 12px 24px;
+  background-image: linear-gradient(-45deg, #dce2e8, #f8fafc);
+  border-top: 1px solid #cbd5e1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: #475569;
+}
+
+/* Forms */
+.wb-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #191970;
+  margin-bottom: 5px;
+}
+.wb-input {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: #1e293b;
+  background: #f8fafc;
+  border: 1px solid #9ba6b1;
+  border-radius: 4px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.wb-input:focus {
+  background: #ffffff;
+  border-color: #191970;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(25, 25, 112, 0.16);
+}
+.wb-input.is-invalid {
+  border-color: #b91c1c;
+  background: #fef2f2;
+}
+textarea.wb-input {
+  min-height: 160px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12.5px;
+}
+
+/* Buttons & Links */
+.wb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #191970;
+  color: #ffffff !important;
+  border: 1px solid #000000;
+  border-radius: 4px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.wb-btn:hover {
+  background: #2c3e6b;
+}
+.wb-btn.wb-btn-block {
+  width: 100%;
+}
+.wb-btn.wb-btn-secondary {
+  background: #ffffff;
+  color: #191970 !important;
+  border: 1px solid #191970;
+}
+.wb-btn.wb-btn-secondary:hover {
+  background: #eef2ff;
+}
+
+.wb-link {
+  color: #191970;
+  font-weight: 600;
+  text-decoration: none;
+}
+.wb-link:hover {
+  color: #0f172a;
+  text-decoration: underline;
+}
+
+/* Badges */
+.wb-badge {
+  display: inline-block;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.wb-badge.pos { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.wb-badge.neg { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.wb-badge.navy { background: #191970; color: #ffffff; }
+.wb-badge.slate { background: #e2e8f0; color: #334155; }
+
+/* Profile Avatar Row */
+.wb-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.wb-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #191970;
+  box-shadow: 0 2px 8px rgba(25, 25, 112, 0.18);
+}
+
+/* Error Code Callout */
+.wb-error-code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 42px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1;
+  margin-bottom: 6px;
+}

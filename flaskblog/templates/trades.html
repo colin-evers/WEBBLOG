@@ -18,13 +18,10 @@
     padding: 16px 22px;
     margin-bottom: 22px;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    flex-direction: column;
+    gap: 12px;
   }
   .trades-v2 .tv2-summary-text {
-    max-width: 560px;
     color: #e6ecf5;
     font-size: 14px;
   }
@@ -33,16 +30,24 @@
   }
   .trades-v2 .tv2-kpi-row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+  }
+  .trades-v2 .tv2-kpi-divider {
+    flex: 1 1 auto;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.32);
   }
   .trades-v2 .tv2-kpi {
     background: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 5px;
-    padding: 8px 14px;
-    min-width: 115px;
+    padding: 6px 14px;
+    min-width: 125px;
     text-align: center;
+    flex: 0 0 auto;
   }
   .trades-v2 .tv2-kpi-label {
     font-size: 10.5px;
@@ -226,6 +231,92 @@
     font-weight: 700;
     color: #334155;
   }
+
+  /* Filter Bar & Weekly P&L Badges */
+  .trades-v2 .tv2-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    background: #f8fafc;
+    border: 1px solid #9ba6b1;
+    border-radius: 5px;
+  }
+  .trades-v2 .tv2-filter-bar label {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #191970;
+    letter-spacing: 0.4px;
+  }
+  .trades-v2 .tv2-filter-select,
+  .trades-v2 .tv2-filter-input {
+    border: 1px solid #9ba6b1;
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-size: 13px;
+    color: #1e293b;
+    background: #ffffff;
+  }
+  .trades-v2 .tv2-filter-input {
+    flex: 1 1 180px;
+    min-width: 150px;
+  }
+  .trades-v2 .tv2-filter-btn {
+    background: #191970;
+    color: #ffffff;
+    border: 1px solid #000000;
+    border-radius: 4px;
+    padding: 5px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .trades-v2 .tv2-filter-btn:hover {
+    background: #2c3e6b;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .trades-v2 .tv2-filter-btn.reset {
+    background: #ffffff;
+    color: #191970;
+    border: 1px solid #191970;
+  }
+  .trades-v2 .tv2-filter-btn.reset:hover {
+    background: #eef2ff;
+  }
+  .trades-v2 .tv2-pnl-badge {
+    display: inline-block;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .trades-v2 .tv2-pnl-badge.pos {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+  .trades-v2 .tv2-pnl-badge.neg {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+  .trades-v2 .tv2-empty {
+    text-align: center;
+    padding: 36px 20px;
+    background: #f8fafc;
+    border: 1px dashed #9ba6b1;
+    border-radius: 6px;
+    color: #475569;
+    margin-bottom: 18px;
+  }
 </style>
 
 <div class="intro-page" style="height: 82vh;">
@@ -246,6 +337,7 @@
           <div class="tv2-kpi-label">Total Weeks</div>
           <div class="tv2-kpi-val">{{ posts.total }}</div>
         </div>
+        <div class="tv2-kpi-divider" aria-hidden="true"></div>
         <div class="tv2-kpi">
           <div class="tv2-kpi-label">Page</div>
           <div class="tv2-kpi-val">{{ posts.page }} / {{ posts.pages }}</div>
@@ -253,8 +345,36 @@
       </div>
     </div>
 
+    <!-- Filter & Search Bar -->
+    <form class="tv2-filter-bar" method="GET" action="{{ url_for('main.trades') }}">
+      <label for="fYear">Year</label>
+      <select class="tv2-filter-select" id="fYear" name="year">
+        <option value="">All Years</option>
+        {% for yr in available_years %}
+          <option value="{{ yr }}" {% if selected_year == yr %}selected{% endif %}>{{ yr }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="fMonth">Month</label>
+      <select class="tv2-filter-select" id="fMonth" name="month">
+        <option value="">All Months</option>
+        {% set mnames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+        {% for idx in range(1, 13) %}
+          <option value="{{ idx }}" {% if selected_month == idx %}selected{% endif %}>{{ mnames[idx - 1] }}</option>
+        {% endfor %}
+      </select>
+
+      <input class="tv2-filter-input" type="text" name="q" value="{{ search_query }}" placeholder="Search week title, dates, notes...">
+      <button class="tv2-filter-btn" type="submit">Filter</button>
+      {% if selected_year or selected_month or search_query %}
+        <a class="tv2-filter-btn reset" href="{{ url_for('main.trades') }}">Reset</a>
+      {% endif %}
+    </form>
+
     <!-- Trade Cards -->
+    {% if posts.items %}
     {% for post in posts.items %}
+      {% set wst = week_stats.get(post.id) if week_stats else None %}
       <div class="tv2-card">
         <div class="tv2-card-head">
           <div class="tv2-title-group">
@@ -263,6 +383,11 @@
             </h3>
             {% if post.teaser_details %}
               <span class="tv2-date-badge">{{ post.teaser_details }}</span>
+            {% endif %}
+            {% if wst %}
+              <span class="tv2-pnl-badge {{ 'pos' if wst.net >= 0 else 'neg' }}">
+                {{ '+$' if wst.net >= 0 else '-$' }}{{ "{:,.2f}".format(wst.net|abs) }}
+              </span>
             {% endif %}
           </div>
           <a class="tv2-open-btn" href="{{ url_for('posts.post', post_id=post.id) }}">View Report &rarr;</a>
@@ -281,17 +406,29 @@
               {% if post.teaser_wkid %}
                 <span class="tv2-pill">Week ID: {{ post.teaser_wkid }}</span>
               {% endif %}
-              <span>Click card or image for tabulated P&amp;L &amp; trade charts</span>
+              {% if wst %}
+                <span class="tv2-pill">{{ wst.win_days }}/{{ wst.days }} Win Days</span>
+                <span class="tv2-pill">{{ wst.trades }} Trades &bull; {{ "{:,}".format(wst.contracts) }} Cts</span>
+              {% endif %}
             </div>
           </div>
         </div>
       </div>
     {% endfor %}
+    {% else %}
+      <div class="tv2-empty">
+        <strong>No trading weeks matched your filter.</strong>
+        <div style="margin-top: 10px;">
+          <a class="tv2-filter-btn" href="{{ url_for('main.trades') }}">Show All Weeks</a>
+        </div>
+      </div>
+    {% endif %}
 
     <!-- Pagination -->
+    {% if posts.pages > 1 %}
     <div class="tv2-pagination">
       {% if posts.has_prev %}
-        <a class="tv2-page-btn" href="{{ url_for('main.trades', page=posts.prev_num) }}">&larr; Prev</a>
+        <a class="tv2-page-btn" href="{{ url_for('main.trades', page=posts.prev_num, year=selected_year, month=selected_month, q=search_query or None) }}">&larr; Prev</a>
       {% else %}
         <span class="tv2-page-btn disabled">&larr; Prev</span>
       {% endif %}
@@ -299,9 +436,9 @@
       {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
         {% if page_num %}
           {% if posts.page == page_num %}
-            <a class="tv2-page-btn active" href="{{ url_for('main.trades', page=page_num) }}">{{ page_num }}</a>
+            <a class="tv2-page-btn active" href="{{ url_for('main.trades', page=page_num, year=selected_year, month=selected_month, q=search_query or None) }}">{{ page_num }}</a>
           {% else %}
-            <a class="tv2-page-btn" href="{{ url_for('main.trades', page=page_num) }}">{{ page_num }}</a>
+            <a class="tv2-page-btn" href="{{ url_for('main.trades', page=page_num, year=selected_year, month=selected_month, q=search_query or None) }}">{{ page_num }}</a>
           {% endif %}
         {% else %}
           <span class="tv2-ellipsis">&hellip;</span>
@@ -309,11 +446,12 @@
       {% endfor %}
 
       {% if posts.has_next %}
-        <a class="tv2-page-btn" href="{{ url_for('main.trades', page=posts.next_num) }}">Next &rarr;</a>
+        <a class="tv2-page-btn" href="{{ url_for('main.trades', page=posts.next_num, year=selected_year, month=selected_month, q=search_query or None) }}">Next &rarr;</a>
       {% else %}
         <span class="tv2-page-btn disabled">Next &rarr;</span>
       {% endif %}
     </div>
+    {% endif %}
 
     <br>
   </div>

@@ -1,34 +1,84 @@
 {% extends "layout.html" %}
 {% block content %}
-<div class="intro-page" style="height: 77vh;overflow: auto;"> 
-  <div class="intro-inner-div" style="height:auto;background-color:white;border-radius:5px;">
-    <center><br><h1 class="hero-header">Posts by {{ user.username }} ({{ posts.total }})</h1><hr></center>
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div wb-page" style="height: 79vh;">
+    <br>
+    <span class="welcome-caption" style="margin-top: 10px;">Author Archive</span>
+    <h1 class="hero-header" style="text-align: center;">Posts by {{ user.username }} ({{ posts.total }})</h1>
+    <hr>
+
+    <div class="wb-card">
+      <div class="wb-card-head" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <img class="wb-avatar" style="width: 48px; height: 48px; border-color: #ffffff;" src="{{ url_for('static', filename='profile_pics/' + user.image_file) }}" alt="{{ user.username }}">
+          <div>
+            <h2 style="margin: 0; font-size: 21px;">{{ user.username }}</h2>
+            <p style="margin: 0;">{{ posts.total }} published weekly reports &bull; Page {{ posts.page }} of {{ posts.pages }}</p>
+          </div>
+        </div>
+        <a class="wb-btn wb-btn-secondary" href="{{ url_for('main.trades') }}">&larr; All Trades</a>
+      </div>
+    </div>
+
     {% for post in posts.items %}
-        <article class="media content-section" style="max-height:280px;">
-          <img class="article-img" src="{{ url_for('static', filename='profile_pics/' + post.author.image_file) }}">
-          <div class="media-body">
-            <div class="article-metadata">
-              <a class="mr-2" href="{{ url_for('users.user_posts', username=post.author.username) }}">{{ post.author.username }}</a>
-              <small class="text-muted">{{ post.date_posted.strftime('%Y-%m-%d') }}</small>
-            </div>
-            <center><a href="{{ url_for('posts.post', post_id=post.id) }}"><h3 class="hero-header"><b>{{ post.title }}</b></h3></a>
-            <p class="teaser-content" >(click title to read more)............</p></center>
-            <p class="teaser-content" ><div style="overflow:hidden;max-height:120px;">
-              {{ post.content|safe }}
-            </p>
-        </article>
+      {% set wst = week_stats.get(post.id) if week_stats else None %}
+      <div class="wb-card" style="margin-bottom: 14px;">
+        <div class="wb-card-head steel" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 18px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            <h3 style="margin: 0; font-size: 20px;">
+              <a class="wb-link" href="{{ url_for('posts.post', post_id=post.id) }}">{{ post.title }}</a>
+            </h3>
+            {% if post.teaser_details %}
+              <span class="wb-badge navy">{{ post.teaser_details }}</span>
+            {% endif %}
+            {% if wst %}
+              <span class="wb-badge {{ 'pos' if wst.net >= 0 else 'neg' }}">
+                {{ '+$' if wst.net >= 0 else '-$' }}{{ "{:,.2f}".format(wst.net|abs) }}
+              </span>
+            {% endif %}
+          </div>
+          <a class="wb-btn" style="padding: 4px 12px; font-size: 12.5px;" href="{{ url_for('posts.post', post_id=post.id) }}">View Report &rarr;</a>
+        </div>
+        <div class="wb-card-body" style="padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+          <div style="font-size: 13px; color: #475569;">
+            {% if post.teaser_caption and post.teaser_caption.strip() != '.' %}
+              {{ post.teaser_caption }}
+            {% else %}
+              Tabulated weekly MNQ trade ledger and detached chart viewer.
+            {% endif %}
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <span class="wb-badge slate">Posted {{ post.date_posted.strftime('%Y-%m-%d') }}</span>
+            {% if wst %}
+              <span class="wb-badge slate">{{ wst.win_days }}/{{ wst.days }} Win Days</span>
+              <span class="wb-badge slate">{{ wst.trades }} Trades</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
     {% endfor %}
-    {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
-      {% if page_num %}
-        {% if posts.page == page_num %}
-          <a class="btn btn-primary btn-lg mb-8" href="{{ url_for('users.user_posts', username=user.username, page=page_num) }}">{{ page_num }}</a>
-        {% else %}
-          <a class="btn btn-primary-info btn-lg mb-8" href="{{ url_for('users.user_posts', username=user.username, page=page_num) }}">{{ page_num }}</a>
-        {% endif %}
-      {% else %}
-        ...
+
+    {% if posts.pages > 1 %}
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 18px 0 8px;">
+      {% if posts.has_prev %}
+        <a class="wb-btn wb-btn-secondary" style="padding: 5px 11px; font-size: 12.5px;" href="{{ url_for('users.user_posts', username=user.username, page=posts.prev_num) }}">&larr; Prev</a>
       {% endif %}
-    {% endfor %}
+      {% for page_num in posts.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+        {% if page_num %}
+          {% if posts.page == page_num %}
+            <a class="wb-btn" style="padding: 5px 11px; font-size: 12.5px;" href="{{ url_for('users.user_posts', username=user.username, page=page_num) }}">{{ page_num }}</a>
+          {% else %}
+            <a class="wb-btn wb-btn-secondary" style="padding: 5px 11px; font-size: 12.5px;" href="{{ url_for('users.user_posts', username=user.username, page=page_num) }}">{{ page_num }}</a>
+          {% endif %}
+        {% else %}
+          <span style="padding: 5px 6px; font-weight: 700; color: #475569;">&hellip;</span>
+        {% endif %}
+      {% endfor %}
+      {% if posts.has_next %}
+        <a class="wb-btn wb-btn-secondary" style="padding: 5px 11px; font-size: 12.5px;" href="{{ url_for('users.user_posts', username=user.username, page=posts.next_num) }}">Next &rarr;</a>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
 </div>
 {% endblock content %}

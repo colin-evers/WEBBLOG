@@ -1,118 +1,113 @@
 {% extends "layout.html" %}
 {% block content %}
-<div class="content-section">
-    <form method="POST" action="">
-        {{ form.hidden_tag() }}
-        <fieldset class="form-group">
-            <legend class="border-bottom mb-4">{{ legend }}</legend>
-            <div class="form-group">
-                {{ form.title.label(class="form-control-label") }}
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div wb-page" style="height: 79vh;">
+    <br>
+    <span class="welcome-caption" style="margin-top: 10px;">Journal Publisher</span>
+    <h1 class="hero-header" style="text-align: center;">{{ legend }}</h1>
+    <hr>
+
+    <div class="wb-card wb-medium">
+      <div class="wb-card-head">
+        <h2>{{ legend }}</h2>
+        <p>Publish or edit a weekly trade report, teaser card metadata, and linked PDF Week ID.</p>
+      </div>
+
+      <div class="wb-card-body">
+        <form method="POST" action="">
+          {{ form.hidden_tag() }}
+          <fieldset class="form-group" style="margin-bottom: 16px;">
+            <div class="row">
+              <div class="col-md-8 form-group">
+                {{ form.title.label(class="wb-label") }}
                 {% if form.title.errors %}
-                    {{ form.title(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.title.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
+                  {{ form.title(class="form-control wb-input is-invalid") }}
+                  <div class="invalid-feedback">{% for e in form.title.errors %}<span>{{ e }}</span>{% endfor %}</div>
                 {% else %}
-                    {{ form.title(class="form-control form-control-lg") }}
+                  {{ form.title(class="form-control wb-input", placeholder="e.g. Trading 4th Week of December") }}
                 {% endif %}
-            </div>
-            <div class="form-group">
-                {{ form.content.label(class="form-control-label") }}
-                {% if form.content.errors %}
-                    {{ form.content(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.content.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.content(class="form-control form-control-lg") }}
-                {% endif %}
-            </div>
-            <div class="form-group">
-                {{ form.teaser_title.label(class="form-control-label") }}
-                {% if form.teaser_title.errors %}
-                    {{ form.teaser_title(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.teaser_title.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.teaser_title(class="form-control form-control-lg") }}
-                {% endif %}
-            </div>
-            <div class="form-group">
-                {{ form.teaser_details.label(class="form-control-label") }}
-                {% if form.teaser_details.errors %}
-                    {{ form.teaser_details(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.teaser_details.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.teaser_details(class="form-control form-control-lg") }}
-                {% endif %}
-            </div>
-            <div class="form-group">
-                {{ form.teaser_caption.label(class="form-control-label") }}
-                {% if form.teaser_caption.errors %}
-                    {{ form.teaser_caption(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.teaser_caption.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.teaser_caption(class="form-control form-control-lg") }}
-                {% endif %}
-            </div>
-            <div class="form-group">
-                {{ form.teaser_img.label(class="form-control-label") }}
-                {% if form.teaser_img.errors %}
-                    {{ form.teaser_img(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.teaser_img.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    {{ form.teaser_img(class="form-control form-control-lg") }}
-                {% endif %}
-            </div>
-            <div  class="form-group">
-                {{ form.teaser_content.label(class="form-control-label") }}
-                {% if form.teaser_content.errors %}
-                    {{ form.teaser_content(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.teaser_content.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                     {{ form.teaser_content(class="form-control form-control-lg") }} 
-                {% endif %}
-            </div>
-            <div class="form-group">
-                {{ form.teaser_wkid.label(class="form-control-label") }}
+              </div>
+              <div class="col-md-4 form-group">
+                {{ form.teaser_wkid.label(class="wb-label") }}
                 {% if form.teaser_wkid.errors %}
-                    {{ form.teaser_wkid(class="form-control form-control-lg is-invalid") }}
-                    <div class="invalid-feedback">
-                        {% for error in form.teaser_wkid.errors %}
-                            <span>{{ error }}</span>
-                        {% endfor %}
-                    </div>
+                  {{ form.teaser_wkid(class="form-control wb-input is-invalid") }}
+                  <div class="invalid-feedback">{% for e in form.teaser_wkid.errors %}<span>{{ e }}</span>{% endfor %}</div>
                 {% else %}
-                    {{ form.teaser_wkid(class="form-control form-control-lg") }}
+                  {{ form.teaser_wkid(class="form-control wb-input", placeholder="MMDDYY e.g. 122126") }}
                 {% endif %}
+              </div>
             </div>
+
             <div class="form-group">
-                {{ form.submit(class="btn btn-outline-info" ) }}
+              {{ form.content.label(class="wb-label") }}
+              {% if form.content.errors %}
+                {{ form.content(class="form-control wb-input is-invalid") }}
+                <div class="invalid-feedback">{% for e in form.content.errors %}<span>{{ e }}</span>{% endfor %}</div>
+              {% else %}
+                {{ form.content(class="form-control wb-input", rows="10") }}
+              {% endif %}
             </div>
-        </fieldset>
-    </form>
+
+            <div class="row">
+              <div class="col-md-6 form-group">
+                {{ form.teaser_title.label(class="wb-label") }}
+                {% if form.teaser_title.errors %}
+                  {{ form.teaser_title(class="form-control wb-input is-invalid") }}
+                  <div class="invalid-feedback">{% for e in form.teaser_title.errors %}<span>{{ e }}</span>{% endfor %}</div>
+                {% else %}
+                  {{ form.teaser_title(class="form-control wb-input") }}
+                {% endif %}
+              </div>
+              <div class="col-md-6 form-group">
+                {{ form.teaser_details.label(class="wb-label") }}
+                {% if form.teaser_details.errors %}
+                  {{ form.teaser_details(class="form-control wb-input is-invalid") }}
+                  <div class="invalid-feedback">{% for e in form.teaser_details.errors %}<span>{{ e }}</span>{% endfor %}</div>
+                {% else %}
+                  {{ form.teaser_details(class="form-control wb-input", placeholder="e.g. Dec 21 - Dec 25, 2026") }}
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 form-group">
+                {{ form.teaser_img.label(class="wb-label") }}
+                {% if form.teaser_img.errors %}
+                  {{ form.teaser_img(class="form-control wb-input is-invalid") }}
+                  <div class="invalid-feedback">{% for e in form.teaser_img.errors %}<span>{{ e }}</span>{% endfor %}</div>
+                {% else %}
+                  {{ form.teaser_img(class="form-control wb-input", placeholder="/static/img/BlogPics/weekly122126cap.jpg") }}
+                {% endif %}
+              </div>
+              <div class="col-md-6 form-group">
+                {{ form.teaser_caption.label(class="wb-label") }}
+                {% if form.teaser_caption.errors %}
+                  {{ form.teaser_caption(class="form-control wb-input is-invalid") }}
+                  <div class="invalid-feedback">{% for e in form.teaser_caption.errors %}<span>{{ e }}</span>{% endfor %}</div>
+                {% else %}
+                  {{ form.teaser_caption(class="form-control wb-input") }}
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              {{ form.teaser_content.label(class="wb-label") }}
+              {% if form.teaser_content.errors %}
+                {{ form.teaser_content(class="form-control wb-input is-invalid") }}
+                <div class="invalid-feedback">{% for e in form.teaser_content.errors %}<span>{{ e }}</span>{% endfor %}</div>
+              {% else %}
+                {{ form.teaser_content(class="form-control wb-input") }}
+              {% endif %}
+            </div>
+          </fieldset>
+
+          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <a class="wb-btn wb-btn-secondary" href="{{ url_for('main.trades') }}">Cancel</a>
+            {{ form.submit(class="wb-btn") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock content %}

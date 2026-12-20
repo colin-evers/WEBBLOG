@@ -234,12 +234,13 @@ li {
 <p>Handled in <code>flaskblog/users/routes.py</code>, <code>flaskblog/users/forms.py</code>, and <code>flaskblog/users/utils.py</code>:</p>
 
 <ul>
-<li><strong>Landing Route (<code>/</code>):</strong> Serves <code>frontend.html</code>. If user is authenticated, redirects straight to <code>/intro</code>.</li>
-<li><strong>Guest User Mode:</strong> Special check in <code>index()</code> route allowing <code>"GuestUser"</code> fast pass to <code>/intro</code>. <code>GuestUser</code> is explicitly blocked (<code>403</code>) on <code>/post/new</code> and <code>/account</code>.</li>
-<li><strong>Member Login (<code>/login</code>):</strong> Authenticates member/author accounts and validates the optional <code>next</code> query parameter via <code>urllib.parse.urlparse()</code> so only relative same-host paths are allowed (preventing open redirects).</li>
-<li><strong>Register (<code>/register</code>):</strong> Hashes password via <code>bcrypt.generate_password_hash()</code> and stores user.</li>
-<li><strong>Account Updates (<code>/account</code>):</strong> <span class="badge-guard">@login_required</span> (blocks <code>GuestUser</code> with <code>403</code>). Allows updating username, email, and uploading profile pictures. <code>save_picture()</code> generates a random hex filename, resizes the image to 125x125 using Pillow (<code>PIL.Image</code>), and stores it in <code>static/profile_pics/</code>.</li>
-<li><strong>Password Reset (<code>/reset_password</code> &amp; <code>/reset_password/&lt;token&gt;</code>):</strong> Generates time-sensitive token, emails recipient via <code>Flask-Mail</code> (<code>send_reset_email()</code>), and verifies token before updating the password.</li>
+<li><strong>Landing Route (<code>/</code>):</strong> Serves <code>frontend.html</code>. Accepts both <code>GuestUser</code> (<code>GuestUser@demos.com</code>) and <code>Admin</code> (<code>Admin@demos.com</code>) with case-insensitive email matching. If already authenticated, redirects straight to <code>/intro</code>.</li>
+<li><strong>Guest vs. Admin Permissions:</strong> <code>GuestUser</code> is explicitly blocked (<code>403</code>) on <code>/post/new</code>, <code>/account</code>, and <code>/register</code>.</li>
+<li><strong>Member Login (<code>/login</code>):</strong> Authenticates member accounts with case-insensitive email lookup (<code>func.lower</code>) and validates the optional <code>next</code> query parameter via <code>urllib.parse.urlparse()</code> so only relative same-host paths are allowed.</li>
+<li><strong>Register (<code>/register</code>):</strong> Restricted to authenticated <code>Admin</code> only (<span class="badge-guard">@login_required</span>, <code>403</code> for non-Admin); hashes password via <code>bcrypt.generate_password_hash()</code>.</li>
+<li><strong>Author Archive (<code>/user/&lt;username&gt;</code>):</strong> Requires authentication; displays paginated cards with weekly P&amp;L badges.</li>
+<li><strong>Account Updates (<code>/account</code>):</strong> <span class="badge-guard">@login_required</span> (blocks <code>GuestUser</code> with <code>403</code>). Allows updating username, email, and uploading profile pictures (<code>PIL.Image</code> 125x125 resize to <code>static/profile_pics/</code>).</li>
+<li><strong>Password Reset (<code>/reset_password</code> &amp; <code>/reset_password/&lt;token&gt;</code>):</strong> Case-insensitive email lookup; generates time-sensitive token, emails recipient via <code>Flask-Mail</code> (<code>send_reset_email()</code>), and verifies token before updating the password.</li>
 </ul>
 
 <hr>
@@ -267,20 +268,20 @@ li {
 <tr>
 <td><code>/post/&lt;post_id&gt;</code></td>
 <td><span class="badge-method">GET</span></td>
-<td>Public</td>
-<td>Displays post details. Safely passes <code>weekly = post.teaser_wkid or ""</code> to template.</td>
+<td><span class="badge-guard">@auth_required</span></td>
+<td>Displays weekly report with Weekly P&amp;L KPI strip, <code>&larr; Older / Newer Week &rarr;</code> navigation, and detached PDF viewer launcher.</td>
 </tr>
 <tr>
 <td><code>/embed_viewer/&lt;weekly_id&gt;</code></td>
 <td><span class="badge-method">GET</span></td>
-<td>Public</td>
-<td>Displays embedded weekly trade viewer template (<code>embed_viewer.html</code>).</td>
+<td><span class="badge-guard">@auth_required</span></td>
+<td>Validates 6-digit <code>weekly_id</code> (<code>^\d{6}$</code>); displays embedded weekly trade viewer (<code>embed_viewer.html</code>).</td>
 </tr>
 <tr>
 <td><code>/detach_viewer/&lt;weekly_id&gt;</code></td>
 <td><span class="badge-method">GET</span></td>
-<td>Public</td>
-<td>Displays standalone/detached weekly trade viewer template (<code>detach_viewer.html</code>).</td>
+<td><span class="badge-guard">@auth_required</span></td>
+<td>Validates 6-digit <code>weekly_id</code> (<code>^\d{6}$</code>); displays zero-flash double-buffered PDF.js slide deck with LRU pre-render cache and 1-click in-memory Blob Native PDF toggle (<code>detach_viewer.html</code>).</td>
 </tr>
 <tr>
 <td><code>/post/&lt;post_id&gt;/update</code></td>
@@ -301,15 +302,15 @@ li {
 
 <h2>6. Main Navigation &amp; Page Routing</h2>
 
-<p>Handled in <code>flaskblog/main/routes.py</code>:</p>
+<p>Handled in <code>flaskblog/main/routes.py</code> and <code>flaskblog/main/pnl_analytics.py</code>:</p>
 
 <ul>
 <li>All main views are protected by the <code>@auth_required</code> decorator in <code>flaskblog/main/routes.py</code>, redirecting unauthenticated visitors to <code>users.index</code> (<code>/</code>).</li>
-<li><strong><code>/intro</code></strong>: High-level E-Micro Futures trading intro (<code>intro.html</code>), contract specs, schedule, strategy notes, and poem ("Shattered Innocence").</li>
-<li><strong><code>/methods</code></strong>: Trading methodology notes and study documentation (<code>methods.html</code>).</li>
-<li><strong><code>/trades</code></strong>: Paginated list of blog/trade posts (4 per page) using SQLAlchemy <code>.paginate()</code>. Computes file modification timestamps (<code>img_versions</code>) for each card's static teaser image so <code>trades.html</code> appends <code>?v=&lt;mtime&gt;</code> for automatic cache-busting whenever a teaser image is replaced.</li>
-<li><strong><code>/pnl</code></strong>: Currently renders a placeholder ("Page under construction") template (<code>pnl.html</code>); see Section 9 for the planned static chart caching specification.</li>
-<li><strong><code>/about</code></strong>: System info, app root path, and instance path details (<code>about.html</code>).</li>
+<li><strong><code>/intro</code></strong>: Streamlined E-Micro MNQ intro (<code>intro.html</code>) with consolidated 6-spec contract banner, current 3&times; 6-contract T1/T2 ATM bracket math, mindset notes, and poem ("Shattered Innocence").</li>
+<li><strong><code>/methods</code></strong>: Complete rewritten MNQ UniRenko 20/40/80 methodology (<code>methods.html</code>) with live NinjaTrader chart figures (<code>static/img/MethodsV2/</code>), labeled <code>HOD/YHOD/LOD/YLOD/200 EMA/POC/VWAP</code> chart, 5-panel anatomy table, 22-indicator reference table, Trader's Quick Read card, and 16-trade audit.</li>
+<li><strong><code>/trades</code></strong>: Paginated list of weekly posts (4 per page) with Year, Month, and keyword search filters, automatic <code>?v=&lt;mtime&gt;</code> teaser image cache-busting, and live Weekly Net P&amp;L / Win Days / Trades badges pulled from <code>pnl_analytics.get_post_weekly_stats()</code>.</li>
+<li><strong><code>/pnl</code> &amp; <code>/pnl/data</code></strong>: Interactive Monthly &amp; Cumulative P&amp;L Analytics Dashboard (<code>pnl.html</code> + JSON API) powered by <code>pnl_analytics.py</code> and Chart.js 4.</li>
+<li><strong><code>/about</code></strong>: Risk Disclosure, Website Disclaimer, and Copyright Notice (<code>about.html</code>).</li>
 </ul>
 
 <hr>
@@ -342,51 +343,25 @@ li {
 <p>Assets in <code>flaskblog/static/</code>:</p>
 
 <ol>
-<li><strong><code>main.css</code></strong>: Core styling for layout, navigation bar (<code>bg-steel</code>), site header, content blocks, flash message centering, and <code>.teaser-pic</code> (including <code>transform: translateZ(0)</code> to promote teaser GIFs to their own compositor layer and prevent Chromium repaint stalls inside <code>.intro-inner-div</code>'s <code>overflow: auto</code> container).</li>
-<li><strong><code>study.css</code></strong>: Deep styling for trading study notes, method cards, code/chart containers, and typography.</li>
-<li><strong><code>modal.css</code></strong>: Popup modal overlay rules for viewing full-size chart images.</li>
-<li><strong><code>stylesheet.css</code></strong>: Custom layout overrides and utility styles.</li>
-<li><strong><code>login.css</code></strong>: Styling specifically for the landing page login form (<code>frontend.html</code>).</li>
-<li><strong>External Libraries:</strong> Bootstrap 4.0.0 (CDN), FontAwesome 5 (CDN), Google Fonts (<code>Lobster Two</code>).</li>
+<li><strong><code>main.css</code></strong>: Core styling for layout, navigation bar (<code>bg-steel</code>), site header, content blocks, flash message centering, and <code>.teaser-pic</code> (<code>transform: translateZ(0)</code> GPU layer promotion for animated GIFs).</li>
+<li><strong><code>theme.css</code></strong>: Shared midnightblue/steel theme primitives (<code>.wb-page</code>, <code>.wb-card</code>, <code>.wb-input</code>, <code>.wb-btn</code>, <code>.wb-badge</code>, active navbar underline) used across unified templates.</li>
+<li><strong><code>study.css</code></strong>, <strong><code>modal.css</code></strong>, <strong><code>stylesheet.css</code></strong>, <strong><code>login.css</code></strong>: Legacy study notes, image zoom modal overlay, Excel table rules, and frontpage login layout.</li>
+<li><strong>External Libraries (HTTPS CDN, zero extra Python packages):</strong> Bootstrap 4.0.0, Google Fonts (<code>Lobster Two</code>, <code>Roboto</code>), MathJax 2.7.0, Chart.js 4.4.1 (<code>/pnl</code>), and PDF.js 3.11.174 (<code>/detach_viewer</code>).</li>
 </ol>
 
 <hr>
 
-<h2>9. Proposed P&amp;L Module Specification (Static Chart Caching)</h2>
+<h2>9. P&amp;L Analytics Module (<code>pnl_analytics.py</code> + Chart.js 4)</h2>
 
 <h3>Technical Design Overview</h3>
-<p>The P&amp;L module (<code>/pnl</code> route) is designed to display daily, weekly, and monthly performance charts using a <strong>server-side static chart caching strategy</strong>:</p>
+<p>The P&amp;L module (<code>/pnl</code> and <code>/pnl/data</code> routes) extracts live trading performance directly from <code>Post.content</code> in <code>site.db</code> using <strong>Python's standard library only</strong> (zero external Python dependencies), paired with client-side <strong>Chart.js 4</strong> interactive visualizations:</p>
 
 <ul>
-<li><strong>Target Static Storage:</strong>
-<ul>
-<li><code>flaskblog/static/daily_pnl/</code></li>
-<li><code>flaskblog/static/weekly_pnl/</code></li>
-<li><code>flaskblog/static/monthly_pnl/</code></li>
-</ul></li>
+<li><strong>Dual-Era Parser (<code>flaskblog/main/pnl_analytics.py</code>):</strong> Parses both historical Excel-HTML tables (2023–2026) and modern <code>session-card</code> reports (late 2026), normalizing typos and deduplicating overlapping dates automatically in memory.</li>
+<li><strong>Auto-Invalidating In-Memory Cache:</strong> Keyed on <code>(COUNT(Post.id), MAX(Post.id), SUM(length(Post.content)))</code>. Subsequent loads serve in ~25 ms and refresh automatically whenever posts change.</li>
+<li><strong>Shared Weekly Stats (<code>get_post_weekly_stats()</code>):</strong> Feeds both <code>/trades</code> weekly P&amp;L badges and <code>/post/&lt;id&gt;</code> weekly KPI summary strips from the same cache.</li>
+<li><strong>Interactive Dashboard (<code>pnl.html</code>):</strong> Year filter pills, 6 dynamic KPI cards, Cumulative Equity Curve (Monthly/Daily toggle), Monthly Net P&amp;L Bar Chart, Year-over-Year Monthly Trajectory, Day-of-Week Edge + Long/Short balance, Year &times; Month Heatmap Matrix, clickable Daily Drill-Down chart &amp; ledger linked directly to <code>/post/&lt;id&gt;</code> and <code>/detach_viewer/&lt;wkid&gt;</code>, and 1-click Monthly/Daily CSV export.</li>
 </ul>
-
-<h3>UI &amp; Navigation Header</h3>
-<ul>
-<li><strong>Timeframe Selector:</strong> Dropdown menu offering <code>{ Daily | Weekly | Monthly }</code>.</li>
-<li><strong>Dynamic Inputs:</strong>
-<ul>
-<li><strong>Daily:</strong> Single date picker (<code>&lt;input type="date"&gt;</code>).</li>
-<li><strong>Weekly:</strong> Week picker or Monday start-date (<code>&lt;input type="week"&gt;</code>).</li>
-<li><strong>Monthly:</strong> Start date picker (<code>&lt;input type="date"&gt;</code>), automatically calculating metrics up to the current date (<code>datetime.utcnow()</code>).</li>
-</ul></li>
-</ul>
-
-<h3>Caching Execution Lifecycle</h3>
-<ol>
-<li>User submits timeframe &amp; date parameters to <code>/pnl</code>.</li>
-<li>Flask constructs the expected target chart filename (e.g., <code>daily_2026-07-28.png</code>).</li>
-<li>Flask checks <code>os.path.exists(...)</code>:
-<ul>
-<li><strong>Cache Hit:</strong> If file exists, Flask skips DB queries and chart rendering; serves <code>url_for('static', filename='daily_pnl/daily_2026-07-28.png')</code>.</li>
-<li><strong>Cache Miss:</strong> If file does not exist, Flask queries trade data, computes statistics, generates the <code>.png</code> plot (e.g. via Matplotlib), saves it to disk, and serves the static image.</li>
-</ul></li>
-</ol>
 
 <hr>
 
