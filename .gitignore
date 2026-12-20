@@ -3,6 +3,8 @@
 .vscode
 .agents
 .post_content_backup.json
+instance/pnl_cache.json
+flaskblog/instance/pnl_cache.json
 ARCHITECTURE.md
 pyrefly.toml
 git_push.bat

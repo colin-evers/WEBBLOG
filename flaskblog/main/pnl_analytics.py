@@ -4,10 +4,14 @@ Extracts daily, monthly, annual, and weekday trade metrics directly from Post.co
 in site.db using Python's standard library only (zero external dependencies).
 """
 
+import json
+import os
 import re
+import tempfile
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
+from flask import current_app
 from sqlalchemy import func
 
 from flaskblog import db
@@ -19,9 +23,63 @@ _ISO_DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 _LONG_DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})")
 _SLASH_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 
+# Bump whenever analytics payload structure or parsing rules change
+_CACHE_VERSION = 2
+
 # In-memory cache invalidated automatically whenever posts are added, edited, or deleted
 _CACHE_KEY = None
 _CACHE_PAYLOAD = None
+
+
+def _get_disk_cache_path():
+    try:
+        return os.path.join(current_app.instance_path, "pnl_cache.json")
+    except RuntimeError:
+        return None
+
+
+def _load_disk_cache(expected_key):
+    path = _get_disk_cache_path()
+    if not path or not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        if not isinstance(raw, dict):
+            return None
+        if raw.get("key") != list(expected_key):
+            return None
+        payload = raw.get("payload")
+        if not isinstance(payload, dict) or "post_stats" not in payload:
+            return None
+        # JSON object keys are strings; restore integer post_id keys for template lookups
+        payload["post_stats"] = {
+            int(k): v for k, v in payload["post_stats"].items()
+        }
+        return payload
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+
+
+def _save_disk_cache(key, payload):
+    path = _get_disk_cache_path()
+    if not path:
+        return
+    tmp_path = None
+    try:
+        cache_dir = os.path.dirname(path)
+        os.makedirs(cache_dir, exist_ok=True)
+        fd, tmp_path = tempfile.mkstemp(prefix="pnl_cache_", suffix=".tmp", dir=cache_dir)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump({"key": list(key), "payload": payload}, f, separators=(",", ":"))
+        os.replace(tmp_path, path)
+    except OSError:
+        # Gracefully ignore write failures on read-only filesystems
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
 
 
 def _parse_money(val):
@@ -143,8 +201,8 @@ def _compute_cache_key():
         func.sum(func.length(Post.content)),
     ).first()
     if not row:
-        return (0, 0, 0)
-    return (int(row[0] or 0), int(row[1] or 0), int(row[2] or 0))
+        return (_CACHE_VERSION, 0, 0, 0)
+    return (_CACHE_VERSION, int(row[0] or 0), int(row[1] or 0), int(row[2] or 0))
 
 
 def _parse_all_days():
@@ -477,16 +535,23 @@ def _build_dashboard_payload(days_list):
 
 
 def get_pnl_dashboard_data():
-    """Return cached P&L analytics payload, automatically refreshing if Post rows change."""
+    """Return cached P&L analytics payload (RAM -> disk JSON -> DB parse), auto-invalidating on Post edits."""
     global _CACHE_KEY, _CACHE_PAYLOAD
     key = _compute_cache_key()
     if _CACHE_PAYLOAD is not None and _CACHE_KEY == key:
         return _CACHE_PAYLOAD
 
+    disk_payload = _load_disk_cache(key)
+    if disk_payload is not None:
+        _CACHE_KEY = key
+        _CACHE_PAYLOAD = disk_payload
+        return disk_payload
+
     days_list = _parse_all_days()
     payload = _build_dashboard_payload(days_list)
     _CACHE_KEY = key
     _CACHE_PAYLOAD = payload
+    _save_disk_cache(key, payload)
     return payload
 
 

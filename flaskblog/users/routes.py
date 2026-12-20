@@ -1,3 +1,5 @@
+import time
+from collections import defaultdict
 from urllib.parse import urlparse
 from flask import render_template, url_for, flash, redirect, request, abort, Blueprint
 from flask_login import login_user, current_user, logout_user, login_required
@@ -11,6 +13,52 @@ from flaskblog.main.pnl_analytics import get_post_weekly_stats
 
 users = Blueprint('users', __name__)
 
+# Lightweight in-memory sliding-window rate limiter for login endpoints (zero external deps)
+_LOGIN_WINDOW_SECONDS = 300
+_LOGIN_MAX_ATTEMPTS = 10
+_FAILED_LOGINS = defaultdict(list)
+
+
+def _client_ip():
+    forwarded = request.headers.get('X-Forwarded-For', '')
+    if forwarded:
+        return forwarded.split(',')[0].strip()
+    return request.remote_addr or 'unknown'
+
+
+def _prune_attempts(ip, now):
+    cutoff = now - _LOGIN_WINDOW_SECONDS
+    recent = [ts for ts in _FAILED_LOGINS.get(ip, ()) if ts > cutoff]
+    if recent:
+        _FAILED_LOGINS[ip] = recent
+    else:
+        _FAILED_LOGINS.pop(ip, None)
+    return recent
+
+
+def _is_rate_limited(ip):
+    return len(_prune_attempts(ip, time.monotonic())) >= _LOGIN_MAX_ATTEMPTS
+
+
+def _record_failed_login(ip):
+    now = time.monotonic()
+    recent = _prune_attempts(ip, now)
+    recent.append(now)
+    _FAILED_LOGINS[ip] = recent
+    # Bound memory if many distinct IPs probe over long uptime
+    if len(_FAILED_LOGINS) > 2000:
+        cutoff = now - _LOGIN_WINDOW_SECONDS
+        for stale_ip in list(_FAILED_LOGINS.keys()):
+            kept = [ts for ts in _FAILED_LOGINS[stale_ip] if ts > cutoff]
+            if kept:
+                _FAILED_LOGINS[stale_ip] = kept
+            else:
+                _FAILED_LOGINS.pop(stale_ip, None)
+
+
+def _clear_failed_logins(ip):
+    _FAILED_LOGINS.pop(ip, None)
+
 
 @users.route("/", methods=['GET', 'POST'])
 def index():
@@ -18,14 +66,21 @@ def index():
         return redirect(url_for('main.intro'))
     form = LoginForm()
     if form.validate_on_submit():
+        ip = _client_ip()
+        if _is_rate_limited(ip):
+            flash('Too many failed login attempts. Please wait 5 minutes and try again.', 'danger')
+            return render_template('frontend.html', title='Login', form=form), 429
         user = User.query.filter(func.lower(User.email) == form.email.data.strip().lower()).first()
         if user and bcrypt.check_password_hash(user.password, form.password.data):
             if user.username in ("GuestUser", "Admin"):
+                _clear_failed_logins(ip)
                 login_user(user, remember=form.remember.data)
                 return redirect(url_for('main.intro'))
             else:
+                _record_failed_login(ip)
                 flash('Incorrect Guest Id. Please check email', 'danger')
         else:
+            _record_failed_login(ip)
             flash('Login Unsuccessful. Please check email and password', 'danger')
     return render_template('frontend.html', title='Login', form=form)
 
@@ -54,8 +109,13 @@ def login():
         return redirect(url_for('main.intro'))
     form = LoginForm()
     if form.validate_on_submit():
+        ip = _client_ip()
+        if _is_rate_limited(ip):
+            flash('Too many failed login attempts. Please wait 5 minutes and try again.', 'danger')
+            return render_template('login.html', title='Login', form=form), 429
         user = User.query.filter(func.lower(User.email) == form.email.data.strip().lower()).first()
         if user and bcrypt.check_password_hash(user.password, form.password.data):
+            _clear_failed_logins(ip)
             login_user(user, remember=form.remember.data)
             next_page = request.args.get('next')
             if next_page:
@@ -64,6 +124,7 @@ def login():
                     next_page = None
             return redirect(next_page) if next_page else redirect(url_for('main.intro'))
         else:
+            _record_failed_login(ip)
             flash('Login Unsuccessful. Please check email and password', 'danger')
     return render_template('login.html', title='Login', form=form)
 

@@ -1,4 +1,7 @@
 {% extends "layout.html" %}
+{% block head_extra %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='stylesheet.css') }}">
+{% endblock %}
 {% block content %}
 <style>
   /* Scoped strictly to .post-v2 — matches intro.html, methods.html & trades.html without altering post.content internals */

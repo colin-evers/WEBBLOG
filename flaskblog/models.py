@@ -1,8 +1,16 @@
-from datetime import datetime
-from itsdangerous import TimedJSONWebSignatureSerializer as Serializer
+from datetime import datetime, timezone
+try:
+    from itsdangerous import TimedJSONWebSignatureSerializer as _LegacySerializer
+except ImportError:
+    _LegacySerializer = None
+    from itsdangerous import URLSafeTimedSerializer as _ModernSerializer
 from flask import current_app
 from flaskblog import db, login_manager
 from flask_login import UserMixin
+
+
+def _utcnow():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 @login_manager.user_loader
@@ -19,15 +27,25 @@ class User(db.Model, UserMixin):
     posts = db.relationship('Post', backref='author', lazy=True)
 
     def get_reset_token(self, expires_sec=1800):
-        s = Serializer(current_app.config['SECRET_KEY'], expires_sec)
-        return s.dumps({'user_id': self.id}).decode('utf-8')
+        secret = current_app.config['SECRET_KEY']
+        if _LegacySerializer is not None:
+            s = _LegacySerializer(secret, expires_sec)
+            token = s.dumps({'user_id': self.id})
+            return token.decode('utf-8') if isinstance(token, bytes) else token
+        s = _ModernSerializer(secret)
+        return s.dumps({'user_id': self.id}, salt='password-reset')
 
     @staticmethod
-    def verify_reset_token(token):
-        s = Serializer(current_app.config['SECRET_KEY'])
+    def verify_reset_token(token, expires_sec=1800):
+        secret = current_app.config['SECRET_KEY']
         try:
-            user_id = s.loads(token)['user_id']
-        except:
+            if _LegacySerializer is not None:
+                s = _LegacySerializer(secret)
+                user_id = s.loads(token)['user_id']
+            else:
+                s = _ModernSerializer(secret)
+                user_id = s.loads(token, salt='password-reset', max_age=expires_sec)['user_id']
+        except Exception:
             return None
         return User.query.get(user_id)
 
@@ -38,7 +56,7 @@ class User(db.Model, UserMixin):
 class Post(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
-    date_posted = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    date_posted = db.Column(db.DateTime, nullable=False, default=_utcnow)
     content = db.Column(db.Text, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     teaser_title = db.Column(db.Text, nullable=True)

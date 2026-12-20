@@ -9,6 +9,10 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
     REMEMBER_COOKIE_HTTPONLY = True
+    # Enable Secure cookies in HTTPS deployments (e.g. set FLASK_HTTPS_ONLY=1 on PythonAnywhere)
+    _https_only = os.environ.get('FLASK_HTTPS_ONLY', '').lower() in ('1', 'true', 'yes')
+    SESSION_COOKIE_SECURE = _https_only
+    REMEMBER_COOKIE_SECURE = _https_only
 
     MAIL_SERVER = 'smtp.googlemail.com'
     MAIL_PORT = 587

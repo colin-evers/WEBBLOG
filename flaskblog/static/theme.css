@@ -1,5 +1,20 @@
 /* Shared WebBlog Midnightblue / Steel Theme Primitives (used across unified templates) */
 
+/* Legacy Hero Header Typography (migrated from retired study.css) */
+h1.hero-header,
+h3.hero-header {
+  color: #222;
+  text-transform: capitalize;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 28px;
+  font-family: Baskerville, 'Baskerville Old Face', 'Hoefler Text', Garamond, 'Times New Roman', serif;
+}
+@media screen and (min-width: 25rem) {
+  h1.hero-header { font-size: 33px; }
+  h3.hero-header { font-size: 23px; }
+}
+
 /* Active Navbar Highlight */
 .site-header .navbar-nav .nav-link {
   position: relative;
@@ -241,6 +256,37 @@ textarea.wb-input {
 .wb-cme-pill.globex .wb-cme-dot { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
 .wb-cme-pill.maint .wb-cme-dot  { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
 .wb-cme-pill.closed .wb-cme-dot { background: #94a3b8; }
+
+/* Mobile / Tablet / Small-Laptop Single-Scrollbar Layout */
+@media (max-width: 992px) {
+  .site-header-border-adjust {
+    margin-top: 4.75rem !important;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .intro-page {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-left: 8px;
+    padding-right: 8px;
+    margin-bottom: 24px;
+  }
+  .intro-inner-div {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-bottom: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .wb-cme-pill {
+    margin: 6px 0;
+    align-self: flex-start;
+  }
+}
 
 /* Print Tear-Sheet Mode */
 @media print {
