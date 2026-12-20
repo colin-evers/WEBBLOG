@@ -418,6 +418,134 @@
     color: #64748b;
     margin-top: 8px;
   }
+
+  /* Win-Streak & Consistency Banner */
+  .pnl-v2 .pv2-streak-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .pnl-v2 .pv2-streak-pill {
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    border: 1px solid #9ba6b1;
+    border-left: 4px solid #15803d;
+    border-radius: 5px;
+    padding: 9px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pnl-v2 .pv2-streak-pill.navy { border-left-color: #191970; }
+  .pnl-v2 .pv2-streak-pill.amber { border-left-color: #d97706; }
+  .pnl-v2 .pv2-streak-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #475569;
+  }
+  .pnl-v2 .pv2-streak-sub {
+    font-size: 11px;
+    color: #64748b;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+  .pnl-v2 .pv2-streak-val {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: #15803d;
+    white-space: nowrap;
+  }
+  .pnl-v2 .pv2-streak-pill.navy .pv2-streak-val { color: #191970; }
+  .pnl-v2 .pv2-streak-pill.amber .pv2-streak-val { color: #b45309; }
+
+  /* TradeZella-Style Mon-Fri Monthly Calendar Grid */
+  .pnl-v2 .pv2-cal-wrap {
+    margin-bottom: 16px;
+  }
+  .pnl-v2 .pv2-cal-head {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr) 0.95fr;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .pnl-v2 .pv2-cal-dow {
+    background: #191970;
+    color: #ffffff;
+    text-align: center;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 4px;
+    border-radius: 4px;
+  }
+  .pnl-v2 .pv2-cal-dow.wk {
+    background: #334155;
+  }
+  .pnl-v2 .pv2-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr) 0.95fr;
+    gap: 6px;
+  }
+  .pnl-v2 .pv2-cal-cell {
+    min-height: 70px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 6px 8px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none !important;
+    transition: transform 0.08s, box-shadow 0.12s;
+  }
+  .pnl-v2 .pv2-cal-cell.empty {
+    background: #f1f5f9;
+    border-style: dashed;
+    opacity: 0.55;
+  }
+  .pnl-v2 .pv2-cal-cell.traded {
+    cursor: pointer;
+  }
+  .pnl-v2 .pv2-cal-cell.traded:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(25, 25, 112, 0.16);
+    border-color: #191970;
+  }
+  .pnl-v2 .pv2-cal-cell.win {
+    background: #ecfdf5;
+    border-color: #86efac;
+  }
+  .pnl-v2 .pv2-cal-cell.loss {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+  .pnl-v2 .pv2-cal-cell.wk-tot {
+    background: #eef2ff;
+    border-color: #9ba6b1;
+  }
+  .pnl-v2 .pv2-cal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11px;
+    color: #475569;
+    font-weight: 700;
+  }
+  .pnl-v2 .pv2-cal-pnl {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 3px 0 1px;
+  }
+  .pnl-v2 .pv2-cal-meta {
+    font-size: 10.5px;
+    color: #64748b;
+    font-family: Consolas, 'Courier New', monospace;
+  }
 </style>
 
 <div class="intro-page" style="height: 82vh;">
@@ -435,9 +563,10 @@
       </div>
       <div class="pv2-controls">
         <div class="pv2-pill-group" id="yearPills">
-          <button type="button" class="pv2-yr-btn active" data-year="ALL">All Years</button>
+          {% set default_yr = pnl_data.years[-1] if pnl_data.years else None %}
+          <button type="button" class="pv2-yr-btn{% if not default_yr %} active{% endif %}" data-year="ALL">All Years</button>
           {% for yr in pnl_data.years|reverse %}
-            <button type="button" class="pv2-yr-btn" data-year="{{ yr }}">{{ yr }}</button>
+            <button type="button" class="pv2-yr-btn{% if yr == default_yr %} active{% endif %}" data-year="{{ yr }}">{{ yr }}</button>
           {% endfor %}
         </div>
         <button type="button" class="pv2-action-btn" id="btnExportMonthly" title="Download Monthly P&L Summary CSV">Monthly CSV</button>
@@ -479,6 +608,38 @@
       </div>
     </div>
 
+    <!-- Win-Streak & Consistency Strip -->
+    <div class="pv2-streak-strip">
+      <div class="pv2-streak-pill">
+        <div>
+          <div class="pv2-streak-lbl">Current Win Streak</div>
+          <div class="pv2-streak-sub" id="streakCurSub">Consecutive green sessions</div>
+        </div>
+        <div class="pv2-streak-val" id="streakCurVal">--</div>
+      </div>
+      <div class="pv2-streak-pill navy">
+        <div>
+          <div class="pv2-streak-lbl">Longest Day Streak</div>
+          <div class="pv2-streak-sub" id="streakMaxDaySub">Best consecutive green days</div>
+        </div>
+        <div class="pv2-streak-val" id="streakMaxDayVal">--</div>
+      </div>
+      <div class="pv2-streak-pill amber">
+        <div>
+          <div class="pv2-streak-lbl">Win Month Streak</div>
+          <div class="pv2-streak-sub" id="streakMaxMoSub">Consecutive green months</div>
+        </div>
+        <div class="pv2-streak-val" id="streakMaxMoVal">--</div>
+      </div>
+      <div class="pv2-streak-pill navy">
+        <div>
+          <div class="pv2-streak-lbl">Avg Win / Loss Day</div>
+          <div class="pv2-streak-sub" id="streakAvgWLSub">Expectancy per session</div>
+        </div>
+        <div class="pv2-streak-val" id="streakAvgWLVal">--</div>
+      </div>
+    </div>
+
     <!-- Chart 1: Cumulative Equity Curve -->
     <div class="pv2-card">
       <div class="pv2-card-head">
@@ -487,8 +648,8 @@
           <span class="pv2-card-sub" id="equityChartSub">All-time running net P&amp;L across {{ summary.total_months }} months</span>
         </div>
         <div class="pv2-seg-group">
-          <button type="button" class="pv2-seg-btn active" id="btnEqMonthly">Monthly</button>
-          <button type="button" class="pv2-seg-btn" id="btnEqDaily">Daily</button>
+          <button type="button" class="pv2-seg-btn" id="btnEqMonthly">Monthly</button>
+          <button type="button" class="pv2-seg-btn active" id="btnEqDaily">Daily</button>
         </div>
       </div>
       <div class="pv2-card-body">
@@ -551,6 +712,22 @@
       </div>
     </div>
 
+    <!-- Card 4B: Daily P&L Distribution Histogram -->
+    <div class="pv2-card">
+      <div class="pv2-card-head">
+        <div>
+          <h3>Daily P&amp;L Distribution Histogram</h3>
+          <span class="pv2-card-sub" id="distSub">Frequency of session outcomes by dollar bucket</span>
+        </div>
+        <span class="pv2-card-sub" id="distMedian">Median Session: --</span>
+      </div>
+      <div class="pv2-card-body">
+        <div class="pv2-chart-box med" style="height: 235px;">
+          <canvas id="distChart"></canvas>
+        </div>
+      </div>
+    </div>
+
     <!-- Card 5: Year x Month Heatmap Matrix -->
     <div class="pv2-card">
       <div class="pv2-card-head">
@@ -582,6 +759,20 @@
         <div class="pv2-chart-box med" style="margin-bottom: 16px;">
           <canvas id="drillDailyChart"></canvas>
         </div>
+
+        <!-- Mon-Fri Trading Calendar Grid -->
+        <div class="pv2-cal-wrap">
+          <div class="pv2-cal-head">
+            <div class="pv2-cal-dow">MON</div>
+            <div class="pv2-cal-dow">TUE</div>
+            <div class="pv2-cal-dow">WED</div>
+            <div class="pv2-cal-dow">THU</div>
+            <div class="pv2-cal-dow">FRI</div>
+            <div class="pv2-cal-dow wk">WK TOTAL</div>
+          </div>
+          <div class="pv2-cal-grid" id="drillCalendarGrid"></div>
+        </div>
+
         <div class="pv2-table-scroll">
           <table class="pv2-ledger">
             <thead>
@@ -654,9 +845,17 @@
   var allDays = raw.days || [];
   var allYears = raw.years || [];
 
-  var selectedYear = 'ALL';
-  var equityGranularity = 'monthly'; // 'monthly' or 'daily'
+  var nowYear = new Date().getFullYear();
+  var selectedYear = (allYears.indexOf(nowYear) !== -1)
+    ? String(nowYear)
+    : (allYears.length ? String(allYears[allYears.length - 1]) : 'ALL');
+  var equityGranularity = 'daily'; // 'monthly' or 'daily'
   var selectedMonthYM = raw.summary.latest_month || (allMonths.length ? allMonths[allMonths.length - 1].ym : '');
+
+  // Ensure initial active pill matches resolved default year
+  document.querySelectorAll('#yearPills .pv2-yr-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-year') === selectedYear);
+  });
 
   var MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var YEAR_COLORS = {
@@ -671,6 +870,7 @@
     monthlyBar: null,
     yoy: null,
     dow: null,
+    dist: null,
     drillDaily: null
   };
 
@@ -764,6 +964,246 @@
     document.getElementById('kpiMaxDDSub').textContent = worstDay && worstDay.net < 0
       ? ('Worst day: ' + fmtMoney(worstDay.net) + ' (' + worstDay.date + ')')
       : 'Zero losing days in scope';
+
+    // Win-Streak & Consistency metrics
+    var curStreak = 0, maxDayStreak = 0, tmp = 0;
+    fDays.forEach(function(d) {
+      if (d.net > 0) {
+        tmp++;
+        if (tmp > maxDayStreak) maxDayStreak = tmp;
+      } else {
+        tmp = 0;
+      }
+    });
+    curStreak = tmp;
+
+    var maxMoStreak = 0, tmpMo = 0;
+    fMonths.forEach(function(m) {
+      if (m.net > 0) {
+        tmpMo++;
+        if (tmpMo > maxMoStreak) maxMoStreak = tmpMo;
+      } else {
+        tmpMo = 0;
+      }
+    });
+
+    var winList = fDays.filter(function(d) { return d.net > 0; });
+    var lossList = fDays.filter(function(d) { return d.net < 0; });
+    var avgW = winList.length ? winList.reduce(function(a, b) { return a + b.net; }, 0) / winList.length : 0;
+    var avgL = lossList.length ? lossList.reduce(function(a, b) { return a + b.net; }, 0) / lossList.length : 0;
+
+    document.getElementById('streakCurVal').textContent = curStreak + 'd';
+    document.getElementById('streakCurSub').textContent = curStreak === fDays.length && fDays.length > 0
+      ? 'Unbroken green streak in scope!'
+      : 'Active consecutive green sessions';
+    document.getElementById('streakMaxDayVal').textContent = maxDayStreak + 'd';
+    document.getElementById('streakMaxDaySub').textContent = 'Peak consecutive winning days';
+    document.getElementById('streakMaxMoVal').textContent = maxMoStreak + ' mo';
+    document.getElementById('streakMaxMoSub').textContent = 'Out of ' + fMonths.length + ' months in scope';
+    document.getElementById('streakAvgWLVal').textContent = fmtCompact(avgW);
+    document.getElementById('streakAvgWLSub').textContent = lossList.length
+      ? ('Avg Loss: ' + fmtCompact(avgL) + ' (' + lossList.length + ' red days)')
+      : 'Zero red days in scope';
+  }
+
+  function renderDistChart(fDays) {
+    var defs = [
+      { label: '< $0', min: -Infinity, max: 0, neg: true },
+      { label: '$0–$250', min: 0, max: 250 },
+      { label: '$250–$500', min: 250, max: 500 },
+      { label: '$500–$1k', min: 500, max: 1000 },
+      { label: '$1k–$1.5k', min: 1000, max: 1500 },
+      { label: '$1.5k–$2k', min: 1500, max: 2000 },
+      { label: '$2k+', min: 2000, max: Infinity }
+    ];
+    var counts = defs.map(function() { return 0; });
+    var sortedNets = fDays.map(function(d) { return d.net; }).sort(function(a, b) { return a - b; });
+    var median = sortedNets.length ? sortedNets[Math.floor(sortedNets.length / 2)] : 0;
+
+    fDays.forEach(function(d) {
+      for (var i = 0; i < defs.length; i++) {
+        if (d.net >= defs[i].min && d.net < defs[i].max) {
+          counts[i]++;
+          break;
+        }
+      }
+    });
+
+    document.getElementById('distSub').textContent =
+      (selectedYear === 'ALL' ? 'All Years' : selectedYear) + ' session distribution (' + fDays.length + ' days)';
+    document.getElementById('distMedian').textContent = 'Median Session: ' + fmtMoney(median, true);
+
+    if (!window.Chart) return;
+    var ctx = document.getElementById('distChart').getContext('2d');
+    if (charts.dist) charts.dist.destroy();
+
+    charts.dist = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: defs.map(function(b) { return b.label; }),
+        datasets: [{
+          label: 'Sessions',
+          data: counts,
+          backgroundColor: defs.map(function(b, idx) {
+            if (b.neg) return 'rgba(185, 28, 28, 0.82)';
+            return idx >= 4 ? 'rgba(21, 128, 61, 0.88)' : 'rgba(25, 25, 112, 0.78)';
+          }),
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(c) {
+                var cnt = counts[c.dataIndex];
+                var pct = fDays.length ? ((cnt / fDays.length) * 100).toFixed(1) : '0.0';
+                return cnt + ' sessions (' + pct + '% of days)';
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Consolas, monospace', size: 11, weight: 'bold' } } },
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0, font: { family: 'Consolas, monospace', size: 11 } },
+            grid: { color: '#e2e8f0' }
+          }
+        }
+      }
+    });
+  }
+
+  function renderDrillCalendar(m, mDays) {
+    var grid = document.getElementById('drillCalendarGrid');
+    if (!grid) return;
+
+    var byDate = {};
+    mDays.forEach(function(d) { byDate[d.date] = d; });
+
+    var yr = m.year;
+    var mo = m.month; // 1..12
+    var daysInMonth = new Date(yr, mo, 0).getDate();
+
+    // Build Mon-Fri weeks; fold any Sunday Globex session directly into the following Monday cell
+    var weeks = [];
+    var curWeek = [null, null, null, null, null];
+    var curWkSum = 0;
+    var curWkDays = 0;
+    var hasAnySlot = false;
+    var pendingSun = null;
+
+    for (var day = 1; day <= daysInMonth; day++) {
+      var dtObj = new Date(yr, mo - 1, day);
+      var jsDow = dtObj.getDay(); // 0=Sun, 1=Mon .. 5=Fri, 6=Sat
+      var iso = yr + '-' + (mo < 10 ? '0' + mo : '' + mo) + '-' + (day < 10 ? '0' + day : '' + day);
+
+      if (jsDow === 6) continue; // Saturday
+      if (jsDow === 0) {
+        if (byDate[iso]) {
+          pendingSun = byDate[iso];
+        }
+        continue;
+      }
+
+      var col = jsDow - 1; // 0=Mon .. 4=Fri
+      if (col === 0 && hasAnySlot) {
+        weeks.push({ cells: curWeek, sum: curWkSum, count: curWkDays });
+        curWeek = [null, null, null, null, null];
+        curWkSum = 0;
+        curWkDays = 0;
+      }
+      hasAnySlot = true;
+
+      var rec = byDate[iso] || null;
+      var combined = null;
+      if (col === 0 && pendingSun) {
+        if (rec) {
+          combined = {
+            date: rec.date,
+            post_id: rec.post_id,
+            net: Math.round((pendingSun.net + rec.net) * 100) / 100,
+            trades: pendingSun.trades + rec.trades,
+            contracts: pendingSun.contracts + rec.contracts,
+            hasSun: true,
+            tip: 'Includes Sun ' + pendingSun.date + ' (' + fmtMoney(pendingSun.net, true) + ') + Mon ' + rec.date + ' (' + fmtMoney(rec.net, true) + ')'
+          };
+          curWkDays += 2;
+        } else {
+          combined = {
+            date: pendingSun.date,
+            post_id: pendingSun.post_id,
+            net: pendingSun.net,
+            trades: pendingSun.trades,
+            contracts: pendingSun.contracts,
+            hasSun: true,
+            tip: 'Sun Globex ' + pendingSun.date + ' (' + fmtMoney(pendingSun.net, true) + ') folded into Mon'
+          };
+          curWkDays += 1;
+        }
+        curWkSum += combined.net;
+        pendingSun = null;
+      } else if (rec) {
+        combined = {
+          date: rec.date,
+          post_id: rec.post_id,
+          net: rec.net,
+          trades: rec.trades,
+          contracts: rec.contracts,
+          hasSun: false,
+          tip: 'Open ' + rec.date + ' weekly report (' + rec.trades + ' trades, ' + rec.contracts + ' cts)'
+        };
+        curWkSum += rec.net;
+        curWkDays += 1;
+      }
+
+      curWeek[col] = { dayNum: day, iso: iso, rec: combined };
+    }
+
+    // Edge case: Sunday Globex on very last day of month (no Monday left in month)
+    if (pendingSun) {
+      curWkSum += pendingSun.net;
+      curWkDays += 1;
+    }
+    if (hasAnySlot) {
+      weeks.push({ cells: curWeek, sum: curWkSum, count: curWkDays });
+    }
+
+    var html = '';
+    weeks.forEach(function(wk, wIdx) {
+      for (var c = 0; c < 5; c++) {
+        var slot = wk.cells[c];
+        if (!slot) {
+          html += '<div class="pv2-cal-cell empty"></div>';
+        } else if (!slot.rec) {
+          html += '<div class="pv2-cal-cell"><div class="pv2-cal-top"><span>' + slot.dayNum + '</span></div><div class="pv2-cal-meta" style="text-align:center;">&mdash;</div></div>';
+        } else {
+          var r = slot.rec;
+          var cls = r.net >= 0 ? 'win' : 'loss';
+          var valCls = r.net >= 0 ? 'val-pos' : 'val-neg';
+          var sunBadge = r.hasSun ? ' <span style="font-size:9.5px;background:#191970;color:#fff;padding:0 4px;border-radius:3px;">+Sun</span>' : '';
+          html +=
+            '<a class="pv2-cal-cell traded ' + cls + '" href="/post/' + r.post_id + '" title="' + r.tip + '">' +
+              '<div class="pv2-cal-top"><span>' + slot.dayNum + sunBadge + '</span><span>' + r.trades + 't</span></div>' +
+              '<div class="pv2-cal-pnl ' + valCls + '">' + fmtCompact(r.net) + '</div>' +
+              '<div class="pv2-cal-meta">' + r.contracts + ' cts</div>' +
+            '</a>';
+        }
+      }
+      var wkCls = wk.sum > 0 ? 'val-pos' : (wk.sum < 0 ? 'val-neg' : 'val-muted');
+      html +=
+        '<div class="pv2-cal-cell wk-tot">' +
+          '<div class="pv2-cal-top"><span>Wk ' + (wIdx + 1) + '</span><span>' + wk.count + 'd</span></div>' +
+          '<div class="pv2-cal-pnl ' + wkCls + '">' + (wk.count ? fmtCompact(wk.sum) : '--') + '</div>' +
+          '<div class="pv2-cal-meta">' + (wk.count ? 'Weekly Net' : 'No trades') + '</div>' +
+        '</div>';
+    });
+
+    grid.innerHTML = html;
   }
 
   function renderEquityChart(fMonths, fDays) {
@@ -989,17 +1429,19 @@
   }
 
   function renderDoWChart(fDays) {
-    var names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    var names = ['Mon (+Sun)', 'Tue', 'Wed', 'Thu', 'Fri'];
     var buckets = [0, 1, 2, 3, 4].map(function() { return { count: 0, sum: 0, wins: 0 }; });
     var longs = 0, shorts = 0;
 
     fDays.forEach(function(d) {
       longs += d.longs;
       shorts += d.shorts;
-      if (d.dow >= 0 && d.dow <= 4) {
-        buckets[d.dow].count++;
-        buckets[d.dow].sum += d.net;
-        if (d.net > 0) buckets[d.dow].wins++;
+      // Fold Sunday Globex (dow=6) into Monday (index 0), matching CME trade-date convention
+      var idx = (d.dow === 6) ? 0 : d.dow;
+      if (idx >= 0 && idx <= 4) {
+        buckets[idx].count++;
+        buckets[idx].sum += d.net;
+        if (d.net > 0) buckets[idx].wins++;
       }
     });
 
@@ -1223,6 +1665,7 @@
         '</tr>';
     });
     document.getElementById('drillTableBody').innerHTML = tbodyHtml;
+    renderDrillCalendar(m, mDays);
 
     if (window.Chart) {
       var ctx = document.getElementById('drillDailyChart').getContext('2d');
@@ -1310,6 +1753,7 @@
     renderMonthlyBarChart(fMonths);
     renderYoYChart();
     renderDoWChart(fDays);
+    renderDistChart(fDays);
     renderMatrix();
     renderMonthlyTable(fMonths);
     renderDrillDown();

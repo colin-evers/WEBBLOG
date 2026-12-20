@@ -37,7 +37,12 @@
                     <a class="nav-item nav-link{% if request.endpoint == 'main.pnl' %} active{% endif %}" href="{{ url_for('main.pnl') }}">P&amp;L</a>
                   </div>
                   <!-- Navbar Right Side -->
-                  <div class="navbar-nav">
+                  <div class="navbar-nav align-items-md-center">
+                    <span class="wb-cme-pill closed" id="cmeStatusPill" title="Live CME MNQ Equity Index Futures Session Status (Eastern Time)">
+                      <span class="wb-cme-dot"></span>
+                      <span id="cmeStatusLabel">CME</span>
+                      <span id="cmeStatusClock" style="opacity: 0.85;">--:-- ET</span>
+                    </span>
                     {% if current_user.is_authenticated and current_user.username == "GuestUser" %}
                       <a class="nav-item nav-link{% if request.endpoint == 'users.login' %} active{% endif %}" href="{{ url_for('users.login') }}">Members Login</a>
                       <a class="nav-item nav-link" href="{{ url_for('users.logout') }}">Logout</a>
@@ -92,6 +97,52 @@
 
             <!-- Modal chart image viewer -->
             <script src="{{ url_for('static', filename='js/modalpics.js') }}"></script>
+
+            <!-- Live CME MNQ Futures Session Clock (America/New_York) -->
+            <script>
+              (function() {
+                var pill = document.getElementById('cmeStatusPill');
+                var lbl = document.getElementById('cmeStatusLabel');
+                var clk = document.getElementById('cmeStatusClock');
+                if (!pill || !lbl || !clk) return;
+
+                function updateCmeClock() {
+                  try {
+                    var now = new Date();
+                    var parts = new Intl.DateTimeFormat('en-US', {
+                      timeZone: 'America/New_York',
+                      weekday: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: false
+                    }).formatToParts(now);
+                    var map = {};
+                    parts.forEach(function(p) { map[p.type] = p.value; });
+                    var wd = map.weekday; // Sun, Mon, Tue, Wed, Thu, Fri, Sat
+                    var hr = parseInt(map.hour, 10) % 24;
+                    var mn = parseInt(map.minute, 10);
+                    var mins = hr * 60 + mn;
+
+                    var state = 'globex', text = 'GLOBEX';
+                    if (wd === 'Sat' || (wd === 'Fri' && mins >= 17 * 60) || (wd === 'Sun' && mins < 18 * 60)) {
+                      state = 'closed'; text = 'CLOSED';
+                    } else if (mins >= 17 * 60 && mins < 18 * 60) {
+                      state = 'maint'; text = 'MAINT';
+                    } else if (wd !== 'Sun' && mins >= 9 * 60 + 30 && mins < 16 * 60) {
+                      state = 'rth'; text = 'RTH OPEN';
+                    }
+
+                    pill.className = 'wb-cme-pill ' + state;
+                    lbl.textContent = text;
+                    var dispHr = (hr % 12) || 12;
+                    var ampm = hr >= 12 ? 'PM' : 'AM';
+                    clk.textContent = dispHr + ':' + (mn < 10 ? '0' + mn : mn) + ' ' + ampm + ' ET';
+                  } catch (e) {}
+                }
+                updateCmeClock();
+                setInterval(updateCmeClock, 15000);
+              })();
+            </script>
     </div>
     </div>
     </body>

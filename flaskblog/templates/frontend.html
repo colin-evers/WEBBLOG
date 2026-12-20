@@ -1,67 +1,211 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>EMINI Futures &mdash; Trading Journal &amp; Analytics</title>
 
-    <!-- Bootstrap CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Lobster+Two:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='theme.css') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
 
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='main.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='login.css') }}">
-    <link rel="shortcut icon"              href="{{ url_for('static', filename='favicon.ico') }}">
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        font-family: 'Roboto', Arial, sans-serif;
+        color: #e2e8f0;
+        background: #0f172a;
+      }
+      .fp-backdrop {
+        position: fixed;
+        inset: 0;
+        background:
+          linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(25, 25, 112, 0.78) 55%, rgba(30, 41, 59, 0.90) 100%),
+          url("{{ url_for('static', filename='img/stock-exchange.jpg') }}") center/cover no-repeat;
+        z-index: 0;
+      }
+      .fp-shell {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 28px 16px;
+      }
+      .fp-brand {
+        text-align: center;
+        margin-bottom: 22px;
+      }
+      .fp-brand h1 {
+        font-family: 'Lobster Two', cursive;
+        font-size: 52px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 6px;
+        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      }
+      .fp-brand h1 span {
+        color: #93c5fd;
+      }
+      .fp-tagline {
+        font-size: 14.5px;
+        color: #cbd5e1;
+        letter-spacing: 0.3px;
+        margin-bottom: 12px;
+      }
+      .fp-card {
+        width: 100%;
+        max-width: 420px;
+        background: rgba(255, 255, 255, 0.96);
+        color: #1e293b;
+        border: 1px solid #000000;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      }
+      .fp-card-head {
+        background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+        color: #ffffff;
+        padding: 16px 22px;
+        border-bottom: 1px solid #000000;
+      }
+      .fp-card-head h2 {
+        margin: 0 0 3px;
+        font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .fp-card-head p {
+        margin: 0;
+        font-size: 12.5px;
+        color: #dbe4f0;
+      }
+      .fp-card-body {
+        padding: 22px 24px 20px;
+      }
+      .fp-flash {
+        width: 100%;
+        max-width: 420px;
+        margin-bottom: 12px;
+      }
+      .fp-card-foot {
+        padding: 11px 24px;
+        background: #f1f5f9;
+        border-top: 1px solid #cbd5e1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: #64748b;
+        font-family: Consolas, 'Courier New', monospace;
+      }
+    </style>
   </head>
   <body>
-  <backdrop></backdrop>
-  <div class="center-flash-msg">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }}">
-            {{ message }}
-          </div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %} 
-  </div> 
-  <div class="title-frontend">
-    <div>EMINI <span>Futures</span></div>
-  </div>
-  <br>
-  <div class="login">
-    <form method="POST" action="">
-      {{ form.hidden_tag() }}
-      <fieldset class="form-group">
-        <div class="form-group">
-          {% if form.email.errors %}
-            {{ form.email(class="form-control form-control-lg is-invalid") }}
-            <div class="invalid-feedback">
-              {% for error in form.email.errors %}
-                <span>{{ error }}</span>
-              {% endfor %}
-            </div>
-          {% else %}
-            {{ form.email(class="form-control", placeholder="username") }}
-          {% endif %}
-        </div>
-        <div class="form-group">
-          {% if form.password.errors %}
-            {{ form.password(class="form-control form-control-lg is-invalid") }}
-              <div class="invalid-feedback">
-                {% for error in form.password.errors %}
-                  <span>{{ error }}</span>
-                {% endfor %}
-              </div>
-            {% else %}
-              {{ form.password(class="form-control form-control-lg", placeholder="password") }}
-            {% endif %}
-        </div>                
-      </fieldset>
-      <div class="form-group">
-        {{ form.submit(class="btn btn-outline-dark btn-block") }}
+    <div class="fp-backdrop"></div>
+    <div class="fp-shell">
+      <div class="fp-brand">
+        <h1>EMINI <span>Futures</span></h1>
+        <div class="fp-tagline">Micro E-mini Nasdaq-100 (MNQ) &bull; Methodology, Live Trade Archive &amp; P&amp;L Analytics</div>
+        <span class="wb-cme-pill closed" id="fpCmePill" style="margin-right: 0;">
+          <span class="wb-cme-dot"></span>
+          <span id="fpCmeLabel">CME</span>
+          <span id="fpCmeClock" style="opacity: 0.85;">--:-- ET</span>
+        </span>
       </div>
-    </form>
-  </div>
-</body>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="fp-flash">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} mb-2">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="fp-card">
+        <div class="fp-card-head">
+          <h2>Portal Sign In</h2>
+          <p>Enter Guest or Admin credentials to access the trading archive.</p>
+        </div>
+        <div class="fp-card-body">
+          <form method="POST" action="">
+            {{ form.hidden_tag() }}
+            <fieldset class="form-group" style="margin-bottom: 16px;">
+              <div class="form-group">
+                <label class="wb-label" for="{{ form.email.id }}">Email / Access ID</label>
+                {% if form.email.errors %}
+                  {{ form.email(class="form-control wb-input is-invalid", placeholder="GuestUser@demos.com") }}
+                  <div class="invalid-feedback">
+                    {% for error in form.email.errors %}<span>{{ error }}</span>{% endfor %}
+                  </div>
+                {% else %}
+                  {{ form.email(class="form-control wb-input", placeholder="GuestUser@demos.com") }}
+                {% endif %}
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="wb-label" for="{{ form.password.id }}">Password</label>
+                {% if form.password.errors %}
+                  {{ form.password(class="form-control wb-input is-invalid", placeholder="Enter password") }}
+                  <div class="invalid-feedback">
+                    {% for error in form.password.errors %}<span>{{ error }}</span>{% endfor %}
+                  </div>
+                {% else %}
+                  {{ form.password(class="form-control wb-input", placeholder="Enter password") }}
+                {% endif %}
+              </div>
+            </fieldset>
+            <div>
+              {{ form.submit(class="wb-btn wb-btn-block") }}
+            </div>
+          </form>
+        </div>
+        <div class="fp-card-foot">
+          <span>CME Globex &bull; MNQ</span>
+          <a class="wb-link" href="{{ url_for('users.login') }}">Members Login &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        var pill = document.getElementById('fpCmePill');
+        var lbl = document.getElementById('fpCmeLabel');
+        var clk = document.getElementById('fpCmeClock');
+        if (!pill || !lbl || !clk) return;
+        function tick() {
+          try {
+            var now = new Date();
+            var parts = new Intl.DateTimeFormat('en-US', {
+              timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+            }).formatToParts(now);
+            var map = {};
+            parts.forEach(function(p) { map[p.type] = p.value; });
+            var wd = map.weekday, hr = parseInt(map.hour, 10) % 24, mn = parseInt(map.minute, 10), mins = hr * 60 + mn;
+            var state = 'globex', text = 'CME GLOBEX OPEN';
+            if (wd === 'Sat' || (wd === 'Fri' && mins >= 17 * 60) || (wd === 'Sun' && mins < 18 * 60)) {
+              state = 'closed'; text = 'CME CLOSED';
+            } else if (mins >= 17 * 60 && mins < 18 * 60) {
+              state = 'maint'; text = 'MAINT BREAK';
+            } else if (wd !== 'Sun' && mins >= 9 * 60 + 30 && mins < 16 * 60) {
+              state = 'rth'; text = 'CME RTH OPEN';
+            }
+            pill.className = 'wb-cme-pill ' + state;
+            lbl.textContent = text;
+            var dispHr = (hr % 12) || 12;
+            clk.textContent = dispHr + ':' + (mn < 10 ? '0' + mn : mn) + ' ' + (hr >= 12 ? 'PM' : 'AM') + ' ET';
+          } catch (e) {}
+        }
+        tick();
+        setInterval(tick, 15000);
+      })();
+    </script>
+  </body>
 </html>

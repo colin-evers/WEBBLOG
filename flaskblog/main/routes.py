@@ -71,18 +71,24 @@ def trades():
     posts = query.order_by(Post.date_posted.desc()).paginate(page=page, per_page=4)
 
     img_versions = {}
+    pdf_exists = {}
     for post in posts.items:
         if post.teaser_img and post.teaser_img.startswith('/static/'):
             rel_path = post.teaser_img.lstrip('/')
             full_path = os.path.join(current_app.root_path, rel_path)
             if os.path.exists(full_path):
                 img_versions[post.id] = int(os.path.getmtime(full_path))
+        wk = (post.teaser_wkid or '').strip()
+        if len(wk) == 6 and wk.isdigit():
+            pdf_path = os.path.join(current_app.root_path, 'static', 'pdf', f'weekly{wk}.pdf')
+            pdf_exists[post.id] = os.path.exists(pdf_path)
 
     return render_template(
         'trades.html',
         title='Trades',
         posts=posts,
         img_versions=img_versions,
+        pdf_exists=pdf_exists,
         week_stats=week_stats,
         available_years=sorted(years_set, reverse=True),
         selected_year=selected_year,

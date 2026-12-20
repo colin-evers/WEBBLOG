@@ -317,6 +317,38 @@
     color: #475569;
     margin-bottom: 18px;
   }
+  .trades-v2 .tv2-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .trades-v2 .tv2-pdf-btn {
+    display: inline-block;
+    background: #ffffff;
+    color: #191970 !important;
+    border: 1px solid #191970;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  .trades-v2 .tv2-pdf-btn:hover {
+    background: #191970;
+    color: #ffffff !important;
+  }
+  .trades-v2 .tv2-spark {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 2px 5px;
+    vertical-align: middle;
+  }
 </style>
 
 <div class="intro-page" style="height: 82vh;">
@@ -388,9 +420,29 @@
               <span class="tv2-pnl-badge {{ 'pos' if wst.net >= 0 else 'neg' }}">
                 {{ '+$' if wst.net >= 0 else '-$' }}{{ "{:,.2f}".format(wst.net|abs) }}
               </span>
+              {% if wst.spark and wst.spark|length >= 2 %}
+                {% set sp = wst.spark %}
+                {% set sp_min = sp|min %}
+                {% set sp_max = sp|max %}
+                {% set sp_rng = (sp_max - sp_min) if (sp_max - sp_min) > 0 else 1.0 %}
+                {% set sp_n = sp|length - 1 %}
+                {% set sp_col = '#15803d' if wst.net >= 0 else '#b91c1c' %}
+                <span class="tv2-spark" title="Weekly cumulative equity trajectory ({{ wst.days }} sessions)">
+                  <svg width="64" height="20" viewBox="0 0 64 20" aria-hidden="true">
+                    <polyline fill="none" stroke="{{ sp_col }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                      points="{% for v in sp %}{{ ((loop.index0 / sp_n) * 58 + 3)|round(1) }},{{ (17 - ((v - sp_min) / sp_rng) * 14)|round(1) }}{% if not loop.last %} {% endif %}{% endfor %}"/>
+                    <circle cx="61" cy="{{ (17 - ((sp[-1] - sp_min) / sp_rng) * 14)|round(1) }}" r="2.2" fill="{{ sp_col }}"/>
+                  </svg>
+                </span>
+              {% endif %}
             {% endif %}
           </div>
-          <a class="tv2-open-btn" href="{{ url_for('posts.post', post_id=post.id) }}">View Report &rarr;</a>
+          <div class="tv2-head-actions">
+            {% if pdf_exists and pdf_exists.get(post.id) and post.teaser_wkid %}
+              <button type="button" class="tv2-pdf-btn" onclick="openTradePdf('{{ post.teaser_wkid }}')" title="Open interactive PDF trade charts">Charts PDF &#8599;</button>
+            {% endif %}
+            <a class="tv2-open-btn" href="{{ url_for('posts.post', post_id=post.id) }}">View Report &rarr;</a>
+          </div>
         </div>
 
         <div class="tv2-card-body">
@@ -456,4 +508,19 @@
     <br>
   </div>
 </div>
+
+<script>
+  function openTradePdf(wkid) {
+    var w = Math.floor(window.screen.availWidth * 0.84);
+    var h = Math.floor(window.screen.availHeight * 0.86);
+    var left = Math.floor((window.screen.availWidth - w) / 2);
+    var top = Math.floor((window.screen.availHeight - h) / 2);
+    var win = window.open(
+      '/detach_viewer/' + encodeURIComponent(wkid),
+      'tradeViewerWindow_' + wkid,
+      'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes'
+    );
+    if (win && !win.closed) win.focus();
+  }
+</script>
 {% endblock content %}

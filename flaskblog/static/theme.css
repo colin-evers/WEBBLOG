@@ -212,3 +212,62 @@ textarea.wb-input {
   line-height: 1;
   margin-bottom: 6px;
 }
+
+/* Live CME Session Clock Pill (Navbar & Frontpage) */
+.wb-cme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  margin-right: 10px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+  align-self: center;
+}
+.wb-cme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  display: inline-block;
+}
+.wb-cme-pill.rth .wb-cme-dot    { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+.wb-cme-pill.globex .wb-cme-dot { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+.wb-cme-pill.maint .wb-cme-dot  { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+.wb-cme-pill.closed .wb-cme-dot { background: #94a3b8; }
+
+/* Print Tear-Sheet Mode */
+@media print {
+  header.site-header,
+  .pv2-topbar,
+  .pv2-pdf-btn,
+  .pv2-print-btn,
+  .pv2-week-nav,
+  .center-flash-msg,
+  #myModal,
+  #deleteModal {
+    display: none !important;
+  }
+  html, body, main, .intro-page, .intro-inner-div {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .post-v2 .pv2-hero {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

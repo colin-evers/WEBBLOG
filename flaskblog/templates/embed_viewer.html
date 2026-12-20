@@ -1,20 +1,22 @@
 {% extends "layout.html" %}
 {% block content %}
-<style>
-	.center{
-	width:100%;
-	height:40vw;
-	margin: 0;
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%)
-	}
-</style>
-<div class="=intro-page">
-<center>
-    <h1 class="viewer" style="font-size: 14px;" >(maximize browser window, -->allow moment for viewer to load<--, click center of screen, pgdwn to cycle)</h1>
-</center>
-	<embed style="width:100%;height:40vw;"  src="/static/pdf/weekly{{ weekly }}.pdf#view=Fit&toolbar=0&navpanes=0&scrollbar=0">
+<div class="intro-page" style="height: 82vh;">
+  <div class="intro-inner-div wb-page" style="height: 79vh;">
+    <div class="wb-card" style="margin-bottom: 0; height: 100%; display: flex; flex-direction: column;">
+      <div class="wb-card-head" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 18px;">
+        <div>
+          <h2 style="margin: 0; font-size: 20px;">Embedded Trade Charts &mdash; weekly{{ weekly }}.pdf</h2>
+          <p style="margin: 0;">Click inside the chart area and use Page Up / Page Down to step slides, or open the interactive slide deck.</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <a class="wb-btn wb-btn-secondary" style="padding: 5px 12px; font-size: 12.5px;" href="{{ url_for('posts.detach_viewer', weekly_id=weekly) }}" target="_blank" rel="noopener noreferrer">Open Interactive Viewer &#8599;</a>
+          <a class="wb-btn wb-btn-secondary" style="padding: 5px 12px; font-size: 12.5px;" href="{{ url_for('main.trades') }}">&larr; Back to Trades</a>
+        </div>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; background: #0f172a;">
+        <embed style="width: 100%; height: 100%; min-height: 62vh; display: block;" type="application/pdf" src="/static/pdf/weekly{{ weekly }}.pdf#view=Fit&toolbar=1&navpanes=0">
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock content %}

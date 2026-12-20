@@ -441,6 +441,13 @@ def _build_dashboard_payload(days_list):
         w_dd = round(min(x["intraday_dd"] for x in drows), 2)
         # Assign post to the majority month/year of its trading days (using last day tie-break)
         last_d = drows[-1]
+        # Build cumulative daily equity points (starting from 0) for inline SVG sparkline on /trades
+        spark_pts = [0.0]
+        run_w = 0.0
+        for x in drows:
+            run_w = round(run_w + x["net"], 2)
+            spark_pts.append(run_w)
+
         post_stats[pid] = {
             "net": w_net,
             "days": w_days,
@@ -457,6 +464,7 @@ def _build_dashboard_payload(days_list):
             "ym": last_d["ym"],
             "date_start": drows[0]["date"],
             "date_end": last_d["date"],
+            "spark": spark_pts,
         }
 
     return {

@@ -416,12 +416,13 @@ tr:hover {
         <p><strong>WebBlog</strong> is a Python Flask web application tailored as an active trading journal, methodology reference, and performance log for <strong>E-Micro Futures (MNQ)</strong> trading on the CME. Originally derived from the standard Corey Schafer Flask application architecture, it has been substantially customized with:</p>
         <ul>
             <li>A specialized <strong>Weekly Trade Log &amp; Teaser</strong> data pipeline.</li>
-            <li>A dedicated, decoupled <strong>PDF trade chart viewer</strong> (<code>detach_viewer.html</code> &amp; <code>embed_viewer.html</code>) with dynamic browser-specific zoom/fit parameters.</li>
-            <li>A dual-tiered authentication system distinguishing <strong>Guest Visitors</strong> from <strong>Members / Authors</strong>.</li>
+            <li>A dedicated, decoupled <strong>PDF trade chart viewer</strong> (<code>detach_viewer.html</code> &amp; <code>embed_viewer.html</code>) powered by double-buffered zero-flash PDF.js with an LRU pre-render cache and 1-click in-memory Blob Native PDF toggle.</li>
+            <li>A live <strong>Monthly &amp; Cumulative P&amp;L Analytics Dashboard</strong> (<code>/pnl</code> &amp; <code>/pnl/data</code>) powered by <code>pnl_analytics.py</code> (stdlib-only parser + auto-invalidating cache) and Chart.js 4.</li>
+            <li>A dual-tiered authentication system distinguishing <strong>Guest Visitors</strong> (<code>GuestUser</code>) from <strong>Admin / Members</strong> (<code>Admin</code>), with Admin-only registration and global CSRF protection.</li>
             <li>A custom 935-line <strong>Tkinter Git Automation GUI</strong> (<code>git_push.py</code>) with automatic rollbacks for local and remote repositories.</li>
             <li>Deployment support for <strong>PythonAnywhere</strong> (<code>evers.pythonanywhere.com</code>).</li>
-            <li>A live SQLite database (<code>site.db</code>) holding <strong>185 trade logs</strong> (4 users) actively maintained from May 2023 through December 2026.</li>
-            <li>For full system structure, routes, and the proposed P&amp;L chart-caching design, see <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/ARCHITECTURE.md">ARCHITECTURE.md</a>.</li>
+            <li>A live SQLite database (<code>site.db</code>) holding <strong>185 trade logs</strong> (4 users, 837 unique trading days across 44 months) actively maintained from May 2023 through December 2026.</li>
+            <li>For full system structure, routes, and the live P&amp;L analytics architecture, see <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/ARCHITECTURE.md">ARCHITECTURE.md</a>.</li>
         </ul>
     </section>
 
@@ -561,32 +562,27 @@ graph TD
 
         <h3>4.1 Dual-Tier Authentication Flow</h3>
         <ol>
-            <li><strong>Public/Guest Access Gateway (<code>/</code>)</strong>:
+            <li><strong>Public/Guest &amp; Admin Gateway (<code>/</code>)</strong>:
                 <ul>
-                    <li>The root index route <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L13-L28"><code>index()</code></a> renders <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/frontend.html">frontend.html</a>.</li>
-                    <li>If an authenticated user enters, they are forwarded to <code>/intro</code>.</li>
-                    <li>The login form specifically verifies if the user is <code>"GuestUser"</code>. If valid, it logs in as the guest and redirects to <code>/intro</code>. Other accounts are rejected here with <code>"Incorrect Guest Id"</code>. <code>GuestUser</code> is explicitly blocked (<code>403</code>) from <code>/post/new</code> and <code>/account</code>.</li>
+                    <li>The root index route <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L14-L29"><code>index()</code></a> renders <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/frontend.html">frontend.html</a>.</li>
+                    <li>Accepts both <code>"GuestUser"</code> (<code>GuestUser@demos.com</code>) and <code>"Admin"</code> (<code>Admin@demos.com</code>) with case-insensitive email lookup (<code>func.lower</code>). Other accounts are rejected here.</li>
+                    <li><code>GuestUser</code> is explicitly blocked (<code>403</code>) on <code>/post/new</code>, <code>/account</code>, and <code>/register</code>.</li>
                 </ul>
             </li>
-            <li><strong>Member/Administrator Access (<code>/login</code>)</strong>:
+            <li><strong>Member/Administrator Access (<code>/login</code> &amp; <code>/register</code>)</strong>:
                 <ul>
-                    <li>The standard <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L48-L65"><code>login()</code></a> route allows full member/admin authentication and validates <code>next</code> redirects with <code>urllib.parse.urlparse()</code> to prevent open redirects.</li>
-                    <li>If a <code>GuestUser</code> visits <code>/login</code>, they are permitted to log in as a member.</li>
+                    <li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L48-L65"><code>login()</code></a> uses case-insensitive email lookup and validates <code>next</code> redirects with <code>urllib.parse.urlparse()</code> to prevent open redirects.</li>
+                    <li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L34-L45"><code>register()</code></a> is restricted to authenticated <code>Admin</code> only (<code>403</code> for non-Admin).</li>
+                    <li>All journal routes (<code>/intro</code>, <code>/methods</code>, <code>/trades</code>, <code>/pnl</code>, <code>/pnl/data</code>, <code>/about</code>, <code>/post/&lt;id&gt;</code>, <code>/detach_viewer/&lt;weekly_id&gt;</code>, <code>/embed_viewer/&lt;weekly_id&gt;</code>, <code>/user/&lt;username&gt;</code>) require authentication.</li>
                 </ul>
             </li>
         </ol>
 
-        <h3>4.2 Trade Inspection &amp; PDF Detach Viewer</h3>
+        <h3>4.2 Trade Inspection &amp; Zero-Flash PDF Detach Viewer</h3>
         <ul>
-            <li>Posts contain a <strong>"View Trades"</strong> trigger in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html#L18-L38">post.html</a>.</li>
-            <li>Clicking executes <code>myDetach()</code>, which opens a popup window pointing to <code>/detach_viewer/&lt;weekly_id&gt;</code>.</li>
-            <li><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html">detach_viewer.html</a> implements a custom JavaScript controller:
-                <ul>
-                    <li>Fetches the weekly PDF via XHR with progress tracking (<code>0% - 100%</code>).</li>
-                    <li>Detects browser engine (e.g. Microsoft Edge vs Chromium) to append <code>#view=FitV</code> or <code>#view=Fit</code>.</li>
-                    <li>Embeds the PDF in a full-viewport element once loaded and provides a retry mechanism on failure.</li>
-                </ul>
-            </li>
+            <li>Posts display a Weekly KPI summary strip, <code>&larr; Older Week / Newer Week &rarr;</code> navigation, and a <strong>"View Trades (PDF Charts)"</strong> trigger (shown only when <code>static/pdf/weekly&lt;wkid&gt;.pdf</code> exists on disk) in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html">post.html</a>.</li>
+            <li>Clicking executes <code>myDetach()</code>, opening <code>/detach_viewer/&lt;weekly_id&gt;</code> (validated against <code>^\d{6}$</code>).</li>
+            <li><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html">detach_viewer.html</a> downloads the PDF once via XHR into an in-memory Blob and renders slides via double-buffered offscreen <strong>PDF.js</strong> canvases + an adjacent-slide LRU pre-render cache (eliminating white flashes between slides), with a 1-click <strong>Native PDF</strong> toggle sharing the same in-memory Blob.</li>
         </ul>
 
         <h3>4.3 Git Push Automation Tool (<code>git_push.py</code>)</h3>
@@ -652,8 +648,20 @@ graph TD
                 <p>In <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html#L42">flaskblog/templates/post.html</a>, <code>{{ post.content|safe }}</code> is intentionally retained because weekly trade posts store generated HTML tables, <code>&lt;style&gt;</code> blocks, and inline <code>&lt;svg&gt;</code> P&amp;L charts. To prevent untrusted HTML injection via the guest account, <code>GuestUser</code> is now explicitly blocked (<code>abort(403)</code>) on <code>/post/new</code> (<a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py#L11-L15">flaskblog/posts/routes.py</a>) and <code>/account</code> (<a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L75-L79">flaskblog/users/routes.py</a>).</p>
             </div>
         </div>
+        <!-- Callout 4: RESOLVED -->
+        <div class="callout callout-warning">
+            <div class="callout-title">
+                <span>4. Global CSRF Protection, Cookie Hardening &amp; Route Auth <em>(Resolved &mdash; Dec 2026)</em></span>
+            </div>
+            <div class="callout-content">
+                <ul>
+                    <li>Enabled <code>CSRFProtect(app)</code> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py">flaskblog/__init__.py</a> and added <code>csrf_token()</code> to the post delete form in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html">post.html</a>.</li>
+                    <li>Hardened session cookies (<code>SESSION_COOKIE_HTTPONLY</code>, <code>SESSION_COOKIE_SAMESITE='Lax'</code>, <code>REMEMBER_COOKIE_HTTPONLY</code>) and set <code>SQLALCHEMY_TRACK_MODIFICATIONS = False</code> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py">flaskblog/config.py</a>.</li>
+                    <li>Restricted <code>/register</code> to <code>Admin</code> only, protected <code>/post/&lt;id&gt;</code>, viewers, and <code>/user/&lt;username&gt;</code> behind login, and validated <code>weekly_id</code> against <code>^\d{6}$</code>.</li>
+                </ul>
+            </div>
+        </div>
     </section>
-
     <hr>
 
     <!-- SECTION 6 -->
@@ -683,8 +691,9 @@ graph TD
         <ul>
             <li><s><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/frontend.html#L14">flaskblog/templates/frontend.html:14</a>: Duplicate closing <code>&lt;/head&gt;</code> tags.</s> <strong>Resolved (Dec 2026)</strong> &mdash; removed duplicate <code>&lt;/head&gt;</code> tag.</li>
             <li><s><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/trades.html#L8">flaskblog/templates/trades.html:8</a>: Mismatched tag nesting (<code>&lt;a ...&gt;&lt;h3 ...&gt;...&lt;/a&gt;&lt;/h3&gt;</code>).</s> <strong>Resolved (Dec 2026)</strong> &mdash; fixed to <code>&lt;h3 ...&gt;&lt;a ...&gt;...&lt;/a&gt; &lt;span ...&gt;...&lt;/span&gt;&lt;/h3&gt;</code>; also added <code>?v=&lt;mtime&gt;</code> teaser image cache-busting and <code>transform: translateZ(0)</code> on <code>.teaser-pic</code> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/static/main.css#L224-L232">main.css</a> to prevent Chromium GIF repaint stalls inside <code>.intro-inner-div</code>.</li>
-            <li><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html">flaskblog/templates/pnl.html</a>: Page is a placeholder filled with Lorem Ipsum; does not yet implement the server-side static chart caching specification outlined in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/ARCHITECTURE.md">ARCHITECTURE.md</a>.</li>
-            <li><s>Extraneous test files in <code>templates/</code>: <code>test.html</code>, <code>test - Copy.html</code>, and <code>layout.html.original</code>.</s> <strong>Resolved (Dec 2026)</strong> &mdash; removed unused template files.</li>
+            <li><s><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html">flaskblog/templates/pnl.html</a>: Placeholder filled with Lorem Ipsum.</s> <strong>Resolved (Dec 2026)</strong> &mdash; Replaced with live interactive Monthly &amp; Cumulative P&amp;L Dashboard powered by <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/main/pnl_analytics.py">pnl_analytics.py</a> and Chart.js 4.</li>
+            <li><s>Broken HTML / mixed-content links in <code>layout.html</code>, <code>about.html</code>, <code>user_posts.html</code>, <code>embed_viewer.html</code>, and <code>intro.html</code>.</s> <strong>Resolved (Dec 2026)</strong> &mdash; Upgraded all fonts/links to HTTPS, fixed nested <code>&lt;body&gt;</code>, unclosed <code>&lt;div&gt;</code>, <code>=intro-page</code> typo, and unified all templates on <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/static/theme.css">theme.css</a>.</li>
+            <li><s>Extraneous test/scratch files: <code>test.html</code>, <code>test - Copy.html</code>, <code>layout.html.original</code>, <code>welcome.html</code>, <code>dummy.html</code>.</s> <strong>Resolved (Dec 2026)</strong> &mdash; Removed all unused template/draft files.</li>
         </ul>
     </section>
 
@@ -704,34 +713,26 @@ graph LR
         </div>
 
         <ol>
-            <li><strong>Security &amp; Secrets Remediation (In Progress)</strong>:
+            <li><strong>Security &amp; Secrets Remediation (Mostly Complete)</strong>:
                 <ul>
-                    <li><s>Validate <code>next_page</code> redirects in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py">users/routes.py</a></s> &mdash; Fixed via <code>urllib.parse.urlparse</code>.</li>
-                    <li><s>Block <code>GuestUser</code> from <code>/post/new</code> and <code>/account</code></s> &mdash; Fixed (<code>abort(403)</code>).</li>
+                    <li><s>Validate <code>next_page</code> redirects, lock <code>/register</code> to Admin, block <code>GuestUser</code> from <code>/post/new</code> &amp; <code>/account</code>, protect <code>/post/*</code> &amp; viewers, enable <code>CSRFProtect</code>, harden cookie flags.</s> &mdash; All completed (Dec 2026).</li>
                     <li><s>Make <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py">flaskblog/config.py</a> honor env vars first (<code>os.environ.get(...) or ...</code>)</s> &mdash; Done; when ready, rotate secrets in PythonAnywhere WSGI / local <code>.env</code> and remove fallback literals and <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/append.ps1">append.ps1</a>.</li>
                 </ul>
             </li>
-            <li><strong>Defect Rectification (Completed &mdash; Dec 2026)</strong>:
+            <li><strong>Defect Rectification &amp; Template Unification (Completed &mdash; Dec 2026)</strong>:
                 <ul>
-                    <li><s>Fix <code>len(post.teaser_wkid)</code> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py">flaskblog/posts/routes.py</a></s> &mdash; Fixed (<code>weekly = post.teaser_wkid or ""</code>).</li>
-                    <li><s>Change <code>app.config.from_object(Config)</code> to <code>app.config.from_object(config_class)</code> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py">flaskblog/__init__.py</a></s> &mdash; Fixed.</li>
+                    <li><s>Fix <code>len(post.teaser_wkid)</code>, <code>from_object(config_class)</code>, <code>SQLALCHEMY_TRACK_MODIFICATIONS = False</code>, Post <code>#316</code> &amp; <code>#334</code> DB typos, <code>embed_viewer</code>/<code>about</code>/<code>user_posts</code> HTML bugs, and unify all 20 templates under <code>theme.css</code>.</s> &mdash; All completed.</li>
                 </ul>
             </li>
-            <li><strong>Repository &amp; Template Cleanup</strong>:
+            <li><strong>P&amp;L Module &amp; UX Features (Completed &mdash; Dec 2026)</strong>:
                 <ul>
-                    <li><s>Remove unused test templates (<code>test.html</code>, <code>test - Copy.html</code>, <code>layout.html.original</code>).</s> &mdash; Removed.</li>
-                    <li><s>Fix duplicate <code>&lt;/head&gt;</code> tag in <code>frontend.html</code> (<code>trades.html</code> tag nesting is already fixed).</s> &mdash; Both fixed.</li>
+                    <li><s>Live Chart.js <code>/pnl</code> dashboard, <code>/trades</code> Year/Month/Search filters + P&amp;L badges, <code>/post/&lt;id&gt;</code> Prev/Next Week nav + KPI strip, zero-flash PDF.js viewer, and rewritten <code>/methods</code> with interactive 4-stage bracket animation.</s> &mdash; All completed.</li>
+                </ul>
+            </li>
+            <li><strong>Remaining Optional Follow-Ups</strong>:
+                <ul>
                     <li>Rename or relocate <code># This file contains the WSGI configuration require.py</code>.</li>
-                </ul>
-            </li>
-            <li><strong>P&amp;L Module Implementation</strong>:
-                <ul>
-                    <li>Implement the static chart caching pipeline specified in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/ARCHITECTURE.md">ARCHITECTURE.md</a> for daily, weekly, and monthly performance visualizations.</li>
-                </ul>
-            </li>
-            <li><strong>Modernization &amp; Upgrade Path</strong>:
-                <ul>
-                    <li>Migrate token generation away from <code>TimedJSONWebSignatureSerializer</code> to prepare for Flask 2.x/3.x and Python 3.12+ compatibility.</li>
+                    <li>Migrate token generation away from <code>TimedJSONWebSignatureSerializer</code> when upgrading to Flask 2.x/3.x and Python 3.12+.</li>
                 </ul>
             </li>
         </ol>

@@ -37,17 +37,6 @@
     border-color: #191970;
   }
 
-  .methods-v2 .mv2-draft-note {
-    background: #fef9e7;
-    border: 1px solid #b7950b;
-    border-left: 5px solid #191970;
-    border-radius: 4px;
-    padding: 10px 15px;
-    margin-bottom: 18px;
-    font-size: 13px;
-    color: #333;
-  }
-
   /* Summary Banner matching midnightblue / steel palette */
   .methods-v2 .mv2-summary {
     background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
@@ -581,6 +570,122 @@
     font-size: 12.5px;
     color: #334155;
   }
+
+  /* Interactive MNQ ATM Position & Risk Calculator */
+  .methods-v2 .mv2-calc-card {
+    margin-top: 16px;
+    border: 1px solid #000000;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .methods-v2 .mv2-calc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    color: #ffffff;
+    border-bottom: 1px solid #000000;
+  }
+  .methods-v2 .mv2-calc-head h4 {
+    margin: 0;
+    padding: 0;
+    color: #ffffff;
+    font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .methods-v2 .mv2-calc-units {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 5px;
+    padding: 3px;
+  }
+  .methods-v2 .mv2-unit-btn {
+    background: transparent;
+    color: #e2e8f0;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .methods-v2 .mv2-unit-btn:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+  .methods-v2 .mv2-unit-btn.active { background: #ffffff; color: #191970; }
+  .methods-v2 .mv2-calc-body {
+    padding: 14px 16px;
+    background: #f8fafc;
+  }
+  .methods-v2 .mv2-calc-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .methods-v2 .mv2-calc-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .methods-v2 .mv2-calc-field input {
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid #9ba6b1;
+    border-radius: 4px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #191970;
+    background: #ffffff;
+  }
+  .methods-v2 .mv2-calc-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+  }
+  .methods-v2 .mv2-calc-out {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 4px solid #191970;
+    border-radius: 5px;
+    padding: 10px 12px;
+  }
+  .methods-v2 .mv2-calc-out.pos { border-top-color: #15803d; }
+  .methods-v2 .mv2-calc-out.amber { border-top-color: #d97706; }
+  .methods-v2 .mv2-calc-out.neg { border-top-color: #b91c1c; }
+  .methods-v2 .mv2-calc-out .lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .methods-v2 .mv2-calc-out .val {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 19px;
+    font-weight: 700;
+    color: #191970;
+    margin: 2px 0;
+  }
+  .methods-v2 .mv2-calc-out.pos .val { color: #15803d; }
+  .methods-v2 .mv2-calc-out.amber .val { color: #b45309; }
+  .methods-v2 .mv2-calc-out.neg .val { color: #b91c1c; }
+  .methods-v2 .mv2-calc-out .sub {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11px;
+    color: #64748b;
+  }
   .methods-v2 ul.mv2-list {
     margin: 6px 0 12px;
     padding-left: 20px;
@@ -685,13 +790,6 @@
       <a href="#mv2-setups">3. Trade Setups &amp; ATM</a>
       <a href="#mv2-style">4. Trade Style &amp; Risk</a>
       <a href="#mv2-audit">5. Weekly121426 Audit (16 Trades)</a>
-      <a href="#mv2-refine">6. Refinement Notes</a>
-    </div>
-
-    <div class="mv2-draft-note">
-      <strong>Working Draft (v2.0):</strong> Rewritten directly from NinjaTrader 8 workspace
-      <code>0028_YM_NQ_ES (RTH) (RENKO) (VERSION J).xml</code>, all 22 custom C# indicator source files, the 6-contract ATM strategy template,
-      and a complete 77-page review of <code>weekly121426.pdf</code> (16 live trades, Dec 14–18, 2026). Click any chart to zoom full-screen.
     </div>
 
     <!-- Summary Strip -->
@@ -1547,6 +1645,62 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
             </ul>
           </div>
         </div>
+
+        <!-- Interactive MNQ ATM Position & Risk Calculator -->
+        <div class="mv2-calc-card" id="mv2AtmCalc">
+          <div class="mv2-calc-head">
+            <h4>Interactive MNQ ATM Position &amp; Risk Calculator ($2.00 / pt)</h4>
+            <div class="mv2-calc-units" id="mv2CalcUnits">
+              <button type="button" class="mv2-unit-btn" data-units="1">1&times; (6)</button>
+              <button type="button" class="mv2-unit-btn" data-units="2">2&times; (12)</button>
+              <button type="button" class="mv2-unit-btn active" data-units="3">3&times; (18)</button>
+              <button type="button" class="mv2-unit-btn" data-units="4">4&times; (24)</button>
+              <button type="button" class="mv2-unit-btn" data-units="5">5&times; (30)</button>
+            </div>
+          </div>
+          <div class="mv2-calc-body">
+            <div class="mv2-calc-inputs">
+              <div class="mv2-calc-field">
+                <label for="calcT1">T1 Target (pts)</label>
+                <input id="calcT1" type="number" step="0.25" min="1" value="10">
+              </div>
+              <div class="mv2-calc-field">
+                <label for="calcT2">T2 Target (pts)</label>
+                <input id="calcT2" type="number" step="0.25" min="1" value="20">
+              </div>
+              <div class="mv2-calc-field">
+                <label for="calcStop">Stop Loss (pts)</label>
+                <input id="calcStop" type="number" step="0.25" min="1" value="18">
+              </div>
+              <div class="mv2-calc-field">
+                <label for="calcComm">RT Comm / Ct ($)</label>
+                <input id="calcComm" type="number" step="0.05" min="0" value="1.50">
+              </div>
+            </div>
+            <div class="mv2-calc-results">
+              <div class="mv2-calc-out pos">
+                <div class="lbl">Full T1 + T2 Win (Net)</div>
+                <div class="val" id="calcFullNet">+$513.00</div>
+                <div class="sub" id="calcFullSub">Gross +$540.00 &bull; Comm $27.00</div>
+              </div>
+              <div class="mv2-calc-out amber">
+                <div class="lbl">T1 Win + T2 Breakeven (+2t)</div>
+                <div class="val" id="calcBeNet">+$162.00</div>
+                <div class="sub" id="calcBeSub">Gross +$189.00 (9 cts T1 + BE)</div>
+              </div>
+              <div class="mv2-calc-out neg">
+                <div class="lbl">Full Stop-Out Loss (Net)</div>
+                <div class="val" id="calcStopNet">-$675.00</div>
+                <div class="sub" id="calcStopSub">Gross -$648.00 &bull; 18 MNQ</div>
+              </div>
+              <div class="mv2-calc-out">
+                <div class="lbl">Reward / Risk &amp; BE Win %</div>
+                <div class="val" id="calcRR">0.76 R:R</div>
+                <div class="sub" id="calcBeWR">Breakeven Win Rate: 56.8%</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1787,24 +1941,6 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
       </div>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- SECTION 6: REFINEMENT NOTES -->
-    <!-- =================================================================== -->
-    <div class="mv2-section" id="mv2-refine">
-      <div class="mv2-sec-head">
-        <h2><span class="mv2-sec-num">06</span>Refinement Notes (Iterative Draft)</h2>
-        <span class="mv2-badge b-amber">Next Pass Checklist</span>
-      </div>
-      <div class="mv2-sec-body">
-        <ul class="mv2-list" style="margin-bottom: 0;">
-          <li><strong>Terminology:</strong> Confirm preferred names for the two oval signals (<em>Absorption</em> / <em>Cause &amp; No-Effect</em> / <em>Volume Surge</em>) and the <code>TrainingWheels</code> box.</li>
-          <li><strong>Entry Priority:</strong> Define which signal is the primary entry trigger vs. supporting confirmation across 20U / 40U / 80U.</li>
-          <li><strong>Stop &amp; Abort Rules:</strong> Codify exact conditions for keeping -18pt/BE+2 vs. widening behind EMA200/HOD/LOD, plus hard position-abrogation rules.</li>
-          <li><strong>RTH Context &amp; Additional Weeks:</strong> Decide whether to add RTH 09:30–11:30 vertical time checkpoints, <code>Tracking</code> / <code>^NDX</code> tabs, or losing/chop-avoidance examples from other weekly PDFs.</li>
-        </ul>
-      </div>
-    </div>
-
     <br>
   </div>
 </div>
@@ -1992,6 +2128,64 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
       });
     } else {
       document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLb(); });
+    }
+
+    // Interactive MNQ ATM Position & Risk Calculator ($2/pt, 6 MNQ per unit = 3 T1 + 3 T2)
+    var calcUnitBtns = document.querySelectorAll('#mv2CalcUnits .mv2-unit-btn');
+    var calcT1 = document.getElementById('calcT1');
+    var calcT2 = document.getElementById('calcT2');
+    var calcStop = document.getElementById('calcStop');
+    var calcComm = document.getElementById('calcComm');
+    if (calcT1 && calcT2 && calcStop && calcComm) {
+      var activeUnits = 3;
+      function fmtUSD(v, sign) {
+        var abs = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (v < 0) return '-$' + abs;
+        return (sign && v > 0 ? '+$' : '$') + abs;
+      }
+      function updateCalc() {
+        var t1 = Math.max(0.25, parseFloat(calcT1.value) || 0);
+        var t2 = Math.max(0.25, parseFloat(calcT2.value) || 0);
+        var stp = Math.max(0.25, parseFloat(calcStop.value) || 0);
+        var comm = Math.max(0, parseFloat(calcComm.value) || 0);
+        var totalCts = activeUnits * 6;
+        var legCts = activeUnits * 3;
+        var totComm = totalCts * comm;
+
+        var grossFull = (legCts * t1 * 2) + (legCts * t2 * 2);
+        var netFull = grossFull - totComm;
+
+        var grossBE = (legCts * t1 * 2) + (legCts * 0.5 * 2); // +2 ticks = +0.5 pt
+        var netBE = grossBE - totComm;
+
+        var grossStop = -(totalCts * stp * 2);
+        var netStop = grossStop - totComm;
+
+        var riskAbs = Math.abs(netStop);
+        var rr = riskAbs > 0 ? (netFull / riskAbs) : 0;
+        var beWr = (netFull + riskAbs) > 0 ? (riskAbs / (netFull + riskAbs)) * 100 : 0;
+
+        document.getElementById('calcFullNet').textContent = fmtUSD(netFull, true);
+        document.getElementById('calcFullSub').textContent = 'Gross ' + fmtUSD(grossFull, true) + ' \u2022 Comm ' + fmtUSD(totComm);
+        document.getElementById('calcBeNet').textContent = fmtUSD(netBE, true);
+        document.getElementById('calcBeSub').textContent = 'Gross ' + fmtUSD(grossBE, true) + ' (' + legCts + ' cts T1 + BE)';
+        document.getElementById('calcStopNet').textContent = fmtUSD(netStop, false);
+        document.getElementById('calcStopSub').textContent = 'Gross ' + fmtUSD(grossStop, false) + ' \u2022 ' + totalCts + ' MNQ';
+        document.getElementById('calcRR').textContent = rr.toFixed(2) + ' R:R';
+        document.getElementById('calcBeWR').textContent = 'Breakeven Win Rate: ' + beWr.toFixed(1) + '%';
+      }
+      calcUnitBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          calcUnitBtns.forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeUnits = parseInt(btn.getAttribute('data-units'), 10) || 3;
+          updateCalc();
+        });
+      });
+      [calcT1, calcT2, calcStop, calcComm].forEach(function(inp) {
+        inp.addEventListener('input', updateCalc);
+      });
+      updateCalc();
     }
   })();
 </script>

@@ -283,14 +283,17 @@
         </div>
       </div>
 
-      {% if weekly | length %}
-        <div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        {% if has_pdf %}
           <button type="button" class="pv2-pdf-btn" onclick="myDetach()">View Trades (PDF Charts) &#8599;</button>
-        </div>
-      {% endif %}
+        {% elif weekly | length %}
+          <span class="pv2-hero-pill" style="opacity: 0.85;">Charts PDF Pending</span>
+        {% endif %}
+        <button type="button" class="pv2-pdf-btn pv2-print-btn" style="background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.45);" onclick="window.print()" title="Print clean weekly tear-sheet">Print Report</button>
+      </div>
     </div>
 
-    {% if weekly | length %}
+    {% if has_pdf %}
     <script>
       function myDetach() {
           var w = Math.floor(window.screen.availWidth * 0.84);
@@ -381,6 +384,7 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
         <form action="{{ url_for('posts.delete_post', post_id=post.id) }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input class="btn btn-danger" type="submit" value="Delete">
         </form>
       </div>

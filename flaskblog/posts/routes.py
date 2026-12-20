@@ -1,6 +1,7 @@
+import os
 import re
 from flask import (render_template, url_for, flash,
-                   redirect, request, abort, Blueprint)
+                   redirect, request, abort, Blueprint, current_app)
 from flask_login import current_user, login_required
 from sqlalchemy import and_, or_
 from flaskblog import db
@@ -45,6 +46,13 @@ def new_post():
 def post(post_id):
     post = Post.query.get_or_404(post_id)
     weekly = post.teaser_wkid or ""
+    has_pdf = bool(
+        weekly
+        and _WEEKLY_ID_RE.match(weekly)
+        and os.path.exists(
+            os.path.join(current_app.root_path, "static", "pdf", f"weekly{weekly}.pdf")
+        )
+    )
     week_stats = get_post_weekly_stats().get(post.id)
 
     prev_post = (
@@ -71,6 +79,7 @@ def post(post_id):
     return render_template(
         'post.html',
         weekly=weekly,
+        has_pdf=has_pdf,
         title=post.title,
         post=post,
         week_stats=week_stats,
