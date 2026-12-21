@@ -1187,7 +1187,7 @@
           var valCls = r.net >= 0 ? 'val-pos' : 'val-neg';
           var sunBadge = r.hasSun ? ' <span style="font-size:9.5px;background:#191970;color:#fff;padding:0 4px;border-radius:3px;">+Sun</span>' : '';
           html +=
-            '<a class="pv2-cal-cell traded ' + cls + '" href="/post/' + r.post_id + '" title="' + r.tip + '">' +
+            '<a class="pv2-cal-cell traded ' + cls + '" href="/post/' + r.post_id + '?day=' + r.date + '" title="' + r.tip + '">' +
               '<div class="pv2-cal-top"><span>' + slot.dayNum + sunBadge + '</span><span>' + r.trades + 't</span></div>' +
               '<div class="pv2-cal-pnl ' + valCls + '">' + fmtCompact(r.net) + '</div>' +
               '<div class="pv2-cal-meta">' + r.contracts + ' cts</div>' +
@@ -1661,7 +1661,7 @@
           '<td>' + fmtMoney(d.peak_equity) + '</td>' +
           '<td class="' + (d.intraday_dd < 0 ? 'val-neg' : 'val-muted') + '">' + (d.intraday_dd < 0 ? fmtMoney(d.intraday_dd) : '--') + '</td>' +
           '<td>' + ratioStr + '</td>' +
-          '<td><a class="pv2-link-btn" href="/post/' + d.post_id + '">Week</a>' + pdfBtn + '</td>' +
+          '<td><a class="pv2-link-btn" href="/post/' + d.post_id + '?day=' + d.date + '" title="Jump directly to ' + d.date + ' in Trades Tabulated">Day</a>' + pdfBtn + '</td>' +
         '</tr>';
     });
     document.getElementById('drillTableBody').innerHTML = tbodyHtml;

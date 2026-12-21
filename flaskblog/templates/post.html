@@ -241,6 +241,23 @@
     opacity: 0.4;
     pointer-events: none;
   }
+
+  /* Highlight pulse when jumping directly to a specific trading day (?day=YYYY-MM-DD) */
+  @keyframes pv2DayPulse {
+    0%   { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.80); background-color: #fef3c7; }
+    70%  { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); background-color: #fffbeb; }
+    100% { box-shadow: 0 0 0 2px rgba(25, 25, 112, 0.35); }
+  }
+  .post-v2 .pv2-day-highlight {
+    outline: 2px solid #f59e0b !important;
+    outline-offset: 2px;
+    border-radius: 4px;
+    animation: pv2DayPulse 1.8s ease-out 1;
+  }
+  .post-v2 tr.pv2-day-highlight td {
+    background-color: #fef3c7 !important;
+    transition: background-color 1.5s ease;
+  }
 </style>
 
 <div class="intro-page" style="height: 82vh;">
@@ -394,4 +411,89 @@
     </div>
   </div>
 </div>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var targetIso = (params.get('day') || '').trim();
+  if (!targetIso && window.location.hash && window.location.hash.indexOf('#day-') === 0) {
+    targetIso = window.location.hash.slice(5).trim();
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(targetIso)) return;
+
+  var parts = targetIso.split('-');
+  var yr = parseInt(parts[0], 10);
+  var mo = parseInt(parts[1], 10);
+  var dy = parseInt(parts[2], 10);
+  var FULL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var fullMo = FULL_MONTHS[mo - 1];
+  var shortMo = SHORT_MONTHS[mo - 1];
+
+  // Match all date formats used across 2023-2026 posts (ISO, Long Month, Short Month, Slash)
+  var longRe = new RegExp('\\b(?:' + fullMo + '|' + shortMo + ')\\.?\\s+0?' + dy + ',\\s*' + yr + '\\b', 'i');
+  var slashRe = new RegExp('\\b0?' + mo + '\\/0?' + dy + '\\/' + yr + '\\b');
+
+  function matchesTargetDate(txt) {
+    if (!txt) return false;
+    var norm = txt.replace(/\s+/g, ' ').trim();
+    if (!norm || norm.length > 180) return false;
+    return norm.indexOf(targetIso) !== -1 || longRe.test(norm) || slashRe.test(norm);
+  }
+
+  function findDayAnchor() {
+    var body = document.querySelector('.pv2-content-body');
+    if (!body) return null;
+
+    // 1. Modern report headers (<div class="session-title">2026-12-16 ...</div>)
+    var titles = body.querySelectorAll('.session-title');
+    for (var i = 0; i < titles.length; i++) {
+      if (matchesTargetDate(titles[i].textContent)) {
+        return titles[i];
+      }
+    }
+
+    // 2. Classic Excel-HTML table date rows (<tr><td class="xl65">Monday, May 29, 2023</td></tr>)
+    var cells = body.querySelectorAll('td, th');
+    for (var j = 0; j < cells.length; j++) {
+      if (matchesTargetDate(cells[j].textContent)) {
+        return cells[j].closest('tr') || cells[j];
+      }
+    }
+
+    // 3. Fallback: headings / paragraphs / compact divs
+    var blocks = body.querySelectorAll('h1, h2, h3, h4, h5, h6, p, div, span');
+    for (var k = 0; k < blocks.length; k++) {
+      if (blocks[k].children.length <= 2 && matchesTargetDate(blocks[k].textContent)) {
+        return blocks[k];
+      }
+    }
+    return null;
+  }
+
+  function scrollToDay() {
+    var el = findDayAnchor();
+    if (!el) return;
+
+    el.classList.add('pv2-day-highlight');
+
+    var scroller = document.querySelector('.intro-inner-div');
+    if (scroller && scroller.scrollHeight > scroller.clientHeight + 20 && getComputedStyle(scroller).overflowY !== 'visible') {
+      var scRect = scroller.getBoundingClientRect();
+      var elRect = el.getBoundingClientRect();
+      var targetTop = scroller.scrollTop + (elRect.top - scRect.top) - 18;
+      scroller.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    } else {
+      var y = el.getBoundingClientRect().top + window.pageYOffset - 88;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  }
+
+  if (document.readyState === 'complete') {
+    scrollToDay();
+  } else {
+    window.addEventListener('load', scrollToDay);
+  }
+})();
+</script>
 {% endblock content %}

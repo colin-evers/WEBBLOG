@@ -9,34 +9,6 @@
     line-height: 1.62;
   }
 
-  .methods-v2 .mv2-jumpbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: 14px 0 20px;
-    padding: 10px 14px;
-    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
-    border: 1px solid #333;
-    border-radius: 5px;
-  }
-  .methods-v2 .mv2-jumpbar a {
-    color: #191970;
-    font-weight: 600;
-    font-size: 13px;
-    padding: 5px 11px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid #9ba6b1;
-    text-decoration: none;
-    transition: background 0.15s, color 0.15s;
-  }
-  .methods-v2 .mv2-jumpbar a:hover {
-    background: #191970;
-    color: #ffffff;
-    border-color: #191970;
-  }
-
   /* Summary Banner matching midnightblue / steel palette */
   .methods-v2 .mv2-summary {
     background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
@@ -443,6 +415,55 @@
     padding: 12px 14px;
   }
 
+  /* Collapsible Section Card (e.g. Section 05 Audit Log) */
+  .methods-v2 details.mv2-sec-collapsible {
+    margin-top: 0;
+    margin-bottom: 24px;
+    border: 1px solid #000000;
+    border-radius: 5px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .methods-v2 details.mv2-sec-collapsible > summary.mv2-sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 18px;
+    list-style: none;
+    cursor: pointer;
+    border-bottom: none;
+  }
+  .methods-v2 details.mv2-sec-collapsible > summary.mv2-sec-head::-webkit-details-marker {
+    display: none;
+  }
+  .methods-v2 details.mv2-sec-collapsible[open] > summary.mv2-sec-head {
+    border-bottom: 1px solid #333333;
+  }
+  .methods-v2 .mv2-sec-head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .methods-v2 .mv2-collapse-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 14px;
+    background: #191970;
+    color: #ffffff;
+    font-family: 'Roboto', Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .methods-v2 details.mv2-sec-collapsible .mv2-lbl-collapse { display: none; }
+  .methods-v2 details.mv2-sec-collapsible[open] .mv2-lbl-expand { display: none; }
+  .methods-v2 details.mv2-sec-collapsible[open] .mv2-lbl-collapse { display: inline; }
+
   /* Animated 4-Stage Bracket Trade Lifecycle Card */
   .methods-v2 .mv2-anim-card {
     margin-top: 18px;
@@ -783,15 +804,6 @@
     <h1 class="hero-header" style="text-align: center;">Multi-Timeframe UniRenko Order-Flow Methodology</h1>
     <hr>
 
-    <!-- Internal Section Navigation -->
-    <div class="mv2-jumpbar">
-      <a href="#mv2-architecture">1. Chart Architecture</a>
-      <a href="#mv2-signals">2. Signals &amp; Highlighted Ovals</a>
-      <a href="#mv2-setups">3. Trade Setups &amp; ATM</a>
-      <a href="#mv2-style">4. Trade Style &amp; Risk</a>
-      <a href="#mv2-audit">5. Weekly121426 Audit (16 Trades)</a>
-    </div>
-
     <!-- Summary Strip -->
     <div class="mv2-summary">
       <p>
@@ -830,13 +842,19 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- SECTION 1: CHART ARCHITECTURE -->
+    <!-- SECTION 1: CHART ARCHITECTURE (COLLAPSIBLE) -->
     <!-- =================================================================== -->
-    <div class="mv2-section" id="mv2-architecture">
-      <div class="mv2-sec-head">
+    <details class="mv2-section mv2-sec-collapsible" id="mv2-architecture">
+      <summary class="mv2-sec-head">
         <h2><span class="mv2-sec-num">01</span>Chart Architecture &amp; Indicator Stack</h2>
-        <span class="mv2-badge b-navy">0028_YM_NQ_ES (RTH) (RENKO) (VERSION J)</span>
-      </div>
+        <span class="mv2-sec-head-right">
+          <span class="mv2-badge b-navy">0028_YM_NQ_ES (RTH) (RENKO) (VERSION J)</span>
+          <span class="mv2-collapse-pill">
+            <span class="mv2-lbl-expand">&#9656; Expand</span>
+            <span class="mv2-lbl-collapse">&#9662; Collapse</span>
+          </span>
+        </span>
+      </summary>
       <div class="mv2-sec-body">
         <p>
           The methodology runs on a <strong>three-window, side-by-side UniRenko workspace</strong> on MNQ.
@@ -882,14 +900,16 @@
           </div>
         </div>
 
-        <h3>Visible &amp; Hidden Chart Panel Anatomy</h3>
-        <p>
-          Each UniRenko window hosts <strong>five NinjaTrader panels</strong> &mdash; three visible panes (<code>Panel 0</code>, <code>Panel 2</code>, <code>Panel 3</code>)
-          and two vertically compressed hidden engine panes (<code>Panel 1</code>, <code>Panel 4</code>) that project divergence lines and congestion boxes
-          directly onto the main Price Panel without consuming vertical screen space:
-        </p>
-        <div class="mv2-table-wrap">
-          <table class="mv2-table mv2-ind-table">
+        <details style="margin-bottom: 16px;">
+          <summary>Expand Visible &amp; Hidden Chart Panel Anatomy (5 NinjaTrader Panels)</summary>
+          <div class="mv2-details-body">
+            <p style="margin-top: 0;">
+              Each UniRenko window hosts <strong>five NinjaTrader panels</strong> &mdash; three visible panes (<code>Panel 0</code>, <code>Panel 2</code>, <code>Panel 3</code>)
+              and two vertically compressed hidden engine panes (<code>Panel 1</code>, <code>Panel 4</code>) that project divergence lines and congestion boxes
+              directly onto the main Price Panel without consuming vertical screen space:
+            </p>
+            <div class="mv2-table-wrap" style="margin: 0;">
+              <table class="mv2-table mv2-ind-table">
             <colgroup>
               <col style="width: 11%;">
               <col style="width: 17%;">
@@ -968,7 +988,9 @@
               </tr>
             </tbody>
           </table>
-        </div>
+            </div>
+          </div>
+        </details>
 
         <figure class="mv2-fig">
           <img loading="lazy" decoding="async" src="{{ url_for('static', filename='img/MethodsV2/trade01_entry_3chart.png') }}" alt="Full 3-Chart UniRenko Workspace — Trade 1 Entry">
@@ -1340,16 +1362,22 @@
           </div>
         </div>
       </div>
-    </div>
+    </details>
 
     <!-- =================================================================== -->
-    <!-- SECTION 2: WHAT CAUSES A TRADE SIGNAL -->
+    <!-- SECTION 2: WHAT CAUSES A TRADE SIGNAL (COLLAPSIBLE) -->
     <!-- =================================================================== -->
-    <div class="mv2-section" id="mv2-signals">
-      <div class="mv2-sec-head">
+    <details class="mv2-section mv2-sec-collapsible" id="mv2-signals">
+      <summary class="mv2-sec-head">
         <h2><span class="mv2-sec-num">02</span>What Causes a Trade Signal &mdash; Decoding the Highlighted Oval Bars</h2>
-        <span class="mv2-badge b-amber">Core Trigger Engine</span>
-      </div>
+        <span class="mv2-sec-head-right">
+          <span class="mv2-badge b-amber">Core Trigger Engine</span>
+          <span class="mv2-collapse-pill">
+            <span class="mv2-lbl-expand">&#9656; Expand</span>
+            <span class="mv2-lbl-collapse">&#9662; Collapse</span>
+          </span>
+        </span>
+      </summary>
       <div class="mv2-sec-body">
         <p>
           A trade signal is <strong>never a single isolated marker</strong>. It is a sequence where <strong>institutional effort appears first</strong>
@@ -1478,16 +1506,22 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
           (4) Price reclaiming/losing the 20U EMA cloud &amp; EMA200 (or breaking a congestion box via resting stop order).
         </div>
       </div>
-    </div>
+    </details>
 
     <!-- =================================================================== -->
-    <!-- SECTION 3: TRADE SETUPS & ATM EXECUTION -->
+    <!-- SECTION 3: TRADE SETUPS & ATM EXECUTION (COLLAPSIBLE) -->
     <!-- =================================================================== -->
-    <div class="mv2-section" id="mv2-setups">
-      <div class="mv2-sec-head">
+    <details class="mv2-section mv2-sec-collapsible" id="mv2-setups">
+      <summary class="mv2-sec-head">
         <h2><span class="mv2-sec-num">03</span>Trade Setup Archetypes &amp; Execution Mechanics</h2>
-        <span class="mv2-badge b-green">4 Core Setups + 6-Lot ATM Bracket</span>
-      </div>
+        <span class="mv2-sec-head-right">
+          <span class="mv2-badge b-green">4 Core Setups + 6-Lot ATM Bracket</span>
+          <span class="mv2-collapse-pill">
+            <span class="mv2-lbl-expand">&#9656; Expand</span>
+            <span class="mv2-lbl-collapse">&#9662; Collapse</span>
+          </span>
+        </span>
+      </summary>
       <div class="mv2-sec-body">
         <p>Every entry across all 16 trades in <code>weekly121426.pdf</code> maps cleanly to one of <strong>four repeating setup archetypes</strong>:</p>
 
@@ -1702,16 +1736,22 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
           </div>
         </div>
       </div>
-    </div>
+    </details>
 
     <!-- =================================================================== -->
-    <!-- SECTION 4: TRADE STYLE & RISK PROFILE -->
+    <!-- SECTION 4: TRADE STYLE & RISK PROFILE (COLLAPSIBLE) -->
     <!-- =================================================================== -->
-    <div class="mv2-section" id="mv2-style">
-      <div class="mv2-sec-head">
+    <details class="mv2-section mv2-sec-collapsible" id="mv2-style">
+      <summary class="mv2-sec-head">
         <h2><span class="mv2-sec-num">04</span>Trade Style &amp; Empirical Risk Profile</h2>
-        <span class="mv2-badge b-navy">Derived from All 16 Live Trades</span>
-      </div>
+        <span class="mv2-sec-head-right">
+          <span class="mv2-badge b-navy">Derived from All 16 Live Trades</span>
+          <span class="mv2-collapse-pill">
+            <span class="mv2-lbl-expand">&#9656; Expand</span>
+            <span class="mv2-lbl-collapse">&#9662; Collapse</span>
+          </span>
+        </span>
+      </summary>
       <div class="mv2-sec-body">
         <div class="mv2-grid-2">
           <div class="mv2-box top-green">
@@ -1787,16 +1827,22 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
           (note <code>p.26–27</code>, which produced the week's largest drawdown of <code>-$483.60</code>), and (2) cap scale-in size if macro 80U structure breaks.
         </div>
       </div>
-    </div>
+    </details>
 
     <!-- =================================================================== -->
-    <!-- SECTION 5: COMPLETE WEEKLY121426 AUDIT LOG -->
+    <!-- SECTION 5: COMPLETE WEEKLY121426 AUDIT LOG (COLLAPSIBLE) -->
     <!-- =================================================================== -->
-    <div class="mv2-section" id="mv2-audit">
-      <div class="mv2-sec-head">
+    <details class="mv2-section mv2-sec-collapsible" id="mv2-audit">
+      <summary class="mv2-sec-head">
         <h2><span class="mv2-sec-num">05</span>Complete <code>weekly121426.pdf</code> Trade Audit (All 16 Trades)</h2>
-        <span class="mv2-badge b-green">Cross-Referenced with Post #395 Ledger</span>
-      </div>
+        <span class="mv2-sec-head-right">
+          <span class="mv2-badge b-green">Cross-Referenced with Post #395 Ledger</span>
+          <span class="mv2-collapse-pill">
+            <span class="mv2-lbl-expand">&#9656; Expand</span>
+            <span class="mv2-lbl-collapse">&#9662; Collapse</span>
+          </span>
+        </span>
+      </summary>
       <div class="mv2-sec-body">
         <div class="mv2-filters" id="mv2Filters">
           <button type="button" class="mv2-filter-btn active" data-day="ALL">All 5 Sessions (16)</button>
@@ -1939,7 +1985,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
           </table>
         </div>
       </div>
-    </div>
+    </details>
 
     <br>
   </div>
