@@ -62,11 +62,6 @@ class RequestResetForm(FlaskForm):
                         validators=[DataRequired(), Email()])
     submit = SubmitField('Request Password Reset')
 
-    def validate_email(self, email):
-        user = User.query.filter(func.lower(User.email) == email.data.strip().lower()).first()
-        if user is None:
-            raise ValidationError('There is no account with that email. You must register first.')
-
 
 class ResetPasswordForm(FlaskForm):
     password = PasswordField('Password', validators=[DataRequired()])

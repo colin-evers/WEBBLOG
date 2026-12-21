@@ -14,7 +14,7 @@
         </div>
       </div>
       <div style="flex: 1 1 auto; min-height: 0; background: #0f172a;">
-        <embed style="width: 100%; height: 100%; min-height: 62vh; display: block;" type="application/pdf" src="/static/pdf/weekly{{ weekly }}.pdf#view=Fit&toolbar=1&navpanes=0">
+        <embed style="width: 100%; height: 100%; min-height: 62vh; display: block;" type="application/pdf" src="{{ url_for('posts.serve_pdf', weekly_id=weekly) }}#view=Fit&toolbar=1&navpanes=0">
       </div>
     </div>
   </div>

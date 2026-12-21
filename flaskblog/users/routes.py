@@ -1,7 +1,7 @@
 import time
 from collections import defaultdict
 from urllib.parse import urlparse
-from flask import render_template, url_for, flash, redirect, request, abort, Blueprint
+from flask import render_template, url_for, flash, redirect, request, abort, Blueprint, current_app
 from flask_login import login_user, current_user, logout_user, login_required
 from sqlalchemy import func
 from flaskblog import db, bcrypt
@@ -20,9 +20,13 @@ _FAILED_LOGINS = defaultdict(list)
 
 
 def _client_ip():
+    # Use proxy-supplied X-Real-IP or rightmost X-Forwarded-For entry to prevent client header spoofing
+    real_ip = (request.headers.get('X-Real-IP') or '').strip()
+    if real_ip:
+        return real_ip
     forwarded = request.headers.get('X-Forwarded-For', '')
     if forwarded:
-        return forwarded.split(',')[0].strip()
+        return forwarded.split(',')[-1].strip()
     return request.remote_addr or 'unknown'
 
 
@@ -139,15 +143,15 @@ def logout():
 @users.route("/account", methods=['GET', 'POST'])
 @login_required
 def account():
-    if current_user.username == "GuestUser":
+    if current_user.username != "Admin":
         abort(403)
     form = UpdateAccountForm()
     if form.validate_on_submit():
         if form.picture.data:
             picture_file = save_picture(form.picture.data)
             current_user.image_file = picture_file
-        current_user.username = form.username.data
-        current_user.email = form.email.data
+        # Preserve Admin role username so role checks remain intact
+        current_user.email = form.email.data.strip()
         db.session.commit()
         flash('Your account has been updated!', 'success')
         return redirect(url_for('users.account'))
@@ -177,9 +181,19 @@ def reset_request():
         return redirect(url_for('main.intro'))
     form = RequestResetForm()
     if form.validate_on_submit():
+        ip = _client_ip()
+        if _is_rate_limited(ip):
+            flash('Too many requests. Please wait 5 minutes and try again.', 'danger')
+            return render_template('reset_request.html', title='Reset Password', form=form), 429
+        _record_failed_login(ip)
         user = User.query.filter(func.lower(User.email) == form.email.data.strip().lower()).first()
-        send_reset_email(user)
-        flash('An email has been sent with instructions to reset your password.', 'info')
+        if user is not None and current_app.config.get('MAIL_USERNAME') and current_app.config.get('MAIL_PASSWORD'):
+            try:
+                send_reset_email(user)
+            except Exception:
+                pass
+        # Always return a generic message to prevent account/email enumeration
+        flash('If an account with that email exists, password reset instructions have been sent.', 'info')
         return redirect(url_for('users.login'))
     return render_template('reset_request.html', title='Reset Password', form=form)
 

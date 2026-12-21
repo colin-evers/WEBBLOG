@@ -1,7 +1,7 @@
 import os
 import re
 from flask import (render_template, url_for, flash,
-                   redirect, request, abort, Blueprint, current_app)
+                   redirect, request, abort, Blueprint, current_app, send_from_directory)
 from flask_login import current_user, login_required
 from sqlalchemy import and_, or_
 from flaskblog import db
@@ -18,7 +18,7 @@ _WEEKLY_ID_RE = re.compile(r"^\d{6}$")
 @posts.route("/post/new", methods=['GET', 'POST'])
 @login_required
 def new_post():
-    if current_user.username == "GuestUser":
+    if current_user.username != "Admin":
         abort(403)
     form = PostForm()
     if form.validate_on_submit():
@@ -102,6 +102,18 @@ def detach_viewer(weekly_id):
     if not _WEEKLY_ID_RE.match(weekly_id):
         abort(404)
     return render_template('detach_viewer.html', weekly=weekly_id, title=f"Charts — weekly{weekly_id}")
+
+
+@posts.route("/pdf/<weekly_id>")
+@auth_required
+def serve_pdf(weekly_id):
+    if not _WEEKLY_ID_RE.match(weekly_id):
+        abort(404)
+    pdf_dir = os.path.join(current_app.root_path, "static", "pdf")
+    filename = f"weekly{weekly_id}.pdf"
+    if not os.path.isfile(os.path.join(pdf_dir, filename)):
+        abort(404)
+    return send_from_directory(pdf_dir, filename, mimetype="application/pdf")
 
 
 @posts.route("/post/<int:post_id>/update", methods=['GET', 'POST'])

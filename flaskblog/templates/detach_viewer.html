@@ -394,7 +394,7 @@
             </span>
             <button class="dv-btn" id="btnModeToggle" type="button" title="Switch between Slide Deck (PDF.js) and Chrome Native PDF viewer">Native PDF</button>
             <button class="dv-btn" id="btnFullscreen" type="button" title="Toggle Fullscreen (F)">Fullscreen</button>
-            <a class="dv-btn" id="btnDownload" href="/static/pdf/weekly{{ weekly }}.pdf" download="weekly{{ weekly }}.pdf" title="Download PDF">Download</a>
+            <a class="dv-btn" id="btnDownload" href="{{ url_for('posts.serve_pdf', weekly_id=weekly) }}" download="weekly{{ weekly }}.pdf" title="Download PDF">Download</a>
             <button class="dv-btn" id="btnClose" type="button" title="Close window">Close</button>
         </div>
     </header>
@@ -440,7 +440,7 @@
 
 <script>
 (function() {
-    var baseUrl = "/static/pdf/weekly{{ weekly }}.pdf";
+    var baseUrl = "{{ url_for('posts.serve_pdf', weekly_id=weekly) }}";
 
     // DOM elements
     var stage = document.getElementById('pdfStage');

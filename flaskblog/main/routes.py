@@ -149,4 +149,4 @@ def daily_mnq_data():
 @main.route("/about")
 @auth_required
 def about():
-    return render_template('about.html', rp=current_app.root_path, ip=current_app.instance_path, title='About')
+    return render_template('about.html', title='About')
