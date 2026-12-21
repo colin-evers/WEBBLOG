@@ -4,6 +4,7 @@ from flask import render_template, request, Blueprint, url_for, redirect, curren
 from flask_login import current_user
 from flaskblog.models import Post
 from flaskblog.main.pnl_analytics import get_pnl_dashboard_data, get_post_weekly_stats
+from flaskblog.main.mnq_market import get_mnq_daily_data
 
 main = Blueprint('main', __name__)
 
@@ -108,6 +109,41 @@ def pnl():
 @auth_required
 def pnl_data():
     return jsonify(get_pnl_dashboard_data())
+
+
+def _get_journal_day_markers():
+    pnl_data = get_pnl_dashboard_data()
+    return [
+        {
+            "date": d["date"],
+            "net": d["net"],
+            "trades": d["trades"],
+            "post_id": d["post_id"],
+        }
+        for d in pnl_data.get("days", [])
+    ]
+
+
+@main.route("/daily-mnq")
+@auth_required
+def daily_mnq():
+    market_data = get_mnq_daily_data()
+    return render_template(
+        'daily_mnq.html',
+        title='Daily MNQ',
+        market_data=market_data,
+        summary=market_data['summary'],
+        journal_days=_get_journal_day_markers(),
+    )
+
+
+@main.route("/daily-mnq/data")
+@auth_required
+def daily_mnq_data():
+    force_refresh = request.args.get('refresh', '').lower() in ('1', 'true', 'yes')
+    payload = dict(get_mnq_daily_data(force_refresh=force_refresh))
+    payload['journal_days'] = _get_journal_day_markers()
+    return jsonify(payload)
 
 
 @main.route("/about")

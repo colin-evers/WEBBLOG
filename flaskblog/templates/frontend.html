@@ -113,11 +113,6 @@
       <div class="fp-brand">
         <h1>EMINI <span>Futures</span></h1>
         <div class="fp-tagline">Micro E-mini Nasdaq-100 (MNQ) &bull; Methodology, Live Trade Archive &amp; P&amp;L Analytics</div>
-        <span class="wb-cme-pill closed" id="fpCmePill" style="margin-right: 0;">
-          <span class="wb-cme-dot"></span>
-          <span id="fpCmeLabel">CME</span>
-          <span id="fpCmeClock" style="opacity: 0.85;">--:-- ET</span>
-        </span>
       </div>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
@@ -173,39 +168,5 @@
         </div>
       </div>
     </div>
-
-    <script>
-      (function() {
-        var pill = document.getElementById('fpCmePill');
-        var lbl = document.getElementById('fpCmeLabel');
-        var clk = document.getElementById('fpCmeClock');
-        if (!pill || !lbl || !clk) return;
-        function tick() {
-          try {
-            var now = new Date();
-            var parts = new Intl.DateTimeFormat('en-US', {
-              timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
-            }).formatToParts(now);
-            var map = {};
-            parts.forEach(function(p) { map[p.type] = p.value; });
-            var wd = map.weekday, hr = parseInt(map.hour, 10) % 24, mn = parseInt(map.minute, 10), mins = hr * 60 + mn;
-            var state = 'globex', text = 'CME GLOBEX OPEN';
-            if (wd === 'Sat' || (wd === 'Fri' && mins >= 17 * 60) || (wd === 'Sun' && mins < 18 * 60)) {
-              state = 'closed'; text = 'CME CLOSED';
-            } else if (mins >= 17 * 60 && mins < 18 * 60) {
-              state = 'maint'; text = 'MAINT BREAK';
-            } else if (wd !== 'Sun' && mins >= 9 * 60 + 30 && mins < 16 * 60) {
-              state = 'rth'; text = 'CME RTH OPEN';
-            }
-            pill.className = 'wb-cme-pill ' + state;
-            lbl.textContent = text;
-            var dispHr = (hr % 12) || 12;
-            clk.textContent = dispHr + ':' + (mn < 10 ? '0' + mn : mn) + ' ' + (hr >= 12 ? 'PM' : 'AM') + ' ET';
-          } catch (e) {}
-        }
-        tick();
-        setInterval(tick, 15000);
-      })();
-    </script>
   </body>
 </html>
