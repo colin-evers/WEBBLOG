@@ -211,74 +211,77 @@ blockquote p:last-child { margin-bottom: 0; }
   <header class="doc-banner">
     <div class="doc-eyebrow">WEBBLOG &bull; EMINI Futures Technical Documentation</div>
     <h1>Architecture Reference: WEBBLOG (EMINI Futures)</h1>
-    <p>Complete system topology, 23-route access matrix, schema, P&amp;L &amp; Daily MNQ engines, security architecture, and PythonAnywhere deployment reference.</p>
+    <p>Complete system topology, 24-route access matrix, schema, P&amp;L &amp; 3-Index Daily/15m market engines, global theme system, security architecture, and PythonAnywhere deployment reference.</p>
   </header>
   <main class="doc-body">
     <blockquote>
 <p><strong>Last Audited:</strong> December 22, 2026 &bull; <strong>Runtime Stack:</strong> Python 3.9 / Flask 1.1.1 / SQLAlchemy 1.3 / SQLite / Chart.js 4 / Lightweight Charts 4.2 / PDF.js 3.11 &bull; <strong>Production Host:</strong> PythonAnywhere (<code>evers.pythonanywhere.com</code>)</p>
 </blockquote>
-<p>This document is the authoritative technical architecture reference for the <strong>WEBBLOG</strong> Flask application—an institutional-style trading journal, multi-timeframe UniRenko methodology reference, multi-year P&amp;L analytics suite, and daily <strong>MNQ (Micro E-mini Nasdaq-100 Futures)</strong> market chart portal.</p>
+<p>This document is the authoritative technical architecture reference for the <strong>WEBBLOG</strong> Flask application—an institutional-style trading journal, multi-timeframe UniRenko methodology reference, multi-year P&amp;L analytics suite, and multi-index <strong>Daily / 15-Minute Futures (<code>MNQ=F</code> | <code>MES=F</code> | <code>MYM=F</code>)</strong> market chart portal.</p>
 <hr />
 <h2>1. System Overview &amp; Repository Topology</h2>
-<p><code>WEBBLOG</code> follows the <strong>Flask Application Factory Pattern</strong> (<code>create_app()</code> in <code>flaskblog/__init__.py</code>) partitioned into four focused <strong>Flask Blueprints</strong> (<code>users</code>, <code>posts</code>, <code>main</code>, <code>errors</code>), backed by a local SQLite database (<code>flaskblog/site.db</code>) and two zero-dependency stdlib analytics/market engines (<code>pnl_analytics.py</code> and <code>mnq_market.py</code>) with atomic JSON disk caches in Flask's <code>instance/</code> directory.</p>
+<p><code>WEBBLOG</code> follows the <strong>Flask Application Factory Pattern</strong> (<code>create_app()</code> in <code>flaskblog/__init__.py</code>) partitioned into four focused <strong>Flask Blueprints</strong> (<code>users</code>, <code>posts</code>, <code>main</code>, <code>errors</code>), backed by a local SQLite database (<code>flaskblog/site.db</code>), two zero-dependency stdlib analytics/market engines (<code>pnl_analytics.py</code> and <code>mnq_market.py</code>) with atomic JSON disk caches in Flask's <code>instance/</code> directory, an Admin-controlled global CSS-token theming engine (<code>theme.css</code> + <code>instance/site_theme.json</code>), and a stdlib <code>unittest</code> regression suite (<code>tests/</code>).</p>
 <pre><code class="text">WEBBLOG/
 ├── run.py                            # Local CLI entry point (-port, -debug, -fdt, -fdt_redirect) (38 lines)
-├── requirements.txt                  # 23 pinned Python packages (zero extra runtime deps added)
-├── requirements2.txt                 # Legacy historical dependency snapshot (unused)
+├── requirements.txt                  # 23 pinned Python packages (UTF-8 without BOM; zero extra runtime deps)
 ├── ARCHITECTURE.md / .html           # System architecture &amp; design reference (this document)
 ├── codebase_analysis.md / .html      # Deep security, performance &amp; maintainability audit
 ├── git_push.py / git_push.bat        # Standalone Tkinter 5-step Git automation GUI (935 lines)
-├── append.ps1                        # Legacy PowerShell helper script
-├── .gitignore                        # Excludes PDFs, instance/.secret_key, instance/*_cache.json, *.pyc
+├── .gitignore                        # Excludes PDFs, instance/.secret_key, instance/*_cache.json, instance/site_theme.json, *.pyc
 ├── .teaser_image_registry.json       # External post-ingestion teaser image placement registry
 ├── .post_content_backup.json         # External post-ingestion content backup metadata
+├── tests/                            # Stdlib unittest regression &amp; security suite (20 tests, 441 lines)
+│   ├── __init__.py
+│   ├── test_auth_security.py         # Auth, RBAC, CSRF, rate limiter, HSTS/headers, PDF guard, Admin theme (222 lines)
+│   └── test_routes_and_pnl.py        # Core routes, P&amp;L cache, 3-index Daily/15m API, 21-template CSS audit (219 lines)
 ├── instance/                         # Runtime-generated, git-ignored per-deployment artifacts
 │   ├── .secret_key                   # Auto-generated 256-bit hex SECRET_KEY (chmod 600 on Linux)
+│   ├── site_theme.json               # Persisted global Admin color scheme &amp; visual style (default: fintech + compact)
 │   ├── pnl_cache.json                # Atomic disk cache for parsed P&amp;L analytics (~331 KB)
-│   └── mnq_daily_cache.json          # Atomic 15-min disk cache for Yahoo Finance MNQ=F daily bars
-└── flaskblog/                        # Core Flask application package (~1,721 lines Python)
-    ├── __init__.py                   # App factory, extensions, secret key loader, PDF guard &amp; security headers (84 lines)
+│   └── {mnq,mes,mym}_{daily,15m}_cache.json  # Per-index atomic disk caches (15-min Daily / 3-min 15m TTL)
+└── flaskblog/                        # Core Flask application package (16 Python files / 1,953 lines)
+    ├── __init__.py                   # App factory, extensions, secret key, theme persistence, ?v= cache-buster, PDF guard &amp; headers (150 lines)
     ├── config.py                     # Env-aware Config: DB URI, cookies, 5MB cap, HTTPS toggle, mail (24 lines)
     ├── models.py                     # SQLAlchemy ORM models: User &amp; Post + dual itsdangerous 1.x/2.x tokens (70 lines)
     ├── site.db                       # SQLite database (11.35 MB — 2 users, 185 weekly posts, 839 trading days)
     ├── users/                        # Authentication, RBAC, profile &amp; password reset blueprint
-    │   ├── routes.py                 # /, /login, /logout, /register, /account, /user/&lt;u &gt;, /reset_password* (216 lines)
+    │   ├── routes.py                 # /, /login, /logout, /register, /account, /user/&lt;u&gt;, /reset_password* (216 lines)
     │   ├── forms.py                  # WTForms: Registration, Login, UpdateAccount, RequestReset, ResetPassword (70 lines)
     │   └── utils.py                  # Pillow 125x125 avatar resizing &amp; Flask-Mail password reset sender (34 lines)
     ├── posts/                        # Trade journal CRUD &amp; authenticated PDF viewer blueprint
     │   ├── routes.py                 # /post/new, /post/&lt;id&gt;, /update, /delete, /embed_viewer, /detach_viewer, /pdf (160 lines)
     │   └── forms.py                  # PostForm with 6 weekly teaser metadata fields (16 lines)
-    ├── main/                         # Core application pages, P&amp;L parser &amp; Yahoo MNQ market data blueprint
-    │   ├── routes.py                 # /intro, /methods, /trades, /pnl, /pnl/data, /daily-mnq, /daily-mnq/data, /about (152 lines)
-    │   ├── pnl_analytics.py          # Stdlib HTMLParser trade ledger extractor + RAM/disk cache (560 lines)
-    │   └── mnq_market.py             # Stdlib Yahoo Finance MNQ=F fetcher + EMA 20/50/200 + ATR(14) + cache (278 lines)
+    ├── main/                         # Core application pages, P&amp;L parser, 3-index market engine &amp; Admin theme API
+    │   ├── routes.py                 # /intro, /methods, /trades, /pnl*, /daily-mnq*, /admin/theme, /about (176 lines)
+    │   ├── pnl_analytics.py          # Stdlib HTMLParser trade ledger extractor + 3-tier RAM/disk cache (560 lines)
+    │   └── mnq_market.py             # Stdlib Yahoo Finance MNQ/MES/MYM Daily+15m fetcher, EMA 20/50/200, ATR(14) (458 lines)
     ├── errors/                       # Application-wide HTTP error handlers
     │   └── handlers.py               # Custom 403, 404, 500 templates (19 lines)
-    ├── templates/                    # 21 Jinja2 templates (~8,660 lines total, unified midnightblue/steel theme)
-    │   ├── layout.html               # Master shell: navbar, flash alerts, modal viewer, {% block head_extra %} (94 lines)
+    ├── templates/                    # 21 Jinja2 templates (9,595 lines total; 100% unified on theme.css :root tokens)
+    │   ├── layout.html               # Master shell: navbar, Admin-only theme switcher, flash alerts, modal viewer (216 lines)
     │   ├── frontend.html             # Two-column frosted-glass login portal with SVG chart horizon (601 lines)
     │   ├── intro.html                # MNQ overview, contract specs strip &amp; 3x6 ATM bracket explanation (458 lines)
     │   ├── methods.html              # 5 collapsible methodology sections, 4-stage animation, ATM calc (2,238 lines)
     │   ├── trades.html               # Filtered weekly archive, P&amp;L badges, 5-day sparklines, 1-click PDF (526 lines)
     │   ├── post.html                 # Weekly report, KPI strip, ?day=YYYY-MM-DD direct scroll/highlight, print CSS (499 lines)
-    │   ├── pnl.html                  # Chart.js 4 analytics suite, heatmap, TradeZella calendar, CSV export (1,848 lines)
-    │   ├── daily_mnq.html            # Lightweight Charts 4.2 MNQ candlesticks, EMAs, ATR, collapsible table (1,041 lines)
-    │   ├── detach_viewer.html        # Double-buffered zero-flash PDF.js slide deck + Native PDF Blob toggle (1,065 lines)
+    │   ├── pnl.html                  # Chart.js 4 analytics suite (2026 + Daily default), heatmap, calendar, CSV export (1,871 lines)
+    │   ├── daily_mnq.html            # 3-Index (MNQ/MES/MYM) Daily &amp; 15m ET Lightweight Charts 4.2 + KPIs + table (1,304 lines)
+    │   ├── detach_viewer.html        # Double-buffered zero-flash PDF.js slide deck + Native PDF Blob toggle (1,066 lines)
     │   ├── embed_viewer.html         # Inline PDF viewer fallback (22 lines)
     │   ├── login.html, register.html, account.html, create_post.html, user_posts.html, about.html
     │   ├── reset_request.html, reset_token.html
     │   └── errors/                   # 403.html, 404.html, 500.html
-    └── static/                       # Static stylesheets, JS, images, PDFs &amp; avatars
-        ├── main.css                  # Base layout &amp; legacy container primitives (327 lines)
-        ├── theme.css                 # Unified midnightblue/steel theme, .hero-header, mobile &lt;=992px &amp; print CSS (284 lines)
+    └── static/                       # Cleaned static assets (0 dead/unreferenced files)
+        ├── main.css                  # Base layout &amp; legacy container primitives wired to --wb-* tokens (325 lines)
+        ├── theme.css                 # Master token system: 9 color schemes, 5 visual styles, mobile &lt;=992px &amp; print CSS (1,353 lines)
         ├── modal.css                 # Full-screen lightbox modal styling (205 lines)
         ├── stylesheet.css            # Excel-HTML table classes (xl65..xl84) — scoped strictly to post.html (727 lines)
-        ├── study.css, login.css      # Retired legacy stylesheets (no longer loaded by any template)
-        ├── js/modalpics.js           # Click-to-zoom image modal controller (77 lines; other vendor JS files unused)
+        ├── js/modalpics.js           # Click-to-zoom image modal controller (77 lines; sole active local JS file)
+        ├── img/                      # portrait.jpg, stock-exchange.jpg, stocks.jpg
         ├── img/BlogPics/             # 185 weekly teaser thumbnails (78.29 MB)
-        ├── img/MethodsV2/            # 21 high-res UniRenko charts, annotated key levels &amp; 4 animation frames (25.69 MB)
+        ├── img/MethodsV2/            # 20 high-res UniRenko charts, annotated key levels &amp; 4 animation frames (24.09 MB)
         ├── pdf/                      # 125 weekly trade chart PDFs (7.95 GB, git-ignored, auth-gated)
-        └── profile_pics/             # 3 user avatar thumbnails (0.02 MB)
+        └── profile_pics/             # 2 active user avatar thumbnails (0.01 MB)
 </code></pre>
 
 <hr />
@@ -298,9 +301,11 @@ create_app(Config) in flaskblog/__init__.py
   │       • Uses env SECRET_KEY if provided; otherwise reads or generates 256-bit hex key in instance/.secret_key
   ├── 3. Bind Flask Extensions
   │       • SQLAlchemy (db), Bcrypt (bcrypt), LoginManager (login_manager), Mail (mail), CSRFProtect (csrf)
-  ├── 4. Attach Request/Response Hooks
-  │       • @app.before_request: _protect_private_static_pdfs() -&gt; redirects unauthenticated /static/pdf/* to /
-  │       • @app.after_request:  _apply_security_headers() -&gt; nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy, conditional HSTS
+  ├── 4. Attach Context Processor, Asset Versioning &amp; Security Hooks
+  │       • @app.context_processor: _inject_site_theme() -&gt; loads site_theme &amp; site_style from instance/site_theme.json
+  │       • @app.url_defaults:      _version_static_assets() -&gt; auto-appends ?v=&lt;mtime&gt; to all .css and .js static URLs
+  │       • @app.before_request:    _protect_private_static_pdfs() -&gt; redirects unauthenticated /static/pdf/* to /
+  │       • @app.after_request:     _apply_security_headers() -&gt; nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy, conditional HSTS
   └── 5. Register Blueprints: users, posts, main, errors
 </code></pre>
 
@@ -312,8 +317,8 @@ create_app(Config) in flaskblog/__init__.py
 <li><code>-fdt_redirect</code> — Disables DebugToolbar redirect interception (<code>DEBUG_TB_INTERCEPT_REDIRECTS = False</code>).</li>
 </ul>
 <hr />
-<h2>3. Complete Route &amp; Access-Control Matrix (23 Endpoints)</h2>
-<p>All application routes are protected by authentication except the login/reset/logout endpoints. Write and administrative routes enforce a strict <code>current_user.username == "Admin"</code> allowlist.</p>
+<h2>3. Complete Route &amp; Access-Control Matrix (24 Application Endpoints)</h2>
+<p>All application routes are protected by authentication except the login/reset/logout endpoints. Write, administrative, and theme-mutation routes enforce a strict <code>current_user.username == "Admin"</code> allowlist.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -407,7 +412,7 @@ create_app(Config) in flaskblog/__init__.py
 <td align="left"><code>GET</code></td>
 <td align="left"><code>main.pnl</code></td>
 <td align="left"><code>@auth_required</code></td>
-<td align="left">Interactive P&amp;L analytics dashboard (<code>pnl.html</code>); hydrates from server-embedded <code>pnl_data</code> payload.</td>
+<td align="left">Interactive P&amp;L analytics dashboard (<code>pnl.html</code>); defaults to most recent year + Daily equity curve; hydrates from server-embedded <code>pnl_data</code>.</td>
 </tr>
 <tr>
 <td align="left"><code>/pnl/data</code></td>
@@ -421,14 +426,21 @@ create_app(Config) in flaskblog/__init__.py
 <td align="left"><code>GET</code></td>
 <td align="left"><code>main.daily_mnq</code></td>
 <td align="left"><code>@auth_required</code></td>
-<td align="left">Daily <code>MNQ=F</code> interactive candlestick &amp; EMA chart (<code>daily_mnq.html</code>) with 6-KPI strip &amp; collapsible Recent 20 Sessions table.</td>
+<td align="left">Multi-index (<code>MNQ=F</code> | <code>MES=F</code> | <code>MYM=F</code>) Daily &amp; 15m ET candlestick &amp; EMA chart (<code>daily_mnq.html</code>) with 6-KPI strip &amp; collapsible Recent 20 Sessions table.</td>
 </tr>
 <tr>
 <td align="left"><code>/daily-mnq/data</code></td>
 <td align="left"><code>GET</code></td>
 <td align="left"><code>main.daily_mnq_data</code></td>
 <td align="left"><code>@auth_required</code></td>
-<td align="left">JSON API returning cached Yahoo Finance <code>MNQ=F</code> bars, EMAs, summary KPIs &amp; journal day links (supports <code>?refresh=1</code> with 60s cooldown).</td>
+<td align="left">JSON API accepting <code>?symbol=MNQ=F\|MES=F\|MYM=F</code> (normalized to <code>MNQ=F</code>), <code>?interval=1d\|15m</code>, and <code>?refresh=1</code> (60s cooldown); attaches symbol-specific daily <code>YHOD</code>/<code>YLOD</code> on <code>15m</code> responses.</td>
+</tr>
+<tr>
+<td align="left"><code>/admin/theme</code></td>
+<td align="left"><code>POST</code></td>
+<td align="left"><code>main.admin_set_theme</code></td>
+<td align="left"><code>@login_required</code> + <strong><code>Admin</code> only</strong> + CSRF</td>
+<td align="left">Atomically persists site-wide <code>{theme, style}</code> into <code>instance/site_theme.json</code> for all users (<code>403</code> for non-Admin).</td>
 </tr>
 <tr>
 <td align="left"><code>/about</code></td>
@@ -596,38 +608,44 @@ create_app(Config) in flaskblog/__init__.py
    - <strong>Tier 2 (Disk JSON):</strong> <code>instance/pnl_cache.json</code> (<code>~331 KB</code>, written atomically via <code>tempfile.mkstemp</code> + <code>os.replace</code>) reloads on cold worker start in <strong>~47 ms</strong>, automatically converting string JSON keys in <code>post_stats</code> back to integers.
    - <strong>Tier 3 (DB Parse):</strong> Full parse of all 185 posts (~2.6 s) runs only when a post is created, edited, or deleted (or <code>_CACHE_VERSION</code> bumps).</li>
 </ol>
-<h3>5.2 Daily MNQ Market Data Engine (<code>flaskblog/main/mnq_market.py</code>)</h3>
+<h3>5.2 Multi-Index Daily &amp; 15-Minute Futures Market Engine (<code>flaskblog/main/mnq_market.py</code>)</h3>
 <ol>
-<li><strong>Data Source:</strong> Fetches 2 years of CME continuous Micro E-mini Nasdaq-100 daily OHLCV bars from Yahoo Finance (<code>https://query1.finance.yahoo.com/v8/finance/chart/MNQ%3DF?range=2y&amp;interval=1d</code>) via <code>urllib.request</code>, filtering null holiday rows and deduplicating dates.</li>
-<li><strong>Technical Indicators (Server-Computed on Full 2-Year Series):</strong>
-   - <strong>20 EMA</strong>, <strong>50 EMA</strong>, and <strong>200 EMA</strong> (full 2-year warm-up ensures accurate 200 EMA even on <code>1M</code>/<code>3M</code> zooms).
-   - <strong>Wilder's 14-Day ATR</strong> (expressed in points, <code>$2/pt</code> single-contract dollars, and 18-contract <code>3×6</code> ATM dollars).
-   - <strong>Previous Session High / Low (<code>YHOD</code> / <code>YLOD</code>)</strong>, <strong>52-Week High / Low</strong> &amp; distance from 52W high, and <strong>20-Day Average Volume</strong>.</li>
-<li><strong>Caching &amp; Resilience:</strong>
-   - 15-minute TTL (<code>900 s</code>) cached in memory and atomically on disk (<code>instance/mnq_daily_cache.json</code>).
-   - Manual refresh (<code>/daily-mnq/data?refresh=1</code>) enforces a <strong>60-second cooldown</strong> to protect against Yahoo rate limits.
+<li><strong>Supported Futures Indices (<code>SUPPORTED_SYMBOLS</code>, matching NinjaTrader <code>0028_YM_NQ_ES</code>):</strong>
+   - <strong><code>MNQ=F</code></strong> — Micro E-mini Nasdaq-100 Continuous Futures (<code>CME</code>, <code>$2.00/pt</code>, default fallback via <code>normalize_symbol()</code>)
+   - <strong><code>MES=F</code></strong> — Micro E-mini S&amp;P 500 Continuous Futures (<code>CME</code>, <code>$5.00/pt</code>)
+   - <strong><code>MYM=F</code></strong> — Micro E-mini Dow Jones Continuous Futures (<code>CBOT</code>, <code>$0.50/pt</code>)</li>
+<li><strong>Dual Timeframes (Yahoo Finance Chart API via stdlib <code>urllib.request</code>):</strong>
+   - <strong>Daily (<code>1d</code>, <code>range=2y</code>):</strong> ~503 daily OHLCV bars per symbol, filtering null holiday rows and deduplicating dates. Server-computes <strong>20/50/200 EMA</strong> (full 2-year warm-up), <strong>Wilder's 14-Day ATR</strong> (points, 1-contract dollars, and 18-contract <code>3×6</code> ATM dollars scaled by each symbol's <code>point_value</code>), <strong>YHOD / YLOD</strong>, <strong>52-Week High / Low</strong>, and <strong>20-Day Avg Volume</strong>.
+   - <strong>Intraday (<code>15m</code>, <code>range=1mo</code>):</strong> ~1,841 15-minute Unix-timestamp OHLCV bars per symbol with server-computed 20/50/200 EMAs; <code>/daily-mnq/data?interval=15m</code> overlays the matching symbol's daily <code>YHOD</code> and <code>YLOD</code> price lines.</li>
+<li><strong>Per-Symbol Caching &amp; Resilience (<code>_CACHE_VERSION = 2</code>):</strong>
+   - Independent RAM + atomic disk caches per <code>(symbol, interval)</code> under <code>instance/{mnq,mes,mym}_{daily,15m}_cache.json</code> (<code>900 s</code> / 15-min TTL for Daily; <code>180 s</code> / 3-min TTL for 15m).
+   - Manual refresh (<code>/daily-mnq/data?refresh=1</code>) enforces a <strong>60-second per-cache cooldown</strong> to protect against Yahoo rate limits.
    - On network/upstream errors, serves the last cached dataset with <code>stale: true</code> and an informational banner instead of failing the page.</li>
 </ol>
 <hr />
-<h2>6. Frontend Architecture &amp; Template Breakdown</h2>
-<h3>6.1 Global Shell, CSS Scoping &amp; Responsive Design</h3>
+<h2>6. Frontend Architecture, Global Theme System &amp; Template Breakdown</h2>
+<h3>6.1 Global CSS Token Engine, Visual Styles &amp; Asset Versioning</h3>
 <ul>
-<li><strong><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/layout.html"><code>layout.html</code></a>:</strong> Loads HTTPS Google Fonts (<code>Lobster Two</code>, <code>Roboto</code>), Bootstrap 4.0 CSS/JS, <code>main.css</code>, <code>modal.css</code>, <code>theme.css</code>, and <code>js/modalpics.js</code>. Retired legacy <code>study.css</code> (36 KB) and global MathJax 2.7.0 CDN scripts have been removed; <code>stylesheet.css</code> (17 KB Excel table styling) is injected exclusively on <code>post.html</code> via <code>{% block head_extra %}</code>.</li>
-<li><strong><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/static/theme.css"><code>theme.css</code></a>:</strong> Defines the shared midnight-blue (<code>#191970</code>) / steel-gradient (<code>#9ba6b1 → #ffffff</code>) card system (<code>.wb-card</code>, <code>.wb-btn</code>, <code>.wb-badge</code>, <code>.wb-input</code>), active navbar underline, migrated <code>.hero-header</code> serif rules, <strong><code>@media (max-width: 992px)</code> responsive layout</strong> (releasing fixed <code>82vh</code>/<code>79vh</code> <code>.intro-page</code>/<code>.intro-inner-div</code> containers into natural single-scrollbar mobile scrolling while preserving the framed desktop viewport), and <strong><code>@media print</code></strong> tear-sheet rules.</li>
+<li><strong>100% Template Token Conformity:</strong> All <strong>21 Jinja2 templates</strong> + <code>main.css</code> inherit <code>:root</code> CSS variables from <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/static/theme.css"><code>theme.css</code></a> (<code>1,353</code> lines) with zero hardcoded legacy midnight-blue/steel hex colors outside <code>&lt;script&gt;</code> blocks (enforced automatically by <code>tests/test_routes_and_pnl.py</code>).</li>
+<li><strong>9 Real-World Portal Color Schemes (<code>data-theme</code>):</strong> <code>fintech</code> (<em>Cobalt Fintech</em>, default), <code>tradezella</code> (<em>TradeZella Indigo</em>), <code>koyfin</code> (<em>Koyfin Slate</em>), <code>ibkr</code> (<em>IBKR Crimson</em>), <code>fidelity</code> (<em>Fidelity Forest</em>), <code>schwab</code> (<em>Schwab Sky</em>), <code>stripe</code> (<em>Stripe Violet</em>), <code>bloomberg</code> (<em>Bloomberg Amber</em>), <code>classic</code> (<em>Classic Midnight</em>).</li>
+<li><strong>5 Visual Styles (<code>data-style</code>):</strong> <code>compact</code> (<em>Compact Pro</em>, default), <code>framed</code> (<em>Framed Window</em>), <code>open</code> (<em>Open Canvas</em>), <code>dark</code> (<em>Dark Terminal</em>), <code>editorial</code> (<em>Editorial Serif</em>).</li>
+<li><strong>Admin-Only Global Persistence:</strong> The navbar Theme/Style dropdown in <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/layout.html"><code>layout.html</code></a> renders <strong>only when <code>current_user.username == 'Admin'</code></strong>. Changes submit via CSRF-protected <code>POST /admin/theme</code> to <code>instance/site_theme.json</code>, and <code>@app.context_processor</code> injects <code>site_theme</code> / <code>site_style</code> onto <code>&lt;html data-theme="..." data-style="..."&gt;</code> for every user and every login (including <code>GuestUser</code> and anonymous <code>/</code> login pages).</li>
+<li><strong>Automatic Static Cache-Busting:</strong> <code>@app.url_defaults</code> in <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py"><code>flaskblog/__init__.py</code></a> appends <code>?v=&lt;int(mtime)&gt;</code> to all <code>.css</code> and <code>.js</code> <code>url_for('static', ...)</code> URLs so theme or script updates take effect immediately without stale browser cache issues.</li>
+<li><strong>Scoped Assets &amp; Responsive/Print CSS:</strong> Retired <code>study.css</code> and global MathJax CDN have been deleted; <code>stylesheet.css</code> (<code>17 KB</code> Excel table classes) loads exclusively on <code>post.html</code> via <code>{% block head_extra %}</code>. <code>theme.css</code> handles <code>@media (max-width: 992px)</code> single-scrollbar mobile scrolling and <code>@media print</code> tear-sheet output.</li>
 </ul>
 <h3>6.2 Core Feature Views</h3>
 <ul>
-<li><strong>Front-Page Sign-In Portal (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/frontend.html"><code>frontend.html</code></a>):</strong> Two-column frosted-glass trading portal over <code>stock-exchange.jpg</code> + subtle grid + inline SVG candlestick/equity horizon; left showcase card with 4 feature tiles and MNQ spec strip; right elevated sign-in form with icon inputs, inline password visibility toggle, Remember Me, and Forgot Password link.</li>
+<li><strong>Front-Page Sign-In Portal (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/frontend.html"><code>frontend.html</code></a>):</strong> Two-column frosted-glass trading portal over <code>stock-exchange.jpg</code> + inline SVG candlestick/equity horizon; left showcase card with 4 feature tiles and MNQ spec strip; right elevated sign-in form with password eye toggle, Remember Me, and Forgot Password link.</li>
 <li><strong>Intro (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/intro.html"><code>intro.html</code></a>):</strong> Consolidated MNQ contract specifications strip, verified <code>3×6</code> MNQ ATM bracket math (<code>+10 pt T1 / +20 pt T2</code>), schedule, and mindset reflections.</li>
-<li><strong>Trading Methods (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/methods.html"><code>methods.html</code></a>):</strong> All 5 major sections (<code>01 Chart Architecture</code>, <code>02 Signals &amp; Highlighted Ovals</code>, <code>03 Trade Setups &amp; ATM</code>, <code>04 Trade Style &amp; Risk</code>, <code>05 Weekly121426 16-Trade Audit</code>) plus nested <code>Panel Anatomy</code> and <code>22-Indicator Reference</code> tables use sleek collapsible <code>&lt;details&gt;</code> cards; includes Trader's Quick Read card, annotated <code>key_levels_labeled.png</code> (12 labeled market features), interactive 4-stage Bracket Trade Animation card (<code>Paused</code> default + Play/Pause/Step/Speed controls + full-screen zoom controls), interactive MNQ ATM Position &amp; Risk Calculator, and <code>loading="lazy" decoding="async"</code> across all 20 chart images.</li>
-<li><strong>Weekly Trade Archive (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/trades.html"><code>trades.html</code></a>):</strong> Year/Month/Keyword filter bar, horizontal KPI split (Total Weeks left / Page right), per-week P&amp;L badges, inline 5-day cumulative SVG equity sparklines, and 1-click <code>Charts PDF ↗</code> detach buttons.</li>
-<li><strong>Weekly Trade Report (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html"><code>post.html</code></a>):</strong> Weekly 5-KPI strip, Prev/Next Week navigation, <code>Print Report</code> tear-sheet mode, PDF existence check, CSRF-protected delete modal, and <strong>Direct Day Jump</strong> (<code>?day=YYYY-MM-DD</code> / <code>#day-YYYY-MM-DD</code>) that matches modern ISO headers, long/short month strings, and slash dates across all 185 posts, smoothly scrolls the active container to that exact day, and pulses an amber highlight.</li>
-<li><strong>Zero-Flash Detached PDF Viewer (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html"><code>detach_viewer.html</code></a>):</strong> Downloads <code>/pdf/&lt;weekly_id&gt;</code> once via XHR into an in-memory <code>Blob</code>; renders slides onto an offscreen canvas buffer before atomic swap into <code>#pdfCanvas</code> with a dark <code>#0f172a</code> backdrop and adjacent-slide LRU pre-render cache (0 white flash frames), keyboard arrows/Space/Home/End navigation, thumbnail strip, zoom controls, and 1-click <strong>Native PDF</strong> toggle sharing the same Blob.</li>
-<li><strong>P&amp;L Analytics Dashboard (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html"><code>pnl.html</code></a>):</strong> Defaults to current year (<code>2026</code>) + <code>Daily</code> cumulative equity curve; features 6 KPIs, Win-Streak strip, Chart.js 4 Cumulative Equity Curve, Monthly Net Bar, YoY Trajectory, Day-of-Week Edge (<code>Mon (+Sun)</code> folding Sunday Globex into Monday), Daily P&amp;L Distribution Histogram, Year × Month Heatmap Matrix, TradeZella Mon–Fri Calendar Grid (<code>+Sun</code> badge when Sunday Globex is folded into Monday), Daily Drill-Down table (all day links pass <code>?day=YYYY-MM-DD</code>), and Monthly/Daily CSV export.</li>
-<li><strong>Daily MNQ Chart (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/daily_mnq.html"><code>daily_mnq.html</code></a>):</strong> Live quote hero + Refresh button, 6-KPI strip (Open/Close, Day Range, YHOD/YLOD, 200 EMA status, 14-Day ATR, 52W Range), TradingView <strong>Lightweight Charts v4.2.0</strong> dark candlestick + volume chart with <code>1M/3M/6M/YTD/1Y/2Y</code> range buttons, <strong>~8% right-side bar displacement</strong> (<code>setVisibleLogicalRange</code>), locked single-line 2-row Legend Dock above the canvas (zero text blocking candles, zero hover layout jump), 20/50/200 EMA &amp; YHOD/YLOD toggles, and a collapsible <strong>Recent 20 Daily Sessions</strong> table with <code>?day=YYYY-MM-DD</code> links straight to matching journal reports.</li>
+<li><strong>Trading Methods (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/methods.html"><code>methods.html</code></a>):</strong> All 5 major sections (<code>01</code>–<code>05</code>) plus nested <code>Panel Anatomy</code> and <code>22-Indicator Reference</code> tables use collapsible <code>&lt;details&gt;</code> cards; includes Trader's Quick Read card, annotated <code>key_levels_labeled.png</code> (12 labeled features), interactive 4-stage Bracket Trade Animation (<code>Paused</code> default + Play/Pause/Step/Speed + zoom controls), interactive MNQ ATM Position &amp; Risk Calculator, and <code>loading="lazy" decoding="async"</code> across all 20 chart images.</li>
+<li><strong>Weekly Trade Archive (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/trades.html"><code>trades.html</code></a>):</strong> Year/Month/Keyword filter bar, per-week P&amp;L badges, inline 5-day cumulative SVG equity sparklines, and 1-click <code>Charts PDF ↗</code> detach buttons.</li>
+<li><strong>Weekly Trade Report (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html"><code>post.html</code></a>):</strong> Weekly 5-KPI strip, Prev/Next Week navigation, <code>Print Report</code> tear-sheet mode, PDF existence check, CSRF-protected delete modal, and <strong>Direct Day Jump</strong> (<code>?day=YYYY-MM-DD</code> / <code>#day-YYYY-MM-DD</code>) that matches modern and legacy date headers across all 185 posts, smoothly scrolls to that day, and pulses an amber highlight.</li>
+<li><strong>Zero-Flash Detached PDF Viewer (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html"><code>detach_viewer.html</code></a>):</strong> Downloads <code>/pdf/&lt;weekly_id&gt;</code> once via XHR into an in-memory <code>Blob</code>; renders slides onto an offscreen canvas buffer before atomic swap into <code>#pdfCanvas</code> with a <code>#0f172a</code> backdrop and adjacent-slide LRU pre-render cache (0 white flash frames), keyboard navigation, thumbnail strip, zoom controls, and 1-click <strong>Native PDF</strong> toggle sharing the same Blob.</li>
+<li><strong>P&amp;L Analytics Dashboard (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html"><code>pnl.html</code></a>):</strong> Defaults to the most recent year (<code>2026</code>) + <code>Daily</code> cumulative equity curve; features 6 KPIs, Win-Streak strip, Chart.js 4 Cumulative Equity Curve, Monthly Net Bar, YoY Trajectory, Day-of-Week Edge (<code>Mon (+Sun)</code> folding Sunday Globex into Monday), Daily P&amp;L Distribution Histogram, Year × Month Heatmap Matrix, TradeZella Mon–Fri Calendar Grid (<code>+Sun</code> badge), Daily Drill-Down table (<code>?day=YYYY-MM-DD</code> deep links), and Monthly/Daily CSV export.</li>
+<li><strong>Daily / 15m Multi-Index Futures Chart (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/daily_mnq.html"><code>daily_mnq.html</code></a>):</strong> Hero switcher pills (<strong><code>MNQ · Nasdaq-100</code></strong> | <strong><code>MES · S&amp;P 500</code></strong> | <strong><code>MYM · Dow 30</code></strong>) + live quote + Refresh button, dynamic 6-KPI strip (with symbol-specific ATR dollar conversion), TradingView <strong>Lightweight Charts v4.2.0</strong> dark candlestick + volume chart with <strong><code>Daily | 15m</code></strong> toggle (<code>1M/3M/6M/YTD/1Y/2Y</code> daily ranges and <code>1D/2D/5D/2W/1M</code> 15m ET ranges), <strong>~8% right-side bar displacement</strong> (<code>setVisibleLogicalRange</code>), locked single-line 2-row Legend Dock above the canvas (zero text overlap, zero vertical hover jump), 20/50/200 EMA &amp; YHOD/YLOD toggles, client-side <code>dataCache[symbol|interval]</code>, and a collapsible <strong>Recent 20 Daily Sessions</strong> table with <code>?day=YYYY-MM-DD</code> links straight to matching journal reports.</li>
 </ul>
 <hr />
-<h2>7. Security Architecture Summary</h2>
+<h2>7. Security Architecture &amp; Automated Verification</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -644,12 +662,12 @@ create_app(Config) in flaskblog/__init__.py
 </tr>
 <tr>
 <td align="left"><strong>Password Storage &amp; Roles</strong></td>
-<td align="left">Distinct bcrypt hashes for <code>Admin</code> (<code>id=2</code>) and <code>GuestUser</code> (<code>id=4</code>); unused legacy accounts deleted; strict <code>Admin</code> allowlist on <code>/post/new</code>, <code>/account</code>, <code>/register</code>.</td>
-<td align="left"><code>flaskblog/site.db</code>, <code>users/routes.py</code>, <code>posts/routes.py</code></td>
+<td align="left">Distinct bcrypt hashes for <code>Admin</code> (<code>id=2</code>) and <code>GuestUser</code> (<code>id=4</code>); unused legacy accounts deleted; strict <code>Admin</code> allowlist on <code>/post/new</code>, <code>/account</code>, <code>/register</code>, and <code>/admin/theme</code>.</td>
+<td align="left"><code>flaskblog/site.db</code>, <code>users/routes.py</code>, <code>posts/routes.py</code>, <code>main/routes.py</code></td>
 </tr>
 <tr>
 <td align="left"><strong>CSRF Protection</strong></td>
-<td align="left">Global <code>CSRFProtect(app)</code> active on all forms and <code>POST /post/&lt;id&gt;/delete</code>.</td>
+<td align="left">Global <code>CSRFProtect(app)</code> active on all forms, <code>POST /post/&lt;id&gt;/delete</code>, and <code>POST /admin/theme</code> (<code>X-CSRFToken</code> header).</td>
 <td align="left"><code>flaskblog/__init__.py</code>, templates</td>
 </tr>
 <tr>
@@ -674,14 +692,23 @@ create_app(Config) in flaskblog/__init__.py
 </tr>
 <tr>
 <td align="left"><strong>Input &amp; Upload Bounds</strong></td>
-<td align="left">SQLAlchemy ORM parameterization, <code>urlparse()</code> open-redirect filter on <code>?next=</code>, <code>MAX_CONTENT_LENGTH = 5 MB</code>, generic anti-enumeration <code>/reset_password</code> response.</td>
-<td align="left"><code>config.py</code>, <code>users/routes.py</code>, <code>users/forms.py</code></td>
+<td align="left">SQLAlchemy ORM parameterization, <code>urlparse()</code> open-redirect filter on <code>?next=</code>, <code>normalize_symbol()</code> allowlist, <code>MAX_CONTENT_LENGTH = 5 MB</code>, generic anti-enumeration <code>/reset_password</code> response.</td>
+<td align="left"><code>config.py</code>, <code>users/routes.py</code>, <code>main/mnq_market.py</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Regression Test Suite</strong></td>
+<td align="left">20 stdlib <code>unittest</code> checks covering auth, RBAC, CSRF, rate limiter, HSTS, PDF traversal guard, Admin theme persistence, 21-template CSS token audit, P&amp;L cache, and 3-index Daily/15m API.</td>
+<td align="left"><code>tests/test_auth_security.py</code>, <code>tests/test_routes_and_pnl.py</code></td>
 </tr>
 </tbody>
 </table></div>
+<p>Run the test suite locally from the repository root:</p>
+<pre><code class="powershell">C:\Users\colin\Envs\WebBlog\Scripts\python.exe -W error::UserWarning -m unittest discover -s tests -v
+</code></pre>
+
 <hr />
 <h2>8. PythonAnywhere Production Deployment</h2>
-<p>Production runs on a <strong>Paid PythonAnywhere</strong> plan (<code>evers.pythonanywhere.com</code>), which allows outbound HTTPS requests to Yahoo Finance (<code>MNQ=F</code>):</p>
+<p>Production runs on a <strong>Paid PythonAnywhere</strong> plan (<code>evers.pythonanywhere.com</code>), which allows outbound HTTPS requests to Yahoo Finance (<code>MNQ=F</code>, <code>MES=F</code>, <code>MYM=F</code>):</p>
 <ol>
 <li><strong>WSGI File (<code>/var/www/evers_pythonanywhere_com_wsgi.py</code>):</strong>
    ```python
@@ -697,7 +724,7 @@ create_app(Config) in flaskblog/__init__.py
 2. **Web Tab → Security:** **Force HTTPS** enabled; PythonAnywhere HTTP Basic Auth **Password protection** kept disabled (Flask handles authentication).
 3. **Web Tab → Static Files Routing:**
    -</code>/static/img/<code>→</code>/home/evers/WEBBLOG/flaskblog/static/img/<code>-</code>/static/js/<code>→</code>/home/evers/WEBBLOG/flaskblog/static/js/<code>- *Result:* Large chart PNGs and thumbnails are served directly by PythonAnywhere's static server while</code>/static/pdf/<code>routes through Flask's authentication guard.
-4. **Deployment Workflow:** Develop &amp; test locally → commit &amp; push to GitHub (via</code>git<code>CLI or</code>git_push.py<code>) →</code>git pull<code>on PythonAnywhere Bash console inside</code>/home/evers/WEBBLOG` → click <strong>Reload</strong> on the Web tab.</p>
+4. **Deployment Workflow:** Develop &amp; test locally (</code>unittest discover -s tests -v<code>) → commit &amp; push to GitHub (via</code>git<code>CLI or</code>git_push.py<code>) →</code>git pull<code>on PythonAnywhere Bash console inside</code>/home/evers/WEBBLOG` → click <strong>Reload</strong> on the Web tab.</p>
   </main>
 </div>
 

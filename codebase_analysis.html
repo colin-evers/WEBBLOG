@@ -211,15 +211,15 @@ blockquote p:last-child { margin-bottom: 0; }
   <header class="doc-banner">
     <div class="doc-eyebrow">WEBBLOG &bull; EMINI Futures Technical Documentation</div>
     <h1>WEBBLOG Codebase, Security &amp; Performance Analysis</h1>
-    <p>Deep engineering scorecard, data-flow diagrams, 12 resolved security controls, latency/quota benchmarks, technical debt audit, and modernization roadmap.</p>
+    <p>Deep engineering scorecard, data-flow diagrams, 12 resolved security controls, latency/quota benchmarks, 20-test suite audit, and modernization roadmap.</p>
   </header>
   <main class="doc-body">
     <blockquote>
-<p><strong>Audit Date:</strong> December 22, 2026 &bull; <strong>Companion Architecture Reference:</strong> <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a> &bull; <strong>Scope:</strong> Full Flask application (<code>16</code> Python modules / <code>1,721</code> lines), <code>21</code> Jinja2 templates (<code>8,660</code> lines), SQLite database (<code>site.db</code>), static assets, and PythonAnywhere production configuration.</p>
+<p><strong>Audit Date:</strong> December 22, 2026 &bull; <strong>Companion Architecture Reference:</strong> <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a> &bull; <strong>Scope:</strong> Full Flask application (<code>16</code> Python modules / <code>1,953</code> lines), <code>21</code> Jinja2 templates (<code>9,595</code> lines), <code>20</code> automated unit/security tests (<code>441</code> lines), SQLite database (<code>site.db</code>), static assets, and PythonAnywhere production configuration.</p>
 </blockquote>
 <hr />
 <h2>1. Executive Summary &amp; Engineering Scorecard</h2>
-<p><strong>WEBBLOG</strong> has evolved from a tutorial Flask blog into a production-ready <strong>Micro E-mini Nasdaq-100 (MNQ) Trading Portal</strong> hosting <strong>185 weekly trade logs</strong> (<code>839</code> unique trading days, <code>44</code> months, <code>7,133</code> trades, <code>30,137</code> contracts, <code>+$377,104.58</code> net P&amp;L from May 2023 through December 2026), an interactive <strong>UniRenko Methodology Playbook</strong>, a <strong>Zero-Flash PDF Slide Viewer</strong>, a <strong>P&amp;L Analytics Suite</strong>, and a live <strong>Yahoo Finance Daily MNQ Candlestick Chart</strong>—all with <strong>zero additional Python dependencies</strong> beyond the original 23-package virtualenv.</p>
+<p><strong>WEBBLOG</strong> has evolved from a tutorial Flask blog into a production-ready <strong>Micro E-mini Futures Trading Portal</strong> hosting <strong>185 weekly trade logs</strong> (<code>839</code> unique trading days, <code>44</code> months, <code>7,133</code> trades, <code>30,137</code> contracts, <code>+$377,104.58</code> net P&amp;L from May 2023 through December 2026), an interactive <strong>UniRenko Methodology Playbook</strong>, a <strong>Zero-Flash PDF Slide Viewer</strong>, a <strong>P&amp;L Analytics Suite</strong>, a live <strong>3-Index Daily &amp; 15-Minute Futures Candlestick Chart (<code>MNQ=F</code> | <code>MES=F</code> | <code>MYM=F</code>)</strong>, and an <strong>Admin-controlled global Theme &amp; Style system</strong>—all with <strong>zero additional Python dependencies</strong> beyond the original 23-package virtualenv and backed by a <strong>20-test stdlib <code>unittest</code> suite</strong>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -232,41 +232,42 @@ blockquote p:last-child { margin-bottom: 0; }
 <tr>
 <td align="left"><strong>Application Security</strong></td>
 <td align="left"><strong>Strong (Hardened)</strong></td>
-<td align="left">Per-instance 256-bit <code>SECRET_KEY</code>, distinct <code>Admin</code>/<code>GuestUser</code> bcrypt passwords, unused accounts deleted, global CSRF, spoof-resistant rate limiter, private <code>/pdf/&lt;wkid&gt;</code> serving, HTTP security headers + HSTS (<code>FLASK_HTTPS_ONLY=1</code>), anti-enumeration password reset, 5 MB upload cap.</td>
+<td align="left">Per-instance 256-bit <code>SECRET_KEY</code>, distinct <code>Admin</code>/<code>GuestUser</code> bcrypt passwords, unused accounts deleted, global CSRF (including <code>/post/&lt;id&gt;/delete</code> and <code>/admin/theme</code>), spoof-resistant rate limiter, private <code>/pdf/&lt;wkid&gt;</code> serving, HTTP security headers + HSTS (<code>FLASK_HTTPS_ONLY=1</code>), anti-enumeration password reset, 5 MB upload cap.</td>
 </tr>
 <tr>
 <td align="left"><strong>Backend Performance &amp; Caching</strong></td>
 <td align="left"><strong>Strong</strong></td>
-<td align="left">Atomic disk-backed P&amp;L cache cuts cold restarts from <strong>2,597 ms → 46.6 ms</strong> (<strong>55× speedup</strong>); Daily MNQ Yahoo feed cached 15 min in RAM + disk with 60s refresh cooldown and stale-cache fallback (<code>25 ms</code> cached JSON).</td>
+<td align="left">Atomic disk-backed P&amp;L cache cuts cold restarts from <strong>2,597 ms → 46.6 ms</strong> (<strong>55× speedup</strong>); Yahoo Finance 3-index Daily (15m TTL) and 15-minute intraday (3m TTL) feeds cached independently in RAM + atomic disk JSON with 60s refresh cooldown and graceful stale-cache fallback.</td>
 </tr>
 <tr>
-<td align="left"><strong>Frontend UX &amp; Mobile</strong></td>
+<td align="left"><strong>Frontend UX, Theming &amp; Mobile</strong></td>
 <td align="left"><strong>Strong</strong></td>
-<td align="left">Unified midnight-blue/steel theme across all 21 templates; <code>study.css</code> (36 KB) and global MathJax removed; <code>stylesheet.css</code> (17 KB) scoped to <code>post.html</code>; lazy loading on 20 Methods PNGs; <code>@media (max-width: 992px)</code> mobile single-scrollbar scrolling; direct <code>?day=YYYY-MM-DD</code> jump/highlight into weekly reports.</td>
+<td align="left">All 21 templates unified on <code>:root</code> CSS tokens in <code>theme.css</code> (<code>9</code> real-world portal color schemes × <code>5</code> visual styles, default <code>Compact Pro + Cobalt Fintech</code>) with Admin-only server-side global persistence (<code>instance/site_theme.json</code>) and automatic <code>?v=&lt;mtime&gt;</code> static cache-busting; lazy loading on 20 Methods PNGs; <code>@media (max-width: 992px)</code> mobile scrolling; direct <code>?day=YYYY-MM-DD</code> jump/highlight into weekly reports.</td>
+</tr>
+<tr>
+<td align="left"><strong>Testing &amp; Repo Hygiene</strong></td>
+<td align="left"><strong>Strong</strong></td>
+<td align="left"><code>20/20</code> stdlib <code>unittest</code> security &amp; functional regression tests passing under <code>-W error::UserWarning</code>; <code>18.90 MB</code> of dead static/vendor files completely removed (<code>0</code> unreferenced static assets remain); UTF-8 BOM stripped from <code>requirements.txt</code>.</td>
 </tr>
 <tr>
 <td align="left"><strong>Dependency &amp; Runtime Currency</strong></td>
 <td align="left"><strong>Needs Medium-Term Upgrade</strong></td>
 <td align="left">Pinned to 2019-era stack (<code>Flask 1.1.1</code>, <code>Werkzeug 0.16.0</code>, <code>Jinja2 2.10.3</code>, <code>SQLAlchemy 1.3.10</code>, <code>Pillow 6.2.1</code>). Mitigated today by Admin-only upload/posting allowlists and dual <code>itsdangerous</code> 1.x/2.x compat in <code>models.py</code>.</td>
 </tr>
-<tr>
-<td align="left"><strong>Code Maintainability &amp; Hygiene</strong></td>
-<td align="left"><strong>Good (Moderate Template Size)</strong></td>
-<td align="left">Clean Python blueprint separation (<code>1,721</code> lines total across 16 files); however, <code>methods.html</code> (<code>2,238</code> lines), <code>pnl.html</code> (<code>1,848</code> lines), <code>detach_viewer.html</code> (<code>1,065</code> lines), and <code>daily_mnq.html</code> (<code>1,041</code> lines) bundle substantial inline CSS/JS, and ~<code>2.6 MB</code> of unused legacy static CSS/JS files remain on disk.</td>
-</tr>
 </tbody>
 </table></div>
 <hr />
 <h2>2. Architecture &amp; Data-Flow Diagrams</h2>
-<h3>2.1 Request, Auth &amp; Security Middleware Flow</h3>
+<h3>2.1 Request, Auth, Theme &amp; Security Middleware Flow</h3>
 <div class="mermaid-wrap"><div class="mermaid">
 flowchart TD
     Req[&quot;HTTPS Request (evers.pythonanywhere.com)&quot;] --&gt; PA[&quot;PythonAnywhere Edge (Force HTTPS + Static /img/ &amp; /js/)&quot;]
     PA --&gt; WSGI[&quot;WSGI (FLASK_HTTPS_ONLY=1) -&gt; run.app&quot;]
     WSGI --&gt; Before[&quot;before_request: Block unauthenticated /static/pdf/*&quot;]
-    Before --&gt; CSRF[&quot;Global CSRFProtect + Flask-Login Session&quot;]
+    Before --&gt; Ctx[&quot;context_processor: Inject site_theme &amp; site_style + ?v=mtime URLs&quot;]
+    Ctx --&gt; CSRF[&quot;Global CSRFProtect + Flask-Login Session&quot;]
     CSRF --&gt; BP_U[&quot;users Blueprint (Rate-Limited /, /login, /reset_password; Admin-Only /account, /register)&quot;]
-    CSRF --&gt; BP_M[&quot;main Blueprint (@auth_required: /intro, /methods, /trades, /pnl*, /daily-mnq*, /about)&quot;]
+    CSRF --&gt; BP_M[&quot;main Blueprint (@auth_required: /intro, /methods, /trades, /pnl*, /daily-mnq*, /about; Admin-Only POST /admin/theme)&quot;]
     CSRF --&gt; BP_P[&quot;posts Blueprint (@auth_required: /post/&lt;id&gt;, /pdf/&lt;wkid&gt;, /*_viewer; Admin-Only /post/new)&quot;]
     BP_U &amp; BP_M &amp; BP_P --&gt; After[&quot;after_request: nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy, HSTS&quot;]
     After --&gt; Resp[&quot;HTTP Response&quot;]
@@ -283,10 +284,10 @@ flowchart LR
         D1 -- No --&gt; Parse[&quot;Stdlib HTMLParser over 185 Posts (~2.6s)&quot;] --&gt; Atomic1[&quot;Atomic Write (mkstemp + os.replace)&quot;] --&gt; P_OUT
     end
 
-    subgraph MNQ[&quot;Daily MNQ Engine (mnq_market.py)&quot;]
-        M1{&quot;RAM / instance/mnq_daily_cache.json &lt; 15m?&quot;}
-        M1 -- Yes (~25ms) --&gt; M_OUT[&quot;502 Bars + EMA 20/50/200 + ATR14 + YHOD/YLOD&quot;]
-        M1 -- No --&gt; YF[&quot;Yahoo Finance HTTPS MNQ=F (2y daily)&quot;]
+    subgraph MKT[&quot;3-Index Market Engine (mnq_market.py)&quot;]
+        SYM[&quot;normalize_symbol: MNQ=F | MES=F | MYM=F&quot;] --&gt; M1{&quot;RAM / instance/{sym}_{1d,15m}_cache.json Fresh?&quot;}
+        M1 -- Yes (~25ms) --&gt; M_OUT[&quot;Daily (2y) or 15m (1mo ET) + EMA 20/50/200 + ATR14 + YHOD/YLOD&quot;]
+        M1 -- No --&gt; YF[&quot;Yahoo Finance HTTPS API (15m Daily TTL / 3m 15m TTL)&quot;]
         YF -- Success --&gt; Atomic2[&quot;Atomic Disk Cache Write&quot;] --&gt; M_OUT
         YF -- Error --&gt; Stale[&quot;Graceful Stale Cache Fallback + Banner&quot;] --&gt; M_OUT
     end
@@ -296,7 +297,7 @@ flowchart LR
 <div class="mermaid-wrap"><div class="mermaid">
 flowchart LR
     PNL[&quot;/pnl TradeZella Calendar &amp; Daily Table&quot;] -- &quot;/post/&lt;id&gt;?day=YYYY-MM-DD&quot; --&gt; POST[&quot;/post/&lt;id&gt; (post.html)&quot;]
-    MNQ[&quot;/daily-mnq Recent 20 Sessions&quot;] -- &quot;/post/&lt;id&gt;?day=YYYY-MM-DD&quot; --&gt; POST
+    MNQ[&quot;/daily-mnq (MNQ/MES/MYM) Recent 20 Sessions&quot;] -- &quot;/post/&lt;id&gt;?day=YYYY-MM-DD&quot; --&gt; POST
     TRADES[&quot;/trades Filtered Archive&quot;] -- &quot;1-click Charts PDF&quot; --&gt; DETACH[&quot;/detach_viewer/&lt;wkid&gt;&quot;]
     POST -- &quot;Auto-Scroll + Amber Pulse Highlight&quot; --&gt; DAY[&quot;Exact Trading Day Table/Header&quot;]
     POST -- &quot;View Trades (PDF Charts)&quot; --&gt; DETACH
@@ -347,9 +348,9 @@ flowchart LR
 </tr>
 <tr>
 <td align="left">5</td>
-<td align="left"><strong>Missing Global CSRF &amp; Unprotected <code>POST /delete</code></strong></td>
-<td align="left">Enabled <code>CSRFProtect(app)</code> globally and added <code>csrf_token()</code> hidden field to <code>post.html</code> delete modal.</td>
-<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py"><code>__init__.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html"><code>post.html</code></a></td>
+<td align="left"><strong>Missing Global CSRF &amp; Unprotected <code>POST</code> Mutations</strong></td>
+<td align="left">Enabled <code>CSRFProtect(app)</code> globally, added <code>csrf_token()</code> hidden field to <code>post.html</code> delete modal, and required <code>X-CSRFToken</code> on <code>POST /admin/theme</code>.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py"><code>__init__.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html"><code>post.html</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/layout.html"><code>layout.html</code></a></td>
 <td align="left"><strong>Resolved</strong></td>
 </tr>
 <tr>
@@ -361,9 +362,9 @@ flowchart LR
 </tr>
 <tr>
 <td align="left">7</td>
-<td align="left"><strong>Permissive Denylist on Write Routes &amp; Stored XSS Surface</strong></td>
-<td align="left">Switched <code>/post/new</code>, <code>/account</code>, and <code>/register</code> to strict <code>current_user.username == "Admin"</code> allowlist and locked <code>Admin</code> username against accidental rename in <code>/account</code>.</td>
-<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py"><code>posts/routes.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py"><code>users/routes.py</code></a></td>
+<td align="left"><strong>Permissive Denylist on Write/Admin Routes</strong></td>
+<td align="left">Enforced strict <code>current_user.username == "Admin"</code> allowlist on <code>/post/new</code>, <code>/account</code>, <code>/register</code>, and <code>/admin/theme</code>; locked <code>Admin</code> username against accidental rename in <code>/account</code>.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py"><code>posts/routes.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py"><code>users/routes.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/main/routes.py"><code>main/routes.py</code></a></td>
 <td align="left"><strong>Resolved</strong></td>
 </tr>
 <tr>
@@ -389,9 +390,9 @@ flowchart LR
 </tr>
 <tr>
 <td align="left">11</td>
-<td align="left"><strong>Dummy SMTP Credentials &amp; Unused Path Variables</strong></td>
-<td align="left">Removed hardcoded Gmail fallback credentials from <code>config.py</code> and unused <code>rp</code>/<code>ip</code> path kwargs from <code>/about</code>.</td>
-<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py"><code>config.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/main/routes.py"><code>main/routes.py</code></a></td>
+<td align="left"><strong>Dummy SMTP Credentials &amp; Query-Param Injection</strong></td>
+<td align="left">Removed hardcoded Gmail fallback credentials from <code>config.py</code>; enforced strict <code>SUPPORTED_SYMBOLS</code> allowlist (<code>normalize_symbol()</code>) on <code>/daily-mnq/data?symbol=</code>.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py"><code>config.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/main/mnq_market.py"><code>main/mnq_market.py</code></a></td>
 <td align="left"><strong>Resolved</strong></td>
 </tr>
 <tr>
@@ -405,7 +406,7 @@ flowchart LR
 </table></div>
 <h3>3.2 Remaining Residual Risks &amp; Honest Caveats</h3>
 <div class="callout callout-warning"><div class="callout-title">WARNING</div><p><strong>1. Outdated 2019-Era Pinned Python Dependencies (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/requirements.txt"><code>requirements.txt</code></a>)</strong>
-The virtualenv currently runs <code>Flask 1.1.1</code>, <code>Werkzeug 0.16.0</code>, <code>Jinja2 2.10.3</code>, <code>SQLAlchemy 1.3.10</code>, and <code>Pillow 6.2.1</code>. These versions have historical CVEs (notably Pillow image-decoder vulnerabilities). Immediate exploitability is low because image uploads (<code>/account</code>) and HTML posting (<code>/post/new</code>) are strictly restricted to authenticated <code>Admin</code>, and <code>models.py</code> is already forward-compatible with <code>itsdangerous 2.x</code>—but upgrading to Python 3.11+ and Flask 3.x / SQLAlchemy 2.x / Pillow 10+ on a fresh PythonAnywhere virtualenv is the #1 medium-term security upgrade.</p></div>
+The virtualenv currently runs <code>Flask 1.1.1</code>, <code>Werkzeug 0.16.0</code>, <code>Jinja2 2.10.3</code>, <code>SQLAlchemy 1.3.10</code>, and <code>Pillow 6.2.1</code>. These versions have historical CVEs (notably Pillow image-decoder vulnerabilities). Immediate exploitability is low because image uploads (<code>/account</code>) and HTML posting (<code>/post/new</code>) are strictly restricted to authenticated <code>Admin</code>, and <code>models.py</code> is already forward-compatible with <code>itsdangerous 2.x</code>—but upgrading to Python 3.11+ and Flask 3.x / SQLAlchemy 2.x / Pillow 10+ on a fresh PythonAnywhere virtualenv remains the #1 medium-term security upgrade.</p></div>
 
 <div class="callout callout-note"><div class="callout-title">NOTE</div><p><strong>2. Intentional <code>{{ post.content|safe }}</code> Rendering (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html#L371"><code>post.html</code></a>)</strong>
 Weekly posts store raw HTML trade tables exported from Excel/reporting scripts, requiring Jinja's <code>|safe</code> filter. Because <code>/post/new</code>, <code>/post/&lt;id&gt;/update</code>, and <code>/post/&lt;id&gt;/delete</code> are restricted strictly to <code>Admin</code>, the trust boundary is properly contained—never grant posting rights to untrusted users without adding an HTML sanitizer (<code>bleach</code>/<code>nh3</code>).</p></div>
@@ -439,23 +440,23 @@ Standard hardening headers are in place, while a strict <code>Content-Security-P
 <td align="left"><strong>Warm P&amp;L Analytics Load</strong></td>
 <td align="left"><code>&lt; 1 ms</code> (RAM cache)</td>
 <td align="left"><strong><code>&lt; 1 ms</code></strong> (RAM cache)</td>
-<td align="left">Unchanged; auto-invalidates on any <code>Post</code> insert/update/delete</td>
+<td align="left">Auto-invalidates on any <code>Post</code> insert/update/delete</td>
 </tr>
 <tr>
-<td align="left"><strong>Daily MNQ JSON (<code>/daily-mnq/data</code>)</strong></td>
+<td align="left"><strong>3-Index Market JSON (<code>/daily-mnq/data</code>)</strong></td>
 <td align="left">N/A (new feature)</td>
 <td align="left"><strong><code>~25 ms</code></strong> cached (<code>~2.8 s</code> cold Yahoo fetch)</td>
-<td align="left">15-min RAM + disk cache (<code>instance/mnq_daily_cache.json</code>) + 60s refresh throttle</td>
+<td align="left">Per-symbol RAM + atomic disk cache (<code>15m</code> Daily / <code>3m</code> 15m TTL) + client <code>dataCache</code> + 60s refresh throttle</td>
 </tr>
 <tr>
 <td align="left"><strong>Global Page CSS/JS Overhead</strong></td>
 <td align="left"><code>study.css</code> (<code>36.1 KB</code>) + <code>stylesheet.css</code> (<code>17.0 KB</code>) + MathJax 2.7.0 CDN on every page</td>
-<td align="left"><strong>Saved <code>53.1 KB</code> local CSS + external MathJax boot</strong> on 19 of 20 pages</td>
-<td align="left">Retired <code>study.css</code> (migrated <code>.hero-header</code> into <code>theme.css</code>), removed MathJax, scoped <code>stylesheet.css</code> exclusively to <code>post.html</code></td>
+<td align="left"><strong>Saved <code>53.1 KB</code> CSS + external MathJax boot</strong> on 19 of 20 pages; <code>?v=&lt;mtime&gt;</code> cache-busting</td>
+<td align="left">Deleted <code>study.css</code>, removed MathJax, scoped <code>stylesheet.css</code> exclusively to <code>post.html</code></td>
 </tr>
 <tr>
 <td align="left"><strong>Methods Page Image Fetch (<code>/methods</code>)</strong></td>
-<td align="left">Eager fetch of all 20 PNGs (<code>25.7 MB</code>) on page load</td>
+<td align="left">Eager fetch of all 20 PNGs (<code>24.1 MB</code>) on page load</td>
 <td align="left"><strong>Lazy-loaded on demand</strong> (<code>loading="lazy" decoding="async"</code>) + all 5 sections collapsed by default</td>
 <td align="left">Eliminates initial bandwidth burst without altering PNG quality</td>
 </tr>
@@ -468,7 +469,7 @@ Standard hardening headers are in place, while a strict <code>Content-Security-P
 </tbody>
 </table></div>
 <h3>4.2 Disk Storage &amp; Quota Footprint</h3>
-<p>PythonAnywhere currently shows <strong><code>12.2 GB / 15.0 GB</code> (81% quota used)</strong>, driven primarily by the raw PDF archive:</p>
+<p>PythonAnywhere currently shows <strong><code>~81%</code> quota used (<code>12.2 GB / 15.0 GB</code>)</strong>, driven primarily by the raw PDF archive (<code>18.90 MB</code> of dead legacy static assets have been removed from Git):</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -485,7 +486,7 @@ Standard hardening headers are in place, while a strict <code>Content-Security-P
 <td align="left"><code>125</code> files</td>
 <td align="left"><strong><code>7,946.67 MB</code> (7.95 GB)</strong></td>
 <td align="left">No (<code>.gitignore</code>)</td>
-<td align="left">High-resolution trade chart PDFs (~64 MB avg); largest driver of PythonAnywhere disk quota.</td>
+<td align="left">High-resolution trade chart PDFs (~64 MB avg); primary driver of PythonAnywhere disk quota.</td>
 </tr>
 <tr>
 <td align="left"><code>flaskblog/static/img/BlogPics/</code></td>
@@ -496,8 +497,8 @@ Standard hardening headers are in place, while a strict <code>Content-Security-P
 </tr>
 <tr>
 <td align="left"><code>flaskblog/static/img/MethodsV2/</code></td>
-<td align="left"><code>21</code> files</td>
-<td align="left"><code>25.69 MB</code></td>
+<td align="left"><code>20</code> files</td>
+<td align="left"><code>24.09 MB</code></td>
 <td align="left">Yes</td>
 <td align="left">Full-resolution UniRenko screenshots &amp; labeled diagrams (lazy-loaded).</td>
 </tr>
@@ -509,35 +510,46 @@ Standard hardening headers are in place, while a strict <code>Content-Security-P
 <td align="left">SQLite DB containing 185 weekly HTML trade ledgers + 2 users.</td>
 </tr>
 <tr>
-<td align="left"><code>flaskblog/static/js/</code> (unused legacy)</td>
-<td align="left"><code>6</code> files</td>
-<td align="left"><code>2.46 MB</code></td>
+<td align="left"><code>flaskblog/static/js/</code></td>
+<td align="left"><code>1</code> file</td>
+<td align="left"><code>&lt; 0.01 MB</code></td>
 <td align="left">Yes</td>
-<td align="left">Legacy <code>pdf.js</code> (<code>756 KB</code>), <code>pdf.worker.js</code> (<code>1.71 MB</code>), <code>jquery.min.js</code>, <code>outofview.js</code>, <code>picturefill.min.js</code>, <code>tether.min.js</code>—none loaded by templates.</td>
+<td align="left"><code>modalpics.js</code> only (all dead vendor JS/sourcemaps removed).</td>
+</tr>
+<tr>
+<td align="left"><code>flaskblog/static/profile_pics/</code></td>
+<td align="left"><code>2</code> files</td>
+<td align="left"><code>0.01 MB</code></td>
+<td align="left">Yes</td>
+<td align="left">Active user avatars only.</td>
 </tr>
 </tbody>
 </table></div>
 <hr />
-<h2>5. Codebase Complexity, Technical Debt &amp; Hygiene Audit</h2>
+<h2>5. Codebase Complexity, Automated Testing &amp; Hygiene Audit</h2>
 <h3>5.1 Module Size &amp; Complexity Inventory</h3>
 <ul>
-<li><strong>Backend Python (<code>1,721</code> lines across 16 files in <code>flaskblog/</code> + <code>38</code> lines in <code>run.py</code>):</strong> Clean, modular, easy to navigate. Largest files are <code>pnl_analytics.py</code> (<code>560</code> lines), <code>mnq_market.py</code> (<code>278</code> lines), <code>users/routes.py</code> (<code>216</code> lines), <code>posts/routes.py</code> (<code>160</code> lines), and <code>main/routes.py</code> (<code>152</code> lines).</li>
-<li><strong>Templates (<code>8,660</code> lines across 21 HTML files):</strong> Four feature-rich pages account for <code>71%</code> of total template volume:</li>
+<li><strong>Backend Python (<code>1,953</code> lines across 16 files in <code>flaskblog/</code> + <code>38</code> lines in <code>run.py</code>):</strong> Clean, modular blueprint architecture. Largest modules: <code>pnl_analytics.py</code> (<code>560</code> lines), <code>mnq_market.py</code> (<code>458</code> lines), <code>users/routes.py</code> (<code>216</code> lines), <code>main/routes.py</code> (<code>176</code> lines), <code>posts/routes.py</code> (<code>160</code> lines), and <code>__init__.py</code> (<code>150</code> lines).</li>
+<li><strong>Templates (<code>9,595</code> lines across 21 HTML files):</strong> Four rich interactive workspaces account for <code>68%</code> of template lines:</li>
 <li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/methods.html"><code>methods.html</code></a> — <code>2,238</code> lines</li>
-<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html"><code>pnl.html</code></a> — <code>1,848</code> lines</li>
-<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html"><code>detach_viewer.html</code></a> — <code>1,065</code> lines</li>
-<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/daily_mnq.html"><code>daily_mnq.html</code></a> — <code>1,041</code> lines</li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html"><code>pnl.html</code></a> — <code>1,871</code> lines</li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/daily_mnq.html"><code>daily_mnq.html</code></a> — <code>1,304</code> lines</li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html"><code>detach_viewer.html</code></a> — <code>1,066</code> lines</li>
+<li><strong>Master Stylesheet:</strong> <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/static/theme.css"><code>theme.css</code></a> (<code>1,353</code> lines) centralizes all 9 color schemes, 5 visual styles, mobile responsive overrides, and print tear-sheet rules.</li>
+<li><strong>Automated Regression Suite (<code>tests/</code>, <code>441</code> lines, <code>20/20</code> passing under <code>-W error::UserWarning</code>):</strong></li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/tests/test_auth_security.py"><code>tests/test_auth_security.py</code></a> (<code>12</code> tests): unauthenticated redirects, RBAC (<code>GuestUser</code> vs <code>Admin</code>), CSRF on delete, security headers + HSTS, rate limiter XFF spoofing defense, anti-enumeration reset, reset token round-trip, authenticated PDF + path traversal guard, expected DB accounts, <code>SECRET_KEY</code> &amp; config hardening, Admin-only theme switcher &amp; global persistence.</li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/tests/test_routes_and_pnl.py"><code>tests/test_routes_and_pnl.py</code></a> (<code>8</code> tests): frontpage &amp; 404, authenticated route asset scoping, Methods collapsible cards &amp; lazy images, P&amp;L data + disk cache, Daily MNQ &amp; 3-index symbol normalization (<code>MNQ=F</code>/<code>MES=F</code>/<code>MYM=F</code>/invalid fallback), 15m intraday endpoint + YHOD/YLOD attachment, authenticated PDF viewers, and all-21-template CSS token conformity.</li>
 </ul>
-<h3>5.2 Identified Technical Debt (Low-Risk Cleanup Candidates)</h3>
+<h3>5.2 Recently Completed Hygiene Wins</h3>
+<ul>
+<li>Removed <strong><code>18.90 MB</code></strong> of verified dead static/legacy files (<code>videoplayback2.mp4</code>, <code>study.css</code>, <code>login.css</code>, legacy <code>static/js/pdf*.js*</code>, <code>jquery.min.js</code>, <code>tether.min.js</code>, <code>picturefill.min.js</code>, <code>outofview.js</code>, <code>img/SetUps/*</code>, <code>img/roc0038.jpg</code>, unused <code>MethodsV2/trade03_shakeout_absorption.png</code>, unused profile pic, <code>requirements2.txt</code>, <code>append.ps1</code>). Zero unreferenced static files remain.</li>
+<li>Stripped UTF-8 BOM from <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/requirements.txt"><code>requirements.txt</code></a>.</li>
+<li>Promoted verification checks into the persistent <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/tests/"><code>tests/</code></a> unittest suite.</li>
+</ul>
+<h3>5.3 Remaining Technical Debt</h3>
 <ol>
-<li><strong>Unused Legacy Static Files Still on Disk (~<code>10.4 MB</code>):</strong>
-   - <code>flaskblog/static/study.css</code> (<code>36 KB</code>) and <code>flaskblog/static/login.css</code> (<code>2.7 KB</code>) — no longer referenced by any template.
-   - <code>flaskblog/static/js/pdf.js</code> (<code>756 KB</code>), <code>pdf.worker.js</code> (<code>1.71 MB</code>), <code>jquery.min.js</code> (<code>87 KB</code>), <code>tether.min.js</code> (<code>25 KB</code>), <code>picturefill.min.js</code> (<code>12 KB</code>), <code>outofview.js</code> (<code>2.8 KB</code>) — superseded by CDN PDF.js 3.11 and Bootstrap 4 CDN.
-   - <code>flaskblog/static/videoplayback2.mp4</code> (<code>7.9 MB</code> on PythonAnywhere) and root <code>requirements2.txt</code> / <code>append.ps1</code> — unreferenced legacy artifacts.</li>
-<li><strong>UTF-8 BOM in <code>requirements.txt</code>:</strong> Line 1 of <code>requirements.txt</code> starts with a UTF-8 byte order mark (<code>\ufeffbcrypt==3.1.7</code>), which can occasionally cause <code>pip install -r requirements.txt</code> errors on strict Linux shells unless re-saved as plain UTF-8 (without BOM).</li>
-<li><strong>Inline CSS/JS in Large Templates:</strong> Extracting the <code>&lt;style&gt;</code> and <code>&lt;script&gt;</code> blocks from <code>pnl.html</code>, <code>daily_mnq.html</code>, <code>detach_viewer.html</code>, and <code>methods.html</code> into dedicated <code>static/css/</code> and <code>static/js/</code> modules would improve browser caching across reloads and enable a strict Content-Security-Policy header.</li>
-<li><strong>No Persistent <code>tests/</code> Directory:</strong> Verification scripts were run thoroughly during development in scratch folders (passing <code>-W error::UserWarning</code> + live desktop/mobile headless Chrome suites), but formalizing a small <code>tests/</code> suite in the repo would guard future edits automatically.</li>
-<li><strong>SQLite Binary Tracked in Git (<code>site.db</code>):</strong> Works cleanly for a single-author journal, though care is required never to edit posts directly on PythonAnywhere while also editing <code>site.db</code> locally (always treat local <code>site.db</code> as the single source of truth before pushing).</li>
+<li><strong>Inline CSS/JS in Large Templates:</strong> Extracting the <code>&lt;style&gt;</code> and <code>&lt;script&gt;</code> blocks from <code>pnl.html</code>, <code>daily_mnq.html</code>, <code>detach_viewer.html</code>, and <code>methods.html</code> into dedicated static modules would enable browser caching across reloads and make a strict <code>Content-Security-Policy</code> header feasible.</li>
+<li><strong>SQLite Binary Tracked in Git (<code>site.db</code>):</strong> Works cleanly for a single-author journal, provided local <code>site.db</code> is always treated as the single source of truth (never edit posts directly on PythonAnywhere while also editing <code>site.db</code> locally).</li>
 </ol>
 <hr />
 <h2>6. Prioritized Next-Horizon Roadmap</h2>
@@ -552,28 +564,22 @@ Standard hardening headers are in place, while a strict <code>Content-Security-P
 </thead>
 <tbody>
 <tr>
-<td align="left"><strong>P1 (Quick Win)</strong></td>
-<td align="left">Re-save <code>requirements.txt</code> as UTF-8 without BOM; archive/delete unused legacy static files (<code>study.css</code>, <code>login.css</code>, old <code>static/js/pdf*.js</code>, <code>requirements2.txt</code>, <code>append.ps1</code>).</td>
-<td align="left">~10 min</td>
-<td align="left">Cleaner repo, ~<code>2.5 MB</code> smaller Git checkout, reliable <code>pip install -r</code>.</td>
-</tr>
-<tr>
-<td align="left"><strong>P2 (Quota Hygiene)</strong></td>
-<td align="left">Monitor PythonAnywhere <code>15 GB</code> disk quota (currently <code>81%</code> / <code>12.2 GB</code> used); archive oldest 2023 PDFs off-server or expand quota before adding another ~45 weeks of PDFs.</td>
+<td align="left"><strong>P1 (Quota Hygiene)</strong></td>
+<td align="left">Monitor PythonAnywhere <code>15 GB</code> disk quota (currently <code>~81%</code> / <code>12.2 GB</code> used); archive oldest 2023 PDFs off-server or expand quota before adding another ~45 weeks of PDFs.</td>
 <td align="left">Ongoing</td>
 <td align="left">Prevents sudden PythonAnywhere disk-full errors during <code>git pull</code> or cache writes.</td>
 </tr>
 <tr>
-<td align="left"><strong>P3 (Medium Term)</strong></td>
-<td align="left">Build a fresh Python 3.11+ virtualenv on PythonAnywhere with <strong>Flask 3.x, Werkzeug 3.x, SQLAlchemy 2.x, Flask-Login 0.6+, Pillow 10+</strong> (note <code>models.py</code> already supports <code>itsdangerous 2.x</code>!).</td>
+<td align="left"><strong>P2 (Medium Term)</strong></td>
+<td align="left">Build a fresh Python 3.11+ virtualenv on PythonAnywhere with <strong>Flask 3.x, Werkzeug 3.x, SQLAlchemy 2.x, Flask-Login 0.6+, Pillow 10+</strong> (<code>models.py</code> already supports <code>itsdangerous 2.x</code>, and <code>tests/</code> will verify the migration automatically).</td>
 <td align="left">1–2 hrs</td>
 <td align="left">Eliminates all 2019-era dependency CVEs and secures multi-year PythonAnywhere runtime support.</td>
 </tr>
 <tr>
-<td align="left"><strong>P4 (Polish)</strong></td>
-<td align="left">Extract inline JS/CSS from <code>pnl.html</code> / <code>daily_mnq.html</code> / <code>methods.html</code> into static assets, add a strict <code>Content-Security-Policy</code> header, and promote the scratch verification scripts into a <code>tests/</code> suite.</td>
+<td align="left"><strong>P3 (Polish &amp; CSP)</strong></td>
+<td align="left">Extract inline JS/CSS from <code>pnl.html</code>, <code>daily_mnq.html</code>, <code>detach_viewer.html</code>, and <code>methods.html</code> into static assets and enforce a strict <code>Content-Security-Policy</code> header.</td>
 <td align="left">2–3 hrs</td>
-<td align="left">Browser-cached JS/CSS, defense-in-depth CSP against XSS, one-command regression testing.</td>
+<td align="left">Browser-cached JS/CSS and defense-in-depth CSP against XSS.</td>
 </tr>
 </tbody>
 </table></div>
