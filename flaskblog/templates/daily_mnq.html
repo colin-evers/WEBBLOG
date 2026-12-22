@@ -87,6 +87,36 @@
   .mnq-v2 .mq-refresh-btn:hover { background: rgba(255, 255, 255, 0.26); }
   .mnq-v2 .mq-refresh-btn:disabled { opacity: 0.6; cursor: wait; }
 
+  /* 3-Index Quick Switcher Pills (MNQ / MES / MYM) inside Hero */
+  .mnq-v2 .mq-sym-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 9px;
+  }
+  .mnq-v2 .mq-sym-btn {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 5px;
+    padding: 4px 11px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .mnq-v2 .mq-sym-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+  .mnq-v2 .mq-sym-btn.active {
+    background: #ffffff;
+    color: var(--wb-brand);
+    border-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+
   /* Alert Banner */
   .mnq-v2 .mq-alert {
     padding: 10px 14px;
@@ -407,12 +437,17 @@
     <!-- Hero Banner -->
     <div class="mq-hero">
       <div>
-        <div class="mq-eyebrow">CME Globex &bull; Yahoo Finance Daily Feed &bull; MNQ=F</div>
-        <h1>Daily MNQ Chart</h1>
+        <div class="mq-eyebrow" id="mqHeroEyebrow">CME Globex &bull; Yahoo Finance Feed &bull; MNQ=F</div>
+        <h1 id="mqHeroTitle">Daily MNQ Chart</h1>
         <p class="mq-sub" id="mqHeroSub">
           Micro E-mini Nasdaq-100 Continuous Futures ($2.00 / pt) &bull;
           {% if summary.last_date %}Latest Bar: <strong>{{ summary.last_date }}</strong> ({{ summary.bar_count }} daily sessions){% else %}Daily OHLCV{% endif %}
         </p>
+        <div class="mq-sym-tabs" id="mqSymbolGroup" role="tablist" aria-label="Futures Index Switcher">
+          <button type="button" class="mq-sym-btn active" data-symbol="MNQ=F">MNQ &middot; Nasdaq-100</button>
+          <button type="button" class="mq-sym-btn" data-symbol="MES=F">MES &middot; S&amp;P 500</button>
+          <button type="button" class="mq-sym-btn" data-symbol="MYM=F">MYM &middot; Dow 30</button>
+        </div>
       </div>
       <div class="mq-quote-box">
         <div>
@@ -603,9 +638,9 @@
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 (function() {
-  var dailyData = {{ market_data | tojson }};
-  var intraday15mData = null;
-  var marketData = dailyData;
+  var initialDaily = {{ market_data | tojson }};
+  var dataCache = { 'MNQ=F|1d': initialDaily };
+  var marketData = initialDaily;
   var journalDays = {{ journal_days | tojson }};
 
   var journalMap = {};
@@ -613,10 +648,17 @@
     journalMap[d.date] = d;
   });
 
+  var currentSymbol = 'MNQ=F';
   var currentInterval = '1d';
   var currentRange = '6M';
   var currentRange15m = '2D';
   var chartResizeObs = null;
+
+  var SYMBOL_META = {
+    'MNQ=F': { label: 'MNQ', name: 'Micro E-mini Nasdaq-100 Continuous Futures', exchange: 'CME Globex', ptVal: 2.0 },
+    'MES=F': { label: 'MES', name: 'Micro E-mini S&P 500 Continuous Futures', exchange: 'CME Globex', ptVal: 5.0 },
+    'MYM=F': { label: 'MYM', name: 'Micro E-mini Dow Jones Continuous Futures', exchange: 'CBOT Globex', ptVal: 0.5 }
+  };
 
   var etDateTimeFmt = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
@@ -763,6 +805,12 @@
     }
     if (summary.last_price === undefined) return;
 
+    var sym = summary.symbol || currentSymbol;
+    var meta = SYMBOL_META[sym] || SYMBOL_META['MNQ=F'];
+    var ptVal = summary.point_value !== undefined ? summary.point_value : meta.ptVal;
+
+    document.getElementById('mqHeroEyebrow').innerHTML = meta.exchange + ' &bull; Yahoo Finance Feed &bull; ' + sym;
+    document.getElementById('mqHeroTitle').textContent = 'Daily ' + meta.label + ' Chart';
     document.getElementById('mqHeroPrice').textContent = fmtNum(summary.last_price, 2);
     var chgEl = document.getElementById('mqHeroChg');
     var sign = summary.change_pts >= 0 ? '+' : '';
@@ -770,7 +818,7 @@
     chgEl.className = 'mq-chg ' + (summary.change_pts >= 0 ? 'pos' : 'neg');
 
     document.getElementById('mqHeroSub').innerHTML =
-      'Micro E-mini Nasdaq-100 Continuous Futures ($2.00 / pt) &bull; Latest Bar: <strong>'
+      meta.name + ' ($' + fmtNum(ptVal, 2) + ' / pt) &bull; Latest Bar: <strong>'
       + summary.last_date + '</strong> (' + summary.bar_count + ' daily sessions)';
 
     document.getElementById('kpiOpenClose').textContent = fmtNum(summary.open, 2);
@@ -788,11 +836,11 @@
     }
     if (summary.atr14 !== null && summary.atr14 !== undefined) {
       document.getElementById('kpiAtr').textContent = fmtNum(summary.atr14, 2) + ' pts';
-      document.getElementById('kpiAtrSub').textContent = '$' + fmtNum(summary.atr14 * 2, 0) + '/ct • $' + fmtNum(summary.atr14 * 36, 0) + ' (18 cts)';
+      document.getElementById('kpiAtrSub').textContent = '$' + fmtNum(summary.atr14 * ptVal, 0) + '/ct • $' + fmtNum(summary.atr14 * ptVal * 18, 0) + ' (18 cts)';
     }
     document.getElementById('kpi52w').textContent = (summary.dist_52w_hi_pct >= 0 ? '+' : '') + fmtNum(summary.dist_52w_hi_pct, 2) + '% vs Hi';
     document.getElementById('kpi52wSub').textContent = fmtNum(summary.lo_52w, 0) + ' - ' + fmtNum(summary.hi_52w, 0);
-    document.getElementById('mqFeedTimestamp').innerHTML = 'Source: Yahoo Finance (<code>MNQ=F</code>) &bull; Cached ' + (summary.fetched_utc || '');
+    document.getElementById('mqFeedTimestamp').innerHTML = 'Source: Yahoo Finance (<code>' + sym + '</code>) &bull; Cached ' + (summary.fetched_utc || '');
   }
 
   function renderSessionsTable(bars) {
@@ -926,8 +974,9 @@
       renderSessionsTable(data.bars);
     } else if (data.summary) {
       var tsEl = document.getElementById('mqFeedTimestamp');
+      var symCode = data.summary.symbol || currentSymbol;
       if (tsEl) {
-        tsEl.innerHTML = 'Source: Yahoo Finance (<code>MNQ=F</code> 15m, ET) &bull; ' + (data.summary.bar_count || 0) + ' bars &bull; Cached ' + (data.summary.fetched_utc || '');
+        tsEl.innerHTML = 'Source: Yahoo Finance (<code>' + symCode + '</code> 15m, ET) &bull; ' + (data.summary.bar_count || 0) + ' bars &bull; Cached ' + (data.summary.fetched_utc || '');
       }
       if (data.summary.error) {
         document.getElementById('mqAlertText').textContent = data.summary.error;
@@ -1091,50 +1140,97 @@
     hydrateChartData(marketData);
   }
 
+  function updateChartTitle() {
+    var titleEl = document.getElementById('mqChartTitle');
+    if (!titleEl) return;
+    titleEl.textContent = currentInterval === '15m'
+      ? (currentSymbol + ' 15-Minute Intraday Candlesticks (ET)')
+      : (currentSymbol + ' Daily Candlesticks & Moving Averages');
+  }
+
+  function fetchFeed(sym, iv, forceRefresh) {
+    var key = sym + '|' + iv;
+    if (!forceRefresh && dataCache[key] && dataCache[key].bars && dataCache[key].bars.length) {
+      return Promise.resolve(dataCache[key]);
+    }
+    var url = '/daily-mnq/data?symbol=' + encodeURIComponent(sym) + '&interval=' + encodeURIComponent(iv) + (forceRefresh ? '&refresh=1' : '');
+    return fetch(url, { credentials: 'same-origin' })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d && d.journal_days) {
+          journalMap = {};
+          d.journal_days.forEach(function(item) { journalMap[item.date] = item; });
+        }
+        if (d && d.bars && d.bars.length) {
+          dataCache[key] = d;
+        }
+        return d;
+      });
+  }
+
+  function loadActiveView(forceRefresh) {
+    var sym = currentSymbol;
+    var iv = currentInterval;
+    updateChartTitle();
+
+    var dailyGrp = document.getElementById('mqRangeGroup');
+    var m15Grp = document.getElementById('mqRange15mGroup');
+    if (dailyGrp) dailyGrp.style.display = iv === '15m' ? 'none' : 'inline-flex';
+    if (m15Grp) m15Grp.style.display = iv === '15m' ? 'inline-flex' : 'none';
+
+    var key = sym + '|' + iv;
+    if (!forceRefresh && !dataCache[key]) {
+      var leg = document.getElementById('mqCrosshairLegend');
+      if (leg) leg.innerHTML = '<span class="mq-leg-item">Loading ' + sym + ' (' + (iv === '15m' ? '15-minute' : 'Daily') + ') bars from Yahoo Finance...</span>';
+    }
+
+    var jobs = [fetchFeed(sym, '1d', forceRefresh && iv === '1d')];
+    if (iv === '15m') {
+      jobs.push(fetchFeed(sym, '15m', forceRefresh));
+    }
+
+    return Promise.all(jobs).then(function(results) {
+      if (currentSymbol !== sym || currentInterval !== iv) return;
+      var dDaily = results[0];
+      var dActive = (iv === '15m') ? results[1] : dDaily;
+      if (dDaily && dDaily.bars && dDaily.bars.length) {
+        updateKpis(dDaily.summary);
+        renderSessionsTable(dDaily.bars);
+      }
+      if (dActive && dActive.bars && dActive.bars.length) {
+        marketData = dActive;
+        initChart();
+      } else if (dActive && dActive.summary && dActive.summary.error) {
+        document.getElementById('mqAlertText').textContent = dActive.summary.error;
+        document.getElementById('mqAlertBanner').style.display = 'block';
+      }
+    }).catch(function() {});
+  }
+
+  function switchSymbol(sym) {
+    if (sym === currentSymbol) return;
+    currentSymbol = sym;
+    document.querySelectorAll('#mqSymbolGroup .mq-sym-btn').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-symbol') === sym);
+    });
+    loadActiveView(false);
+  }
+
   function switchInterval(intervalKey) {
     if (intervalKey === currentInterval) return;
     currentInterval = intervalKey;
     document.querySelectorAll('#mqIntervalGroup .mq-btn').forEach(function(b) {
       b.classList.toggle('active', b.getAttribute('data-interval') === intervalKey);
     });
-    var dailyGrp = document.getElementById('mqRangeGroup');
-    var m15Grp = document.getElementById('mqRange15mGroup');
-    var titleEl = document.getElementById('mqChartTitle');
-
-    if (intervalKey === '15m') {
-      if (dailyGrp) dailyGrp.style.display = 'none';
-      if (m15Grp) m15Grp.style.display = 'inline-flex';
-      if (titleEl) titleEl.textContent = 'MNQ=F 15-Minute Intraday Candlesticks (ET)';
-      if (intraday15mData && intraday15mData.bars && intraday15mData.bars.length) {
-        marketData = intraday15mData;
-        initChart();
-        return;
-      }
-      var leg = document.getElementById('mqCrosshairLegend');
-      if (leg) leg.innerHTML = '<span class="mq-leg-item">Loading 15-minute MNQ=F bars from Yahoo Finance...</span>';
-      fetch('/daily-mnq/data?interval=15m', { credentials: 'same-origin' })
-        .then(function(r) { return r.json(); })
-        .then(function(d15) {
-          if (d15 && d15.bars && d15.bars.length) {
-            intraday15mData = d15;
-            if (currentInterval === '15m') {
-              marketData = d15;
-              initChart();
-            }
-          } else if (d15 && d15.summary && d15.summary.error) {
-            document.getElementById('mqAlertText').textContent = d15.summary.error;
-            document.getElementById('mqAlertBanner').style.display = 'block';
-          }
-        })
-        .catch(function() {});
-    } else {
-      if (dailyGrp) dailyGrp.style.display = 'inline-flex';
-      if (m15Grp) m15Grp.style.display = 'none';
-      if (titleEl) titleEl.textContent = 'MNQ=F Daily Candlesticks & Moving Averages';
-      marketData = dailyData;
-      initChart();
-    }
+    loadActiveView(false);
   }
+
+  // 3-Index symbol buttons (MNQ / MES / MYM)
+  document.querySelectorAll('#mqSymbolGroup .mq-sym-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      switchSymbol(btn.getAttribute('data-symbol'));
+    });
+  });
 
   // Interval buttons (Daily | 15m)
   document.querySelectorAll('#mqIntervalGroup .mq-btn').forEach(function(btn) {
@@ -1178,38 +1274,16 @@
   bindToggle('togVol', 'vol', function(on) { if (volSeries) volSeries.applyOptions({ visible: on }); });
   bindToggle('togLevels', 'levels', function() { updateLevelLines(); });
 
-  // Manual Refresh button (refreshes active Daily or 15m feed)
+  // Manual Refresh button (refreshes active Symbol + Daily/15m feed)
   var refreshBtn = document.getElementById('mqRefreshBtn');
   if (refreshBtn) {
     refreshBtn.addEventListener('click', function() {
       refreshBtn.disabled = true;
       refreshBtn.textContent = 'Refreshing...';
-      var url = currentInterval === '15m'
-        ? '/daily-mnq/data?interval=15m&refresh=1'
-        : '/daily-mnq/data?refresh=1';
-      fetch(url, { credentials: 'same-origin' })
-        .then(function(r) { return r.json(); })
-        .then(function(fresh) {
-          if (fresh && fresh.journal_days) {
-            journalMap = {};
-            fresh.journal_days.forEach(function(d) { journalMap[d.date] = d; });
-          }
-          if (fresh && fresh.bars && fresh.bars.length) {
-            if (currentInterval === '15m') {
-              intraday15mData = fresh;
-            } else {
-              dailyData = fresh;
-            }
-            hydrateChartData(fresh);
-          } else if (fresh && fresh.summary && currentInterval === '1d') {
-            updateKpis(fresh.summary);
-          }
-        })
-        .catch(function() {})
-        .finally(function() {
-          refreshBtn.disabled = false;
-          refreshBtn.innerHTML = '&#8635; Refresh';
-        });
+      loadActiveView(true).finally(function() {
+        refreshBtn.disabled = false;
+        refreshBtn.innerHTML = '&#8635; Refresh';
+      });
     });
   }
 

@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 from flaskblog import save_site_theme
 from flaskblog.models import Post
 from flaskblog.main.pnl_analytics import get_pnl_dashboard_data, get_post_weekly_stats
-from flaskblog.main.mnq_market import get_mnq_daily_data, get_mnq_15m_data
+from flaskblog.main.mnq_market import get_mnq_daily_data, get_mnq_15m_data, normalize_symbol
 
 main = Blueprint('main', __name__)
 
@@ -143,10 +143,10 @@ def daily_mnq():
 def daily_mnq_data():
     force_refresh = request.args.get('refresh', '').lower() in ('1', 'true', 'yes')
     interval = (request.args.get('interval') or '1d').strip().lower()
+    symbol = normalize_symbol(request.args.get('symbol'))
     if interval == '15m':
-        payload = dict(get_mnq_15m_data(force_refresh=force_refresh))
-        # Include daily YHOD/YLOD reference levels for seamless overlay on 15m chart
-        daily_sum = (get_mnq_daily_data() or {}).get('summary') or {}
+        payload = dict(get_mnq_15m_data(force_refresh=force_refresh, symbol=symbol))
+        daily_sum = (get_mnq_daily_data(symbol=symbol) or {}).get('summary') or {}
         if daily_sum.get('yhod') is not None and daily_sum.get('ylod') is not None:
             s = dict(payload.get('summary') or {})
             s['yhod'] = daily_sum['yhod']
@@ -154,7 +154,7 @@ def daily_mnq_data():
             s['yhod_date'] = daily_sum.get('yhod_date')
             payload['summary'] = s
         return jsonify(payload)
-    payload = dict(get_mnq_daily_data(force_refresh=force_refresh))
+    payload = dict(get_mnq_daily_data(force_refresh=force_refresh, symbol=symbol))
     payload['interval'] = '1d'
     payload['journal_days'] = _get_journal_day_markers()
     return jsonify(payload)

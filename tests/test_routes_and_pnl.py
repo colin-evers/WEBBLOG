@@ -118,9 +118,10 @@ class TestRoutesAndAnalytics(unittest.TestCase):
 
         pnl_html = client.get("/pnl").get_data(as_text=True)
         self.assertIn("?day=", pnl_html)
+        self.assertNotIn('id="underwaterChart"', pnl_html)
 
     @patch("flaskblog.main.routes.get_mnq_daily_data", return_value=_MOCK_MNQ_PAYLOAD)
-    def test_daily_mnq_page_and_json_endpoint(self, _mock_mnq):
+    def test_daily_mnq_page_and_json_endpoint(self, mock_mnq):
         client = self._admin_client()
         r_page = client.get("/daily-mnq")
         self.assertEqual(r_page.status_code, 200)
@@ -128,6 +129,10 @@ class TestRoutesAndAnalytics(unittest.TestCase):
         self.assertIn("Daily MNQ Chart", html)
         self.assertIn("mqRecentSessions", html)
         self.assertIn("setVisibleLogicalRange", html)
+        self.assertIn('id="mqSymbolGroup"', html)
+        self.assertIn('data-symbol="MNQ=F"', html)
+        self.assertIn('data-symbol="MES=F"', html)
+        self.assertIn('data-symbol="MYM=F"', html)
         self.assertNotIn("togJournal", html)
 
         r_json = client.get("/daily-mnq/data")
@@ -136,31 +141,43 @@ class TestRoutesAndAnalytics(unittest.TestCase):
         self.assertEqual(payload["summary"]["symbol"], "MNQ=F")
         self.assertEqual(len(payload["bars"]), 2)
         self.assertIn("journal_days", payload)
+        mock_mnq.assert_called_with(force_refresh=False, symbol="MNQ=F")
+
+        # 3-index symbol normalization (MES=F, MYM=F, and invalid fallback -> MNQ=F)
+        r_mes = client.get("/daily-mnq/data?symbol=MES=F")
+        self.assertEqual(r_mes.status_code, 200)
+        mock_mnq.assert_called_with(force_refresh=False, symbol="MES=F")
+
+        r_bad = client.get("/daily-mnq/data?symbol=INVALID_TICKER")
+        self.assertEqual(r_bad.status_code, 200)
+        mock_mnq.assert_called_with(force_refresh=False, symbol="MNQ=F")
 
     @patch("flaskblog.main.routes.get_mnq_daily_data", return_value=_MOCK_MNQ_PAYLOAD)
     @patch(
         "flaskblog.main.routes.get_mnq_15m_data",
         return_value={
             "interval": "15m",
-            "summary": {"symbol": "MNQ=F", "interval": "15m", "bar_count": 2, "fetched_utc": "2026-12-22 11:45 UTC"},
+            "summary": {"symbol": "MYM=F", "interval": "15m", "bar_count": 2, "fetched_utc": "2026-12-22 11:45 UTC"},
             "bars": [
-                {"time": 1797938100, "open": 27820.0, "high": 27850.0, "low": 27810.0, "close": 27840.0, "volume": 12000},
-                {"time": 1797939000, "open": 27840.0, "high": 27860.0, "low": 27830.0, "close": 27855.0, "volume": 15000},
+                {"time": 1797938100, "open": 49820.0, "high": 49850.0, "low": 49810.0, "close": 49840.0, "volume": 12000},
+                {"time": 1797939000, "open": 49840.0, "high": 49860.0, "low": 49830.0, "close": 49855.0, "volume": 15000},
             ],
-            "ema20": [{"time": 1797939000, "value": 27835.0}],
+            "ema20": [{"time": 1797939000, "value": 49835.0}],
             "ema50": [],
             "ema200": [],
         },
     )
-    def test_daily_mnq_15m_endpoint(self, _mock_15m, _mock_daily):
+    def test_daily_mnq_15m_endpoint(self, mock_15m, mock_daily):
         client = self._admin_client()
-        r = client.get("/daily-mnq/data?interval=15m")
+        r = client.get("/daily-mnq/data?symbol=MYM=F&interval=15m")
         self.assertEqual(r.status_code, 200)
         data = r.get_json()
         self.assertEqual(data["interval"], "15m")
         self.assertEqual(len(data["bars"]), 2)
         self.assertEqual(data["summary"]["yhod"], 27382.25)
         self.assertEqual(data["summary"]["ylod"], 27092.5)
+        mock_15m.assert_called_with(force_refresh=False, symbol="MYM=F")
+        mock_daily.assert_called_with(symbol="MYM=F")
 
     def test_viewers_reference_authenticated_pdf_route(self):
         client = self._admin_client()
