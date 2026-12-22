@@ -1,0 +1,151 @@
+import os
+import re
+import unittest
+from unittest.mock import patch
+
+from flaskblog import create_app
+from flaskblog.main import pnl_analytics
+
+
+_MOCK_MNQ_PAYLOAD = {
+    "summary": {
+        "symbol": "MNQ=F",
+        "name": "Micro E-mini Nasdaq-100 Futures",
+        "exchange": "CME",
+        "last_date": "2026-12-21",
+        "last_price": 28100.0,
+        "prev_close": 27370.0,
+        "change_pts": 730.0,
+        "change_pct": 2.67,
+        "open": 28000.0,
+        "high": 28200.0,
+        "low": 27950.0,
+        "day_range": 250.0,
+        "volume": 500000,
+        "avg_vol_20": 450000,
+        "yhod": 27382.25,
+        "ylod": 27092.5,
+        "yhod_date": "2026-12-18",
+        "hi_52w": 28500.0,
+        "lo_52w": 21000.0,
+        "dist_52w_hi_pct": -1.4,
+        "atr14": 650.0,
+        "ema20": 27000.0,
+        "ema50": 27500.0,
+        "ema200": 27800.0,
+        "ema200_diff": 300.0,
+        "bar_count": 2,
+        "market_time_utc": "2026-12-21 15:00 UTC",
+        "fetched_utc": "2026-12-21 15:00 UTC",
+        "stale": False,
+        "error": None,
+    },
+    "bars": [
+        {"time": "2026-12-18", "open": 27250.0, "high": 27382.25, "low": 27092.5, "close": 27370.0, "volume": 240000},
+        {"time": "2026-12-21", "open": 28000.0, "high": 28200.0, "low": 27950.0, "close": 28100.0, "volume": 500000},
+    ],
+    "ema20": [{"time": "2026-12-21", "value": 27000.0}],
+    "ema50": [{"time": "2026-12-21", "value": 27500.0}],
+    "ema200": [{"time": "2026-12-21", "value": 27800.0}],
+}
+
+
+class TestRoutesAndAnalytics(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = create_app()
+        cls.app.config["TESTING"] = True
+
+    def _admin_client(self):
+        client = self.app.test_client()
+        with client.session_transaction() as sess:
+            sess["user_id"] = "2"
+            sess["_user_id"] = "2"
+        return client
+
+    def test_frontpage_and_404(self):
+        anon = self.app.test_client()
+        r = anon.get("/")
+        self.assertEqual(r.status_code, 200)
+        html = r.get_data(as_text=True)
+        self.assertIn("fp-hero", html)
+        self.assertNotIn("wb-cme-pill", html)
+        self.assertEqual(anon.get("/nonexistent-route-xyz").status_code, 404)
+
+    def test_core_authenticated_routes_and_asset_scoping(self):
+        client = self._admin_client()
+        for path in ("/intro", "/methods", "/trades", "/pnl", "/about", "/user/Admin"):
+            resp = client.get(path)
+            self.assertEqual(resp.status_code, 200, f"{path} returned {resp.status_code}")
+            html = resp.get_data(as_text=True)
+            self.assertNotIn("study.css", html)
+            self.assertNotIn("MathJax", html)
+            self.assertNotIn("/static/stylesheet.css", html)
+            self.assertNotIn("cmeStatusPill", html)
+
+        # /post/395 selectively loads stylesheet.css and includes day-jump highlight script
+        r_post = client.get("/post/395")
+        self.assertEqual(r_post.status_code, 200)
+        post_html = r_post.get_data(as_text=True)
+        self.assertIn("/static/stylesheet.css", post_html)
+        self.assertIn("pv2-day-highlight", post_html)
+        self.assertNotIn("study.css", post_html)
+        self.assertNotIn("MathJax", post_html)
+
+    def test_methods_collapsible_cards_and_lazy_images(self):
+        client = self._admin_client()
+        html = client.get("/methods").get_data(as_text=True)
+        self.assertEqual(html.count("<details"), 7)
+        self.assertEqual(html.count("</details>"), 7)
+        self.assertNotIn("mv2-jumpbar", html)
+        lazy_imgs = re.findall(r'loading="lazy"\s+decoding="async"', html)
+        self.assertEqual(len(lazy_imgs), 20)
+
+    def test_pnl_dashboard_data_and_disk_cache(self):
+        client = self._admin_client()
+        resp = client.get("/pnl/data")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertGreaterEqual(data["summary"]["total_days"], 800)
+        self.assertGreaterEqual(len(data["months"]), 40)
+        self.assertGreater(data["summary"]["total_net"], 0)
+
+        with self.app.app_context():
+            cached = pnl_analytics.get_pnl_dashboard_data()
+            self.assertTrue(all(isinstance(k, int) for k in cached["post_stats"].keys()))
+            cache_path = os.path.join(self.app.instance_path, "pnl_cache.json")
+            self.assertTrue(os.path.isfile(cache_path))
+
+        pnl_html = client.get("/pnl").get_data(as_text=True)
+        self.assertIn("?day=", pnl_html)
+
+    @patch("flaskblog.main.routes.get_mnq_daily_data", return_value=_MOCK_MNQ_PAYLOAD)
+    def test_daily_mnq_page_and_json_endpoint(self, _mock_mnq):
+        client = self._admin_client()
+        r_page = client.get("/daily-mnq")
+        self.assertEqual(r_page.status_code, 200)
+        html = r_page.get_data(as_text=True)
+        self.assertIn("Daily MNQ Chart", html)
+        self.assertIn("mqRecentSessions", html)
+        self.assertIn("setVisibleLogicalRange", html)
+        self.assertNotIn("togJournal", html)
+
+        r_json = client.get("/daily-mnq/data")
+        self.assertEqual(r_json.status_code, 200)
+        payload = r_json.get_json()
+        self.assertEqual(payload["summary"]["symbol"], "MNQ=F")
+        self.assertEqual(len(payload["bars"]), 2)
+        self.assertIn("journal_days", payload)
+
+    def test_viewers_reference_authenticated_pdf_route(self):
+        client = self._admin_client()
+        r_det = client.get("/detach_viewer/121426")
+        r_emb = client.get("/embed_viewer/121426")
+        self.assertEqual(r_det.status_code, 200)
+        self.assertEqual(r_emb.status_code, 200)
+        self.assertIn("/pdf/121426", r_det.get_data(as_text=True))
+        self.assertIn("/pdf/121426", r_emb.get_data(as_text=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

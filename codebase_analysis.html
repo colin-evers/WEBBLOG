@@ -3,765 +3,585 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WebBlog Codebase &amp; Architecture Analysis</title>
-
-<!-- Fonts & Highlight.js CSS -->
+<title>WEBBLOG Codebase, Security &amp; Performance Analysis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
-
 <style>
 :root {
-    --color-canvas-default: #ffffff;
-    --color-canvas-subtle: #f6f8fa;
-    --color-canvas-inset: #f0f2f5;
-    --color-border-default: #d0d7de;
-    --color-border-muted: #e1e4e8;
-    --color-fg-default: #1f2328;
-    --color-fg-muted: #656d76;
-    --color-fg-subtle: #6e7781;
-    --color-accent-fg: #0969da;
-    --color-accent-emphasis: #0969da;
-    --color-danger-fg: #cf222e;
-    --color-danger-subtle: #ffebe9;
-    --color-danger-border: rgba(255, 129, 130, 0.4);
-    --color-attention-fg: #9a6700;
-    --color-attention-subtle: #fff8c5;
-    --color-attention-border: rgba(212, 167, 44, 0.4);
-    --color-success-fg: #1a7f37;
-    --color-success-subtle: #dafbe1;
-    --color-header-navy: #0f4c81;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --subtle: #f8fafc;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --ink: #1e293b;
+    --muted: #475569;
+    --navy: #191970;
+    --navy-mid: #2c3e6b;
+    --accent: #0969da;
+    --green-fg: #15803d;
+    --green-bg: #dcfce7;
+    --amber-fg: #92400e;
+    --amber-bg: #fef3c7;
+    --amber-bd: #f59e0b;
+    --blue-fg: #1e40af;
+    --blue-bg: #eff6ff;
+    --blue-bd: #3b82f6;
+    --red-fg: #991b1b;
+    --red-bg: #fee2e2;
+    --red-bd: #ef4444;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 }
-
-* {
-    box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 body {
-    font-family: var(--font-sans);
-    font-size: 15px;
+    font-family: var(--sans);
+    font-size: 14.5px;
     line-height: 1.65;
-    color: var(--color-fg-default);
-    background-color: #f8fafc;
+    color: var(--ink);
+    background: var(--bg);
     margin: 0;
-    padding: 0;
+    padding: 24px 16px 48px;
 }
-
-.page-wrapper {
-    max-width: 1060px;
-    margin: 32px auto;
-    background-color: var(--color-canvas-default);
-    border: 1px solid var(--color-border-default);
+.doc-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid #0f172a;
     border-radius: 10px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    padding: 48px 56px;
+    overflow: hidden;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.10);
 }
-
-/* Header Banner */
-.doc-header {
-    border-bottom: 2px solid var(--color-border-default);
-    padding-bottom: 24px;
-    margin-bottom: 32px;
+.doc-banner {
+    background: linear-gradient(135deg, #191970 0%, #2c3e6b 62%, #4a607a 100%);
+    color: #ffffff;
+    padding: 28px 44px 24px;
+    border-bottom: 2px solid #0f172a;
 }
-
-.doc-header h1 {
-    font-size: 2.2em;
-    font-weight: 700;
-    color: var(--color-header-navy);
-    margin: 0 0 10px 0;
-    letter-spacing: -0.5px;
-}
-
-.doc-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    font-size: 13px;
-    color: var(--color-fg-muted);
-}
-
-.doc-meta span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.badge {
-    display: inline-block;
-    padding: 2px 8px;
-    font-size: 12px;
+.doc-eyebrow {
+    font-family: var(--mono);
+    font-size: 11.5px;
     font-weight: 600;
-    border-radius: 12px;
-    background: #e1f0ff;
-    color: #0366d6;
-    border: 1px solid #c8e1ff;
-}
-
-/* Navigation / Quick Links */
-.toc-nav {
-    background: var(--color-canvas-subtle);
-    border: 1px solid var(--color-border-default);
-    border-radius: 8px;
-    padding: 16px 20px;
-    margin-bottom: 36px;
-}
-
-.toc-nav-title {
-    font-size: 13px;
-    font-weight: 700;
+    letter-spacing: 1px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--color-fg-muted);
-    margin-bottom: 10px;
-}
-
-.toc-nav ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 8px 16px;
-}
-
-.toc-nav li a {
-    color: var(--color-accent-fg);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.toc-nav li a:hover {
-    text-decoration: underline;
-}
-
-/* Typography */
-h2 {
-    font-size: 1.55em;
-    font-weight: 600;
-    color: #1f4e78;
-    margin-top: 40px;
-    margin-bottom: 18px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--color-border-default);
-}
-
-h3 {
-    font-size: 1.25em;
-    font-weight: 600;
-    color: #24292f;
-    margin-top: 26px;
-    margin-bottom: 12px;
-}
-
-h4 {
-    font-size: 1.08em;
-    font-weight: 600;
-    margin-top: 20px;
-    margin-bottom: 8px;
-}
-
-p {
-    margin-top: 0;
-    margin-bottom: 16px;
-}
-
-a {
-    color: var(--color-accent-fg);
-    text-decoration: none;
-}
-
-a:hover {
-    text-decoration: underline;
-}
-
-hr {
-    height: 1px;
-    border: 0;
-    background-color: var(--color-border-default);
-    margin: 36px 0;
-}
-
-ul, ol {
-    margin-top: 0;
-    margin-bottom: 16px;
-    padding-left: 26px;
-}
-
-li {
-    margin-top: 6px;
-}
-
-li > ul, li > ol {
-    margin-top: 6px;
+    color: #cbd5e1;
     margin-bottom: 6px;
 }
-
-/* Inline Code & Blocks */
-code {
-    font-family: var(--font-mono);
-    font-size: 86%;
-    padding: 0.2em 0.45em;
-    background-color: rgba(175, 184, 193, 0.2);
-    border-radius: 5px;
-    color: #24292f;
+.doc-banner h1 {
+    margin: 0 0 8px;
+    padding: 0;
+    border: none;
+    color: #ffffff;
+    font-size: 2rem;
+    line-height: 1.2;
 }
-
-pre {
-    background-color: var(--color-canvas-subtle);
-    border: 1px solid var(--color-border-default);
-    border-radius: 8px;
-    padding: 16px;
-    overflow-x: auto;
-    font-family: var(--font-mono);
+.doc-banner p {
+    margin: 0;
+    color: #dbe4f0;
     font-size: 13.5px;
-    line-height: 1.5;
-    margin: 14px 0 20px 0;
-    position: relative;
 }
-
+.doc-body {
+    padding: 32px 44px 44px;
+}
+h2 {
+    margin: 34px 0 14px;
+    padding-bottom: 7px;
+    border-bottom: 2px solid var(--border-soft);
+    font-size: 1.42rem;
+    color: var(--navy);
+}
+h3 {
+    margin: 24px 0 10px;
+    font-size: 1.12rem;
+    color: var(--navy-mid);
+}
+p, ul, ol { margin: 0 0 14px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 5px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: none; border-top: 1px solid var(--border-soft); margin: 26px 0; }
+code {
+    font-family: var(--mono);
+    font-size: 86%;
+    padding: 2px 5px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    color: #0f172a;
+}
+pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #1e293b;
+    border-radius: 7px;
+    padding: 15px 18px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 0 0 18px;
+}
 pre code {
     background: transparent;
+    border: none;
     padding: 0;
-    font-size: 100%;
     color: inherit;
+    font-size: 100%;
 }
-
-/* Diagrams */
-.diagram-container {
-    background: #ffffff;
-    border: 1px solid var(--color-border-default);
-    border-radius: 8px;
-    padding: 24px;
-    margin: 20px 0 28px 0;
-    display: flex;
-    justify-content: center;
-    overflow-x: auto;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-}
-
-.mermaid {
-    text-align: center;
-}
-
-/* Callouts / Alerts */
-.callout {
-    padding: 16px 20px;
-    margin: 20px 0;
-    border-radius: 8px;
-    border-left: 5px solid;
-    font-size: 14.5px;
-}
-
-.callout-title {
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.callout-caution {
-    background-color: var(--color-danger-subtle);
-    border-color: var(--color-danger-fg);
-    color: #4c1114;
-}
-
-.callout-caution .callout-title {
-    color: var(--color-danger-fg);
-}
-
-.callout-warning {
-    background-color: var(--color-attention-subtle);
-    border-color: #d4a72c;
-    color: #4d3800;
-}
-
-.callout-warning .callout-title {
-    color: var(--color-attention-fg);
-}
-
-.callout-content p:last-child {
-    margin-bottom: 0;
-}
-
-.callout-content ul {
-    margin-bottom: 8px;
-}
-
-/* Tables */
-.table-container {
+.table-wrap {
     width: 100%;
     overflow-x: auto;
-    margin: 20px 0 26px 0;
-    border-radius: 8px;
-    border: 1px solid var(--color-border-default);
+    margin: 12px 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
 }
-
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 13.2px;
+    margin: 0;
+}
+table th {
+    background: var(--navy);
+    color: #ffffff;
     text-align: left;
-}
-
-th {
-    background-color: var(--color-canvas-subtle);
-    color: var(--color-fg-default);
+    padding: 9px 12px;
     font-weight: 600;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--color-border-default);
+    white-space: nowrap;
 }
-
-td {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--color-border-muted);
+table td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border-soft);
     vertical-align: top;
 }
-
-tr:last-child td {
-    border-bottom: none;
+table tbody tr:nth-child(even) {
+    background: var(--subtle);
 }
-
-tr:nth-child(even) {
-    background-color: #fafbfc;
+blockquote {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-left: 4px solid var(--navy);
+    background: var(--subtle);
+    border-radius: 0 6px 6px 0;
+    color: var(--muted);
 }
-
-tr:hover {
-    background-color: #f3f6f9;
+blockquote p:last-child { margin-bottom: 0; }
+.callout {
+    margin: 14px 0 18px;
+    padding: 13px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
 }
-
-/* Code file path links in table */
-.filepath {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-accent-fg);
+.callout-note { background: var(--blue-bg); border-color: #bfdbfe; border-left-color: var(--blue-bd); color: #1e3a8a; }
+.callout-warning { background: var(--amber-bg); border-color: #fde68a; border-left-color: var(--amber-bd); color: var(--amber-fg); }
+.callout-caution { background: var(--red-bg); border-color: #fecaca; border-left-color: var(--red-bd); color: var(--red-fg); }
+.callout-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 5px;
 }
-
-/* Footer */
-.doc-footer {
-    margin-top: 48px;
-    padding-top: 20px;
-    border-top: 1px solid var(--color-border-default);
+.mermaid-wrap {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 14px 0 22px;
+    overflow-x: auto;
     text-align: center;
-    font-size: 13px;
-    color: var(--color-fg-muted);
 }
-
-@media print {
-    body {
-        background-color: #ffffff;
-    }
-    .page-wrapper {
-        border: none;
-        box-shadow: none;
-        padding: 0;
-        max-width: 100%;
-    }
-    .toc-nav {
-        display: none;
-    }
-}
-
 @media (max-width: 768px) {
-    .page-wrapper {
-        padding: 24px 20px;
-        margin: 0;
-        border-radius: 0;
-        border: none;
-    }
-    .doc-header h1 {
-        font-size: 1.7em;
-    }
+    body { padding: 10px 8px 32px; }
+    .doc-banner { padding: 20px 18px; }
+    .doc-body { padding: 20px 18px; }
+}
+@media print {
+    body { background: #ffffff; padding: 0; }
+    .doc-shell { border: none; box-shadow: none; }
 }
 </style>
 </head>
 <body>
+<div class="doc-shell">
+  <header class="doc-banner">
+    <div class="doc-eyebrow">WEBBLOG &bull; EMINI Futures Technical Documentation</div>
+    <h1>WEBBLOG Codebase, Security &amp; Performance Analysis</h1>
+    <p>Deep engineering scorecard, data-flow diagrams, 12 resolved security controls, latency/quota benchmarks, technical debt audit, and modernization roadmap.</p>
+  </header>
+  <main class="doc-body">
+    <blockquote>
+<p><strong>Audit Date:</strong> December 22, 2026 &bull; <strong>Companion Architecture Reference:</strong> <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a> &bull; <strong>Scope:</strong> Full Flask application (<code>16</code> Python modules / <code>1,721</code> lines), <code>21</code> Jinja2 templates (<code>8,660</code> lines), SQLite database (<code>site.db</code>), static assets, and PythonAnywhere production configuration.</p>
+</blockquote>
+<hr />
+<h2>1. Executive Summary &amp; Engineering Scorecard</h2>
+<p><strong>WEBBLOG</strong> has evolved from a tutorial Flask blog into a production-ready <strong>Micro E-mini Nasdaq-100 (MNQ) Trading Portal</strong> hosting <strong>185 weekly trade logs</strong> (<code>839</code> unique trading days, <code>44</code> months, <code>7,133</code> trades, <code>30,137</code> contracts, <code>+$377,104.58</code> net P&amp;L from May 2023 through December 2026), an interactive <strong>UniRenko Methodology Playbook</strong>, a <strong>Zero-Flash PDF Slide Viewer</strong>, a <strong>P&amp;L Analytics Suite</strong>, and a live <strong>Yahoo Finance Daily MNQ Candlestick Chart</strong>—all with <strong>zero additional Python dependencies</strong> beyond the original 23-package virtualenv.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Dimension</th>
+<th align="left">Rating</th>
+<th align="left">Current State Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong>Application Security</strong></td>
+<td align="left"><strong>Strong (Hardened)</strong></td>
+<td align="left">Per-instance 256-bit <code>SECRET_KEY</code>, distinct <code>Admin</code>/<code>GuestUser</code> bcrypt passwords, unused accounts deleted, global CSRF, spoof-resistant rate limiter, private <code>/pdf/&lt;wkid&gt;</code> serving, HTTP security headers + HSTS (<code>FLASK_HTTPS_ONLY=1</code>), anti-enumeration password reset, 5 MB upload cap.</td>
+</tr>
+<tr>
+<td align="left"><strong>Backend Performance &amp; Caching</strong></td>
+<td align="left"><strong>Strong</strong></td>
+<td align="left">Atomic disk-backed P&amp;L cache cuts cold restarts from <strong>2,597 ms → 46.6 ms</strong> (<strong>55× speedup</strong>); Daily MNQ Yahoo feed cached 15 min in RAM + disk with 60s refresh cooldown and stale-cache fallback (<code>25 ms</code> cached JSON).</td>
+</tr>
+<tr>
+<td align="left"><strong>Frontend UX &amp; Mobile</strong></td>
+<td align="left"><strong>Strong</strong></td>
+<td align="left">Unified midnight-blue/steel theme across all 21 templates; <code>study.css</code> (36 KB) and global MathJax removed; <code>stylesheet.css</code> (17 KB) scoped to <code>post.html</code>; lazy loading on 20 Methods PNGs; <code>@media (max-width: 992px)</code> mobile single-scrollbar scrolling; direct <code>?day=YYYY-MM-DD</code> jump/highlight into weekly reports.</td>
+</tr>
+<tr>
+<td align="left"><strong>Dependency &amp; Runtime Currency</strong></td>
+<td align="left"><strong>Needs Medium-Term Upgrade</strong></td>
+<td align="left">Pinned to 2019-era stack (<code>Flask 1.1.1</code>, <code>Werkzeug 0.16.0</code>, <code>Jinja2 2.10.3</code>, <code>SQLAlchemy 1.3.10</code>, <code>Pillow 6.2.1</code>). Mitigated today by Admin-only upload/posting allowlists and dual <code>itsdangerous</code> 1.x/2.x compat in <code>models.py</code>.</td>
+</tr>
+<tr>
+<td align="left"><strong>Code Maintainability &amp; Hygiene</strong></td>
+<td align="left"><strong>Good (Moderate Template Size)</strong></td>
+<td align="left">Clean Python blueprint separation (<code>1,721</code> lines total across 16 files); however, <code>methods.html</code> (<code>2,238</code> lines), <code>pnl.html</code> (<code>1,848</code> lines), <code>detach_viewer.html</code> (<code>1,065</code> lines), and <code>daily_mnq.html</code> (<code>1,041</code> lines) bundle substantial inline CSS/JS, and ~<code>2.6 MB</code> of unused legacy static CSS/JS files remain on disk.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>2. Architecture &amp; Data-Flow Diagrams</h2>
+<h3>2.1 Request, Auth &amp; Security Middleware Flow</h3>
+<div class="mermaid-wrap"><div class="mermaid">
+flowchart TD
+    Req[&quot;HTTPS Request (evers.pythonanywhere.com)&quot;] --&gt; PA[&quot;PythonAnywhere Edge (Force HTTPS + Static /img/ &amp; /js/)&quot;]
+    PA --&gt; WSGI[&quot;WSGI (FLASK_HTTPS_ONLY=1) -&gt; run.app&quot;]
+    WSGI --&gt; Before[&quot;before_request: Block unauthenticated /static/pdf/*&quot;]
+    Before --&gt; CSRF[&quot;Global CSRFProtect + Flask-Login Session&quot;]
+    CSRF --&gt; BP_U[&quot;users Blueprint (Rate-Limited /, /login, /reset_password; Admin-Only /account, /register)&quot;]
+    CSRF --&gt; BP_M[&quot;main Blueprint (@auth_required: /intro, /methods, /trades, /pnl*, /daily-mnq*, /about)&quot;]
+    CSRF --&gt; BP_P[&quot;posts Blueprint (@auth_required: /post/&lt;id&gt;, /pdf/&lt;wkid&gt;, /*_viewer; Admin-Only /post/new)&quot;]
+    BP_U &amp; BP_M &amp; BP_P --&gt; After[&quot;after_request: nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy, HSTS&quot;]
+    After --&gt; Resp[&quot;HTTP Response&quot;]
+</div></div>
 
-<div class="page-wrapper">
+<h3>2.2 Dual-Engine 3-Tier Caching Architecture</h3>
+<div class="mermaid-wrap"><div class="mermaid">
+flowchart LR
+    subgraph PnL[&quot;P&amp;L Analytics Engine (pnl_analytics.py)&quot;]
+        K[&quot;DB Key: (v2, count, max_id, sum_len)&quot;] --&gt; R1{&quot;RAM Cache Hit?&quot;}
+        R1 -- Yes (&lt;1ms) --&gt; P_OUT[&quot;P&amp;L Payload (839 days / 44 mo)&quot;]
+        R1 -- No --&gt; D1{&quot;instance/pnl_cache.json Match?&quot;}
+        D1 -- Yes (~47ms) --&gt; Hydrate[&quot;Restore int post_stats keys -&gt; RAM&quot;] --&gt; P_OUT
+        D1 -- No --&gt; Parse[&quot;Stdlib HTMLParser over 185 Posts (~2.6s)&quot;] --&gt; Atomic1[&quot;Atomic Write (mkstemp + os.replace)&quot;] --&gt; P_OUT
+    end
 
-    <header class="doc-header">
-        <h1>WebBlog Codebase &amp; Architecture Analysis</h1>
-        <div class="doc-meta">
-            <span><strong>Target:</strong> WEBBLOG (MNQ E-Micro Trading Journal)</span>
-            <span><strong>Framework:</strong> Python / Flask</span>
-            <span><strong>Database:</strong> SQLite (<code>site.db</code>)</span>
-            <span><strong>Status:</strong> <span class="badge">Active / Verified</span></span>
-        </div>
-    </header>
+    subgraph MNQ[&quot;Daily MNQ Engine (mnq_market.py)&quot;]
+        M1{&quot;RAM / instance/mnq_daily_cache.json &lt; 15m?&quot;}
+        M1 -- Yes (~25ms) --&gt; M_OUT[&quot;502 Bars + EMA 20/50/200 + ATR14 + YHOD/YLOD&quot;]
+        M1 -- No --&gt; YF[&quot;Yahoo Finance HTTPS MNQ=F (2y daily)&quot;]
+        YF -- Success --&gt; Atomic2[&quot;Atomic Disk Cache Write&quot;] --&gt; M_OUT
+        YF -- Error --&gt; Stale[&quot;Graceful Stale Cache Fallback + Banner&quot;] --&gt; M_OUT
+    end
+</div></div>
 
-    <nav class="toc-nav" aria-label="Table of Contents">
-        <div class="toc-nav-title">Quick Navigation</div>
-        <ul>
-            <li><a href="#section-1">1. Executive Summary</a></li>
-            <li><a href="#section-2">2. System Architecture &amp; Component Inventory</a></li>
-            <li><a href="#section-3">3. Database Schema &amp; Data Models</a></li>
-            <li><a href="#section-4">4. Key Workflows &amp; Features</a></li>
-            <li><a href="#section-5">5. Security Vulnerabilities &amp; Critical Findings</a></li>
-            <li><a href="#section-6">6. Bugs &amp; Technical Debt</a></li>
-            <li><a href="#section-7">7. Prioritized Recommendations</a></li>
-        </ul>
-    </nav>
+<h3>2.3 Cross-Page Trade &amp; Direct Day-Jump Workflow</h3>
+<div class="mermaid-wrap"><div class="mermaid">
+flowchart LR
+    PNL[&quot;/pnl TradeZella Calendar &amp; Daily Table&quot;] -- &quot;/post/&lt;id&gt;?day=YYYY-MM-DD&quot; --&gt; POST[&quot;/post/&lt;id&gt; (post.html)&quot;]
+    MNQ[&quot;/daily-mnq Recent 20 Sessions&quot;] -- &quot;/post/&lt;id&gt;?day=YYYY-MM-DD&quot; --&gt; POST
+    TRADES[&quot;/trades Filtered Archive&quot;] -- &quot;1-click Charts PDF&quot; --&gt; DETACH[&quot;/detach_viewer/&lt;wkid&gt;&quot;]
+    POST -- &quot;Auto-Scroll + Amber Pulse Highlight&quot; --&gt; DAY[&quot;Exact Trading Day Table/Header&quot;]
+    POST -- &quot;View Trades (PDF Charts)&quot; --&gt; DETACH
+    DETACH -- &quot;Single XHR -&gt; In-Memory Blob&quot; --&gt; PDF[&quot;/pdf/&lt;wkid&gt; (@auth_required)&quot;]
+</div></div>
 
-    <!-- SECTION 1 -->
-    <section id="section-1">
-        <h2>1. Executive Summary</h2>
-        <p><strong>WebBlog</strong> is a Python Flask web application tailored as an active trading journal, methodology reference, and performance log for <strong>E-Micro Futures (MNQ)</strong> trading on the CME. Originally derived from the standard Corey Schafer Flask application architecture, it has been substantially customized with:</p>
-        <ul>
-            <li>A specialized <strong>Weekly Trade Log &amp; Teaser</strong> data pipeline.</li>
-            <li>A dedicated, decoupled <strong>PDF trade chart viewer</strong> (<code>detach_viewer.html</code> &amp; <code>embed_viewer.html</code>) powered by double-buffered zero-flash PDF.js with an LRU pre-render cache and 1-click in-memory Blob Native PDF toggle.</li>
-            <li>A live <strong>Monthly &amp; Cumulative P&amp;L Analytics Dashboard</strong> (<code>/pnl</code> &amp; <code>/pnl/data</code>) powered by <code>pnl_analytics.py</code> (stdlib-only parser + auto-invalidating cache) and Chart.js 4.</li>
-            <li>A dual-tiered authentication system distinguishing <strong>Guest Visitors</strong> (<code>GuestUser</code>) from <strong>Admin / Members</strong> (<code>Admin</code>), with Admin-only registration and global CSRF protection.</li>
-            <li>A custom 935-line <strong>Tkinter Git Automation GUI</strong> (<code>git_push.py</code>) with automatic rollbacks for local and remote repositories.</li>
-            <li>Deployment support for <strong>PythonAnywhere</strong> (<code>evers.pythonanywhere.com</code>).</li>
-            <li>A live SQLite database (<code>site.db</code>) holding <strong>185 trade logs</strong> (4 users, 837 unique trading days across 44 months) actively maintained from May 2023 through December 2026.</li>
-            <li>For full system structure, routes, and the live P&amp;L analytics architecture, see <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/ARCHITECTURE.md">ARCHITECTURE.md</a>.</li>
-        </ul>
-    </section>
+<hr />
+<h2>3. Security Audit: Resolved Controls &amp; Residual Risks</h2>
+<h3>3.1 Resolved Security &amp; Integrity Controls (Verified Dec 2026)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="left">#</th>
+<th align="left">Vulnerability / Risk</th>
+<th align="left">Resolution Implemented</th>
+<th align="left">Files</th>
+<th align="left">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">1</td>
+<td align="left"><strong>Hardcoded Public <code>SECRET_KEY</code> in Git</strong></td>
+<td align="left">Removed public tutorial fallback; <code>create_app()</code> loads env <code>SECRET_KEY</code> or auto-generates a unique 256-bit hex secret persisted in git-ignored <code>instance/.secret_key</code> (<code>chmod 600</code>).</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py"><code>config.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py"><code>__init__.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/.gitignore"><code>.gitignore</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">2</td>
+<td align="left"><strong>Shared Guest/Admin Password &amp; Leftover DB Accounts</strong></td>
+<td align="left">Separated <code>Admin@demos.com</code> and <code>GuestUser@demos.com</code> onto distinct bcrypt hashes; deleted unused 0-post legacy accounts (<code>CoreyMS</code>, <code>nafefe</code>) from <code>site.db</code>.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/site.db"><code>site.db</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">3</td>
+<td align="left"><strong>Unauthenticated Direct Access to Static PDFs</strong></td>
+<td align="left">Added <code>@auth_required</code> <code>/pdf/&lt;weekly_id&gt;</code> (<code>^\d{6}$</code>) via <code>send_from_directory</code>, pointed both PDF viewers to it, added <code>before_request</code> guard on <code>/static/pdf/*</code>, and split PythonAnywhere Static Files to <code>/static/img/</code> and <code>/static/js/</code> only.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py"><code>posts/routes.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py"><code>__init__.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html"><code>detach_viewer.html</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/embed_viewer.html"><code>embed_viewer.html</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">4</td>
+<td align="left"><strong>Missing HTTP Security Headers &amp; Insecure Cookies</strong></td>
+<td align="left">Added <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: SAMEORIGIN</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>, <code>HttpOnly</code>, <code>SameSite=Lax</code>, plus <code>SESSION_COOKIE_SECURE</code>, <code>REMEMBER_COOKIE_SECURE</code>, and <code>Strict-Transport-Security</code> via <code>FLASK_HTTPS_ONLY=1</code> on PythonAnywhere WSGI.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py"><code>config.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py"><code>__init__.py</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">5</td>
+<td align="left"><strong>Missing Global CSRF &amp; Unprotected <code>POST /delete</code></strong></td>
+<td align="left">Enabled <code>CSRFProtect(app)</code> globally and added <code>csrf_token()</code> hidden field to <code>post.html</code> delete modal.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py"><code>__init__.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html"><code>post.html</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">6</td>
+<td align="left"><strong>Open Redirect on <code>/login?next=</code></strong></td>
+<td align="left">Validated <code>next_page</code> via <code>urllib.parse.urlparse()</code> rejecting external schemes, hosts, or protocol-relative <code>//</code> URLs.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py"><code>users/routes.py</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">7</td>
+<td align="left"><strong>Permissive Denylist on Write Routes &amp; Stored XSS Surface</strong></td>
+<td align="left">Switched <code>/post/new</code>, <code>/account</code>, and <code>/register</code> to strict <code>current_user.username == "Admin"</code> allowlist and locked <code>Admin</code> username against accidental rename in <code>/account</code>.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py"><code>posts/routes.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py"><code>users/routes.py</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">8</td>
+<td align="left"><strong>Brute-Force Login Attacks &amp; <code>X-Forwarded-For</code> Spoofing</strong></td>
+<td align="left">Added zero-dep sliding-window rate limiter (<code>10</code> attempts / <code>5 min</code> → HTTP <code>429</code>) on <code>/</code>, <code>/login</code>, and <code>/reset_password</code>; reads <code>X-Real-IP</code> or rightmost proxy-appended <code>X-Forwarded-For</code> entry.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py"><code>users/routes.py</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">9</td>
+<td align="left"><strong>Email Enumeration on <code>/reset_password</code></strong></td>
+<td align="left">Removed <code>"no account with that email"</code> validator error; endpoint always returns identical generic confirmation flash and safely skips SMTP if <code>EMAIL_USER</code>/<code>EMAIL_PASS</code> are unset.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/forms.py"><code>users/forms.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py"><code>users/routes.py</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left"><strong>Unbounded File Uploads</strong></td>
+<td align="left">Added <code>MAX_CONTENT_LENGTH = 5 * 1024 * 1024</code> (5 MB) in <code>Config</code>.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py"><code>config.py</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left"><strong>Dummy SMTP Credentials &amp; Unused Path Variables</strong></td>
+<td align="left">Removed hardcoded Gmail fallback credentials from <code>config.py</code> and unused <code>rp</code>/<code>ip</code> path kwargs from <code>/about</code>.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py"><code>config.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/main/routes.py"><code>main/routes.py</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+<tr>
+<td align="left">12</td>
+<td align="left"><strong>Path Traversal on PDF Viewers &amp; <code>itsdangerous</code> 2.x Breakage</strong></td>
+<td align="left">Enforced <code>^\d{6}$</code> regex on <code>weekly_id</code>; added dual <code>itsdangerous</code> 1.x/2.x serializer compatibility and timezone-safe <code>_utcnow()</code> in <code>models.py</code>.</td>
+<td align="left"><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py"><code>posts/routes.py</code></a>, <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/models.py"><code>models.py</code></a></td>
+<td align="left"><strong>Resolved</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.2 Remaining Residual Risks &amp; Honest Caveats</h3>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div><p><strong>1. Outdated 2019-Era Pinned Python Dependencies (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/requirements.txt"><code>requirements.txt</code></a>)</strong>
+The virtualenv currently runs <code>Flask 1.1.1</code>, <code>Werkzeug 0.16.0</code>, <code>Jinja2 2.10.3</code>, <code>SQLAlchemy 1.3.10</code>, and <code>Pillow 6.2.1</code>. These versions have historical CVEs (notably Pillow image-decoder vulnerabilities). Immediate exploitability is low because image uploads (<code>/account</code>) and HTML posting (<code>/post/new</code>) are strictly restricted to authenticated <code>Admin</code>, and <code>models.py</code> is already forward-compatible with <code>itsdangerous 2.x</code>—but upgrading to Python 3.11+ and Flask 3.x / SQLAlchemy 2.x / Pillow 10+ on a fresh PythonAnywhere virtualenv is the #1 medium-term security upgrade.</p></div>
 
-    <hr>
+<div class="callout callout-note"><div class="callout-title">NOTE</div><p><strong>2. Intentional <code>{{ post.content|safe }}</code> Rendering (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html#L371"><code>post.html</code></a>)</strong>
+Weekly posts store raw HTML trade tables exported from Excel/reporting scripts, requiring Jinja's <code>|safe</code> filter. Because <code>/post/new</code>, <code>/post/&lt;id&gt;/update</code>, and <code>/post/&lt;id&gt;/delete</code> are restricted strictly to <code>Admin</code>, the trust boundary is properly contained—never grant posting rights to untrusted users without adding an HTML sanitizer (<code>bleach</code>/<code>nh3</code>).</p></div>
 
-    <!-- SECTION 2 -->
-    <section id="section-2">
-        <h2>2. System Architecture &amp; Component Inventory</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div><p><strong>3. Per-Worker In-Memory Rate Limiter Scope</strong>
+<code>_FAILED_LOGINS</code> in <code>flaskblog/users/routes.py</code> is process-local RAM. On a single-worker or low-worker PythonAnywhere deployment (1–2 workers), this provides strong practical brute-force friction (effective limit 10–20 attempts / 5 min) with zero external dependencies (no Redis required).</p></div>
 
-        <div class="diagram-container">
-            <pre class="mermaid">
-graph TD
-    CLI[run.py CLI / WSGI Handler] --> Factory[create_app in flaskblog/__init__.py]
-    Factory --> Config[Config in flaskblog/config.py]
-    Factory --> Exts[Extensions: db, bcrypt, login_manager, mail]
-    Factory --> BP_Main[Blueprint: main]
-    Factory --> BP_Users[Blueprint: users]
-    Factory --> BP_Posts[Blueprint: posts]
-    Factory --> BP_Errors[Blueprint: errors]
-    
-    BP_Users --> AuthViews[Guest Login / Member Login / Reset]
-    BP_Posts --> PostViews[Trade Posts / PDF Detach Viewer]
-    BP_Main --> PageViews[Intro / Methods / Trades / P&amp;L / About]
-    
-    Exts --> DB[(SQLite: site.db)]
-    PostViews --> PDFStatic[Static PDFs: /static/pdf/weekly*.pdf]
-    PostViews --> ImgStatic[Static Images: /static/img/BlogPics/*]
-            </pre>
-        </div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div><p><strong>4. Content-Security-Policy (CSP) Header &amp; External CDNs</strong>
+Standard hardening headers are in place, while a strict <code>Content-Security-Policy</code> header is intentionally omitted for now because several templates (<code>methods.html</code>, <code>pnl.html</code>, <code>daily_mnq.html</code>, <code>detach_viewer.html</code>) use inline <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code> blocks and CDN libraries (<code>Bootstrap 4</code>, <code>Chart.js 4</code>, <code>Lightweight Charts 4.2</code>, <code>PDF.js 3.11</code>, <code>Google Fonts</code>). Extracting inline JS to static <code>.js</code> files is the clean prerequisite before enforcing a strict CSP.</p></div>
 
-        <h3>Directory &amp; File Structure</h3>
-
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 22%;">Component</th>
-                        <th style="width: 33%;">Path</th>
-                        <th style="width: 45%;">Responsibility</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Application Runner</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/run.py">run.py</a></td>
-                        <td>Parses command-line flags (<code>-port</code>, <code>-debug</code>, <code>-fdt</code>, <code>-fdt_redirect</code>) and starts the server.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>App Factory</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py">flaskblog/__init__.py</a></td>
-                        <td>Initializes Flask extensions and registers modular blueprints.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Configuration</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py">flaskblog/config.py</a></td>
-                        <td>Defines database URI, application secrets, and email SMTP parameters.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Data Models</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/models.py">flaskblog/models.py</a></td>
-                        <td>Defines <code>User</code> and <code>Post</code> database tables and token generation.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Users Blueprint</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/">flaskblog/users/</a></td>
-                        <td>Login routing, registration, profile updates (Pillow image thumbnailing), password resets.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Posts Blueprint</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/">flaskblog/posts/</a></td>
-                        <td>Trade blog entries, CRUD handlers, and specialized PDF viewers.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Main Blueprint</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/main/">flaskblog/main/</a></td>
-                        <td>Informational pages (<code>intro</code>, <code>methods</code>, <code>trades</code>, <code>pnl</code>, <code>about</code>).</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Error Handlers</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/errors/">flaskblog/errors/</a></td>
-                        <td>Custom Jinja2 error pages for HTTP 403, 404, and 500.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Git Tooling</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/git_push.py">git_push.py</a></td>
-                        <td>Custom Tkinter desktop GUI for step-by-step git staging, committing, pushing, and rollbacks.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>WSGI Configuration</strong></td>
-                        <td><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/%23%20This%20file%20contains%20the%20WSGI%20configuration%20require.py"># This file contains...</a></td>
-                        <td>PythonAnywhere web service entry point loading <code>run.app as application</code>.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <hr>
-
-    <!-- SECTION 3 -->
-    <section id="section-3">
-        <h2>3. Database Schema &amp; Data Models</h2>
-        <p>Defined in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/models.py">flaskblog/models.py</a>:</p>
-
-        <h3>3.1 <code>User</code> Model</h3>
-        <ul>
-            <li><code>id</code> (<code>Integer</code>, Primary Key)</li>
-            <li><code>username</code> (<code>String(20)</code>, Unique, Not Null)</li>
-            <li><code>email</code> (<code>String(120)</code>, Unique, Not Null)</li>
-            <li><code>image_file</code> (<code>String(20)</code>, Default: <code>'default.jpg'</code>)</li>
-            <li><code>password</code> (<code>String(60)</code>, Hashed with Bcrypt)</li>
-            <li><code>posts</code> (<code>relationship</code> back-referenced to <code>Post</code>)</li>
-            <li>Helper methods: <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/models.py#L21-L24"><code>get_reset_token</code></a> and <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/models.py#L25-L33"><code>verify_reset_token</code></a>.</li>
-        </ul>
-
-        <h3>3.2 <code>Post</code> Model</h3>
-        <ul>
-            <li>Standard fields: <code>id</code>, <code>title</code>, <code>date_posted</code>, <code>content</code>, <code>user_id</code> (foreign key to <code>user.id</code>).</li>
-            <li><strong>Extended Teaser Metadata Fields</strong> (tailored for weekly trading cards):
-                <ul>
-                    <li><code>teaser_title</code> (<code>Text</code>): Title displayed on card view.</li>
-                    <li><code>teaser_details</code> (<code>Text</code>): Short timeframe or metadata badge.</li>
-                    <li><code>teaser_caption</code> (<code>Text</code>): Summary notes for the trade week.</li>
-                    <li><code>teaser_img</code> (<code>Text</code>): Static file path for teaser preview image.</li>
-                    <li><code>teaser_content</code> (<code>Text</code>): Teaser body snippet.</li>
-                    <li><code>teaser_wkid</code> (<code>Text</code>): Weekly identifier (e.g. <code>'090726'</code>, linking to <code>/static/pdf/weekly090726.pdf</code>).</li>
-                </ul>
-            </li>
-        </ul>
-    </section>
-
-    <hr>
-
-    <!-- SECTION 4 -->
-    <section id="section-4">
-        <h2>4. Key Workflows &amp; Features</h2>
-
-        <h3>4.1 Dual-Tier Authentication Flow</h3>
-        <ol>
-            <li><strong>Public/Guest &amp; Admin Gateway (<code>/</code>)</strong>:
-                <ul>
-                    <li>The root index route <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L14-L29"><code>index()</code></a> renders <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/frontend.html">frontend.html</a>.</li>
-                    <li>Accepts both <code>"GuestUser"</code> (<code>GuestUser@demos.com</code>) and <code>"Admin"</code> (<code>Admin@demos.com</code>) with case-insensitive email lookup (<code>func.lower</code>). Other accounts are rejected here.</li>
-                    <li><code>GuestUser</code> is explicitly blocked (<code>403</code>) on <code>/post/new</code>, <code>/account</code>, and <code>/register</code>.</li>
-                </ul>
-            </li>
-            <li><strong>Member/Administrator Access (<code>/login</code> &amp; <code>/register</code>)</strong>:
-                <ul>
-                    <li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L48-L65"><code>login()</code></a> uses case-insensitive email lookup and validates <code>next</code> redirects with <code>urllib.parse.urlparse()</code> to prevent open redirects.</li>
-                    <li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L34-L45"><code>register()</code></a> is restricted to authenticated <code>Admin</code> only (<code>403</code> for non-Admin).</li>
-                    <li>All journal routes (<code>/intro</code>, <code>/methods</code>, <code>/trades</code>, <code>/pnl</code>, <code>/pnl/data</code>, <code>/about</code>, <code>/post/&lt;id&gt;</code>, <code>/detach_viewer/&lt;weekly_id&gt;</code>, <code>/embed_viewer/&lt;weekly_id&gt;</code>, <code>/user/&lt;username&gt;</code>) require authentication.</li>
-                </ul>
-            </li>
-        </ol>
-
-        <h3>4.2 Trade Inspection &amp; Zero-Flash PDF Detach Viewer</h3>
-        <ul>
-            <li>Posts display a Weekly KPI summary strip, <code>&larr; Older Week / Newer Week &rarr;</code> navigation, and a <strong>"View Trades (PDF Charts)"</strong> trigger (shown only when <code>static/pdf/weekly&lt;wkid&gt;.pdf</code> exists on disk) in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html">post.html</a>.</li>
-            <li>Clicking executes <code>myDetach()</code>, opening <code>/detach_viewer/&lt;weekly_id&gt;</code> (validated against <code>^\d{6}$</code>).</li>
-            <li><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html">detach_viewer.html</a> downloads the PDF once via XHR into an in-memory Blob and renders slides via double-buffered offscreen <strong>PDF.js</strong> canvases + an adjacent-slide LRU pre-render cache (eliminating white flashes between slides), with a 1-click <strong>Native PDF</strong> toggle sharing the same in-memory Blob.</li>
-        </ul>
-
-        <h3>4.3 Git Push Automation Tool (<code>git_push.py</code>)</h3>
-        <ul>
-            <li>Standalone Tkinter desktop utility.</li>
-            <li>Provides a 5-step guided wizard:
-                <ol>
-                    <li>Initial pre-check, fetch, and stash status.</li>
-                    <li>Staging all changes (<code>git add -A</code>).</li>
-                    <li>Commit message dialog and execution.</li>
-                    <li>Remote update (<code>git push origin -u &lt;branch&gt;</code>).</li>
-                    <li>Verification and automated rollback capability (<code>git reset --soft HEAD~1</code>, <code>git push --force-with-lease</code>).</li>
-                </ol>
-            </li>
-        </ul>
-    </section>
-
-    <hr>
-
-    <!-- SECTION 5 -->
-    <section id="section-5">
-        <h2>5. Security Vulnerabilities &amp; Critical Findings</h2>
-
-        <!-- Callout 1: CAUTION -->
-        <div class="callout callout-caution">
-            <div class="callout-title">
-                <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor">
-                    <path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path>
-                </svg>
-                <span>1. Hardcoded Secrets and Credentials in Version Control <em>(Partially Mitigated &mdash; Dec 2026)</em></span>
-            </div>
-            <div class="callout-content">
-                <p>In <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py#L4-L13">flaskblog/config.py</a> and <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/append.ps1#L1-L4">append.ps1</a>:</p>
-                <ul>
-                    <li>Updated <code>config.py</code> to use <code>os.environ.get(...) or '&lt;fallback&gt;'</code> so environment variables now take precedence whenever set, while keeping existing fallback values so local dev and PythonAnywhere run with zero extra WSGI configuration.</li>
-                    <li><strong>Remaining follow-up:</strong> Rotate <code>SECRET_KEY</code> and mail credentials, set them as environment variables in PythonAnywhere's WSGI file (and a git-ignored <code>.env</code> locally), and then remove the fallback literals and <code>append.ps1</code>.</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Callout 2: RESOLVED -->
-        <div class="callout callout-warning">
-            <div class="callout-title">
-                <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor">
-                    <path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path>
-                </svg>
-                <span>2. Open Redirect Vulnerability in <code>/login</code> <em>(Resolved &mdash; Dec 2026)</em></span>
-            </div>
-            <div class="callout-content">
-                <p>In <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L57-L62">flaskblog/users/routes.py</a>, <code>next_page</code> is now validated using <code>urllib.parse.urlparse()</code> to allow only relative same-host paths (<code>scheme == ''</code>, <code>netloc == ''</code>, starting with <code>/</code> and not <code>//</code>); external URLs are discarded and redirected to <code>main.intro</code>.</p>
-            </div>
-        </div>
-
-        <!-- Callout 3: MITIGATED -->
-        <div class="callout callout-warning">
-            <div class="callout-title">
-                <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor">
-                    <path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path>
-                </svg>
-                <span>3. Unsanitized Content Injection (<code>|safe</code>) <em>(Mitigated &mdash; Dec 2026)</em></span>
-            </div>
-            <div class="callout-content">
-                <p>In <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html#L42">flaskblog/templates/post.html</a>, <code>{{ post.content|safe }}</code> is intentionally retained because weekly trade posts store generated HTML tables, <code>&lt;style&gt;</code> blocks, and inline <code>&lt;svg&gt;</code> P&amp;L charts. To prevent untrusted HTML injection via the guest account, <code>GuestUser</code> is now explicitly blocked (<code>abort(403)</code>) on <code>/post/new</code> (<a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py#L11-L15">flaskblog/posts/routes.py</a>) and <code>/account</code> (<a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/users/routes.py#L75-L79">flaskblog/users/routes.py</a>).</p>
-            </div>
-        </div>
-        <!-- Callout 4: RESOLVED -->
-        <div class="callout callout-warning">
-            <div class="callout-title">
-                <span>4. Global CSRF Protection, Cookie Hardening &amp; Route Auth <em>(Resolved &mdash; Dec 2026)</em></span>
-            </div>
-            <div class="callout-content">
-                <ul>
-                    <li>Enabled <code>CSRFProtect(app)</code> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py">flaskblog/__init__.py</a> and added <code>csrf_token()</code> to the post delete form in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html">post.html</a>.</li>
-                    <li>Hardened session cookies (<code>SESSION_COOKIE_HTTPONLY</code>, <code>SESSION_COOKIE_SAMESITE='Lax'</code>, <code>REMEMBER_COOKIE_HTTPONLY</code>) and set <code>SQLALCHEMY_TRACK_MODIFICATIONS = False</code> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py">flaskblog/config.py</a>.</li>
-                    <li>Restricted <code>/register</code> to <code>Admin</code> only, protected <code>/post/&lt;id&gt;</code>, viewers, and <code>/user/&lt;username&gt;</code> behind login, and validated <code>weekly_id</code> against <code>^\d{6}$</code>.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-    <hr>
-
-    <!-- SECTION 6 -->
-    <section id="section-6">
-        <h2>6. Bugs &amp; Technical Debt</h2>
-
-        <h3>6.1 Runtime Crash Risk in Post Detail View <em>(Resolved &mdash; Dec 2026)</em></h3>
-        <p>In <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/posts/routes.py#L27-L31">flaskblog/posts/routes.py:27-31</a>, previously <code>if len(post.teaser_wkid) != 0:</code> would raise <code>TypeError</code> (HTTP 500) if <code>teaser_wkid</code> were <code>None</code>. Fixed to <code>weekly = post.teaser_wkid or ""</code>.</p>
-
-        <h3>6.2 App Factory Configuration Bug <em>(Resolved &mdash; Dec 2026)</em></h3>
-        <p>In <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/__init__.py#L18-L20">flaskblog/__init__.py:18-20</a>, previously <code>app.config.from_object(Config)</code> ignored the <code>config_class</code> parameter. Fixed to <code>app.config.from_object(config_class)</code>.</p>
-
-        <h3>6.3 Deprecated Dependencies &amp; Breaking Changes</h3>
-        <ul>
-            <li><strong><code>itsdangerous.TimedJSONWebSignatureSerializer</code></strong> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/models.py#L2">flaskblog/models.py:2</a>:<br>
-            This class was removed in <code>itsdangerous</code> 2.1.0. Upgrading dependencies will break password reset tokens unless migrated to <code>itsdangerous.URLSafeTimedSerializer</code> or <code>pyjwt</code>.</li>
-            <li><strong><code>datetime.utcnow</code></strong> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/models.py#L41">flaskblog/models.py:41</a>:<br>
-            Deprecated in Python 3.12+. Modern code should use <code>datetime.now(timezone.utc)</code>.</li>
-            <li><strong>Flask 1.1.1 / SQLAlchemy 1.3.10</strong>:<br>
-            The environment is currently locked to 2019-era releases. Newer Flask (2.x/3.x) and SQLAlchemy (2.0) introduce breaking changes for query syntax (<code>Model.query.get</code> &rarr; <code>db.session.get</code>).</li>
-        </ul>
-
-        <h3>6.4 Manual Authentication Checks in <code>main/routes.py</code> <em>(Resolved &mdash; Dec 2026)</em></h3>
-        <p>In <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/main/routes.py#L10-L55">flaskblog/main/routes.py</a>, the repeated <code>if current_user.is_authenticated</code> blocks across <code>/intro</code>, <code>/methods</code>, <code>/trades</code>, <code>/pnl</code>, and <code>/about</code> were consolidated into an <code>@auth_required</code> decorator that preserves the redirect to <code>/</code> (<code>users.index</code>, the Guest gateway).</p>
-
-        <h3>6.5 Template Markup Inconsistencies</h3>
-        <ul>
-            <li><s><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/frontend.html#L14">flaskblog/templates/frontend.html:14</a>: Duplicate closing <code>&lt;/head&gt;</code> tags.</s> <strong>Resolved (Dec 2026)</strong> &mdash; removed duplicate <code>&lt;/head&gt;</code> tag.</li>
-            <li><s><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/trades.html#L8">flaskblog/templates/trades.html:8</a>: Mismatched tag nesting (<code>&lt;a ...&gt;&lt;h3 ...&gt;...&lt;/a&gt;&lt;/h3&gt;</code>).</s> <strong>Resolved (Dec 2026)</strong> &mdash; fixed to <code>&lt;h3 ...&gt;&lt;a ...&gt;...&lt;/a&gt; &lt;span ...&gt;...&lt;/span&gt;&lt;/h3&gt;</code>; also added <code>?v=&lt;mtime&gt;</code> teaser image cache-busting and <code>transform: translateZ(0)</code> on <code>.teaser-pic</code> in <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/static/main.css#L224-L232">main.css</a> to prevent Chromium GIF repaint stalls inside <code>.intro-inner-div</code>.</li>
-            <li><s><a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html">flaskblog/templates/pnl.html</a>: Placeholder filled with Lorem Ipsum.</s> <strong>Resolved (Dec 2026)</strong> &mdash; Replaced with live interactive Monthly &amp; Cumulative P&amp;L Dashboard powered by <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/main/pnl_analytics.py">pnl_analytics.py</a> and Chart.js 4.</li>
-            <li><s>Broken HTML / mixed-content links in <code>layout.html</code>, <code>about.html</code>, <code>user_posts.html</code>, <code>embed_viewer.html</code>, and <code>intro.html</code>.</s> <strong>Resolved (Dec 2026)</strong> &mdash; Upgraded all fonts/links to HTTPS, fixed nested <code>&lt;body&gt;</code>, unclosed <code>&lt;div&gt;</code>, <code>=intro-page</code> typo, and unified all templates on <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/static/theme.css">theme.css</a>.</li>
-            <li><s>Extraneous test/scratch files: <code>test.html</code>, <code>test - Copy.html</code>, <code>layout.html.original</code>, <code>welcome.html</code>, <code>dummy.html</code>.</s> <strong>Resolved (Dec 2026)</strong> &mdash; Removed all unused template/draft files.</li>
-        </ul>
-    </section>
-
-    <hr>
-
-    <!-- SECTION 7 -->
-    <section id="section-7">
-        <h2>7. Prioritized Recommendations</h2>
-
-        <div class="diagram-container">
-            <pre class="mermaid">
-graph LR
-    P1[Priority 1: Urgent Fixes] --> P2[Priority 2: Stability &amp; Hygiene]
-    P2 --> P3[Priority 3: Feature Completion]
-    P3 --> P4[Priority 4: Stack Modernization]
-            </pre>
-        </div>
-
-        <ol>
-            <li><strong>Security &amp; Secrets Remediation (Mostly Complete)</strong>:
-                <ul>
-                    <li><s>Validate <code>next_page</code> redirects, lock <code>/register</code> to Admin, block <code>GuestUser</code> from <code>/post/new</code> &amp; <code>/account</code>, protect <code>/post/*</code> &amp; viewers, enable <code>CSRFProtect</code>, harden cookie flags.</s> &mdash; All completed (Dec 2026).</li>
-                    <li><s>Make <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/config.py">flaskblog/config.py</a> honor env vars first (<code>os.environ.get(...) or ...</code>)</s> &mdash; Done; when ready, rotate secrets in PythonAnywhere WSGI / local <code>.env</code> and remove fallback literals and <a class="filepath" href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/append.ps1">append.ps1</a>.</li>
-                </ul>
-            </li>
-            <li><strong>Defect Rectification &amp; Template Unification (Completed &mdash; Dec 2026)</strong>:
-                <ul>
-                    <li><s>Fix <code>len(post.teaser_wkid)</code>, <code>from_object(config_class)</code>, <code>SQLALCHEMY_TRACK_MODIFICATIONS = False</code>, Post <code>#316</code> &amp; <code>#334</code> DB typos, <code>embed_viewer</code>/<code>about</code>/<code>user_posts</code> HTML bugs, and unify all 20 templates under <code>theme.css</code>.</s> &mdash; All completed.</li>
-                </ul>
-            </li>
-            <li><strong>P&amp;L Module &amp; UX Features (Completed &mdash; Dec 2026)</strong>:
-                <ul>
-                    <li><s>Live Chart.js <code>/pnl</code> dashboard, <code>/trades</code> Year/Month/Search filters + P&amp;L badges, <code>/post/&lt;id&gt;</code> Prev/Next Week nav + KPI strip, zero-flash PDF.js viewer, and rewritten <code>/methods</code> with interactive 4-stage bracket animation.</s> &mdash; All completed.</li>
-                </ul>
-            </li>
-            <li><strong>Remaining Optional Follow-Ups</strong>:
-                <ul>
-                    <li>Rename or relocate <code># This file contains the WSGI configuration require.py</code>.</li>
-                    <li>Migrate token generation away from <code>TimedJSONWebSignatureSerializer</code> when upgrading to Flask 2.x/3.x and Python 3.12+.</li>
-                </ul>
-            </li>
-        </ol>
-    </section>
-
-    <footer class="doc-footer">
-        Generated from <code>codebase_analysis.md</code> &bull; WebBlog Architecture &amp; Codebase Documentation
-    </footer>
-
+<hr />
+<h2>4. Performance, Caching &amp; Storage Analysis</h2>
+<h3>4.1 Measured Latency &amp; Payload Benchmarks</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Operation / Page</th>
+<th align="left">Before Hardening</th>
+<th align="left">Current (Measured)</th>
+<th align="left">Improvement Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong>Cold-Start P&amp;L Analytics Load</strong></td>
+<td align="left"><code>~2,597 ms</code> (full HTML parse of 185 posts on every worker restart)</td>
+<td align="left"><strong><code>46.6 ms</code></strong> (fresh process cold read from <code>instance/pnl_cache.json</code>)</td>
+<td align="left"><strong>~55× faster</strong> via atomic disk JSON cache keyed on <code>(v2, count, max_id, sum_len)</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Warm P&amp;L Analytics Load</strong></td>
+<td align="left"><code>&lt; 1 ms</code> (RAM cache)</td>
+<td align="left"><strong><code>&lt; 1 ms</code></strong> (RAM cache)</td>
+<td align="left">Unchanged; auto-invalidates on any <code>Post</code> insert/update/delete</td>
+</tr>
+<tr>
+<td align="left"><strong>Daily MNQ JSON (<code>/daily-mnq/data</code>)</strong></td>
+<td align="left">N/A (new feature)</td>
+<td align="left"><strong><code>~25 ms</code></strong> cached (<code>~2.8 s</code> cold Yahoo fetch)</td>
+<td align="left">15-min RAM + disk cache (<code>instance/mnq_daily_cache.json</code>) + 60s refresh throttle</td>
+</tr>
+<tr>
+<td align="left"><strong>Global Page CSS/JS Overhead</strong></td>
+<td align="left"><code>study.css</code> (<code>36.1 KB</code>) + <code>stylesheet.css</code> (<code>17.0 KB</code>) + MathJax 2.7.0 CDN on every page</td>
+<td align="left"><strong>Saved <code>53.1 KB</code> local CSS + external MathJax boot</strong> on 19 of 20 pages</td>
+<td align="left">Retired <code>study.css</code> (migrated <code>.hero-header</code> into <code>theme.css</code>), removed MathJax, scoped <code>stylesheet.css</code> exclusively to <code>post.html</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Methods Page Image Fetch (<code>/methods</code>)</strong></td>
+<td align="left">Eager fetch of all 20 PNGs (<code>25.7 MB</code>) on page load</td>
+<td align="left"><strong>Lazy-loaded on demand</strong> (<code>loading="lazy" decoding="async"</code>) + all 5 sections collapsed by default</td>
+<td align="left">Eliminates initial bandwidth burst without altering PNG quality</td>
+</tr>
+<tr>
+<td align="left"><strong>Detached PDF Slide Transitions</strong></td>
+<td align="left">Visible white flash on every slide change</td>
+<td align="left"><strong>0 white/blank frames</strong> verified across 211 frames</td>
+<td align="left">Double-buffered offscreen canvas swap + <code>#0f172a</code> stage + adjacent-slide LRU pre-render cache + single-download Blob</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.2 Disk Storage &amp; Quota Footprint</h3>
+<p>PythonAnywhere currently shows <strong><code>12.2 GB / 15.0 GB</code> (81% quota used)</strong>, driven primarily by the raw PDF archive:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Directory / File</th>
+<th align="left">Count</th>
+<th align="left">Size on Disk</th>
+<th align="left">Tracked in Git?</th>
+<th align="left">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>flaskblog/static/pdf/</code></td>
+<td align="left"><code>125</code> files</td>
+<td align="left"><strong><code>7,946.67 MB</code> (7.95 GB)</strong></td>
+<td align="left">No (<code>.gitignore</code>)</td>
+<td align="left">High-resolution trade chart PDFs (~64 MB avg); largest driver of PythonAnywhere disk quota.</td>
+</tr>
+<tr>
+<td align="left"><code>flaskblog/static/img/BlogPics/</code></td>
+<td align="left"><code>185</code> files</td>
+<td align="left"><code>78.29 MB</code></td>
+<td align="left">Yes</td>
+<td align="left">Weekly teaser thumbnails/GIFs.</td>
+</tr>
+<tr>
+<td align="left"><code>flaskblog/static/img/MethodsV2/</code></td>
+<td align="left"><code>21</code> files</td>
+<td align="left"><code>25.69 MB</code></td>
+<td align="left">Yes</td>
+<td align="left">Full-resolution UniRenko screenshots &amp; labeled diagrams (lazy-loaded).</td>
+</tr>
+<tr>
+<td align="left"><code>flaskblog/site.db</code></td>
+<td align="left"><code>1</code> file</td>
+<td align="left"><code>11.35 MB</code></td>
+<td align="left">Yes</td>
+<td align="left">SQLite DB containing 185 weekly HTML trade ledgers + 2 users.</td>
+</tr>
+<tr>
+<td align="left"><code>flaskblog/static/js/</code> (unused legacy)</td>
+<td align="left"><code>6</code> files</td>
+<td align="left"><code>2.46 MB</code></td>
+<td align="left">Yes</td>
+<td align="left">Legacy <code>pdf.js</code> (<code>756 KB</code>), <code>pdf.worker.js</code> (<code>1.71 MB</code>), <code>jquery.min.js</code>, <code>outofview.js</code>, <code>picturefill.min.js</code>, <code>tether.min.js</code>—none loaded by templates.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>5. Codebase Complexity, Technical Debt &amp; Hygiene Audit</h2>
+<h3>5.1 Module Size &amp; Complexity Inventory</h3>
+<ul>
+<li><strong>Backend Python (<code>1,721</code> lines across 16 files in <code>flaskblog/</code> + <code>38</code> lines in <code>run.py</code>):</strong> Clean, modular, easy to navigate. Largest files are <code>pnl_analytics.py</code> (<code>560</code> lines), <code>mnq_market.py</code> (<code>278</code> lines), <code>users/routes.py</code> (<code>216</code> lines), <code>posts/routes.py</code> (<code>160</code> lines), and <code>main/routes.py</code> (<code>152</code> lines).</li>
+<li><strong>Templates (<code>8,660</code> lines across 21 HTML files):</strong> Four feature-rich pages account for <code>71%</code> of total template volume:</li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/methods.html"><code>methods.html</code></a> — <code>2,238</code> lines</li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html"><code>pnl.html</code></a> — <code>1,848</code> lines</li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html"><code>detach_viewer.html</code></a> — <code>1,065</code> lines</li>
+<li><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/daily_mnq.html"><code>daily_mnq.html</code></a> — <code>1,041</code> lines</li>
+</ul>
+<h3>5.2 Identified Technical Debt (Low-Risk Cleanup Candidates)</h3>
+<ol>
+<li><strong>Unused Legacy Static Files Still on Disk (~<code>10.4 MB</code>):</strong>
+   - <code>flaskblog/static/study.css</code> (<code>36 KB</code>) and <code>flaskblog/static/login.css</code> (<code>2.7 KB</code>) — no longer referenced by any template.
+   - <code>flaskblog/static/js/pdf.js</code> (<code>756 KB</code>), <code>pdf.worker.js</code> (<code>1.71 MB</code>), <code>jquery.min.js</code> (<code>87 KB</code>), <code>tether.min.js</code> (<code>25 KB</code>), <code>picturefill.min.js</code> (<code>12 KB</code>), <code>outofview.js</code> (<code>2.8 KB</code>) — superseded by CDN PDF.js 3.11 and Bootstrap 4 CDN.
+   - <code>flaskblog/static/videoplayback2.mp4</code> (<code>7.9 MB</code> on PythonAnywhere) and root <code>requirements2.txt</code> / <code>append.ps1</code> — unreferenced legacy artifacts.</li>
+<li><strong>UTF-8 BOM in <code>requirements.txt</code>:</strong> Line 1 of <code>requirements.txt</code> starts with a UTF-8 byte order mark (<code>\ufeffbcrypt==3.1.7</code>), which can occasionally cause <code>pip install -r requirements.txt</code> errors on strict Linux shells unless re-saved as plain UTF-8 (without BOM).</li>
+<li><strong>Inline CSS/JS in Large Templates:</strong> Extracting the <code>&lt;style&gt;</code> and <code>&lt;script&gt;</code> blocks from <code>pnl.html</code>, <code>daily_mnq.html</code>, <code>detach_viewer.html</code>, and <code>methods.html</code> into dedicated <code>static/css/</code> and <code>static/js/</code> modules would improve browser caching across reloads and enable a strict Content-Security-Policy header.</li>
+<li><strong>No Persistent <code>tests/</code> Directory:</strong> Verification scripts were run thoroughly during development in scratch folders (passing <code>-W error::UserWarning</code> + live desktop/mobile headless Chrome suites), but formalizing a small <code>tests/</code> suite in the repo would guard future edits automatically.</li>
+<li><strong>SQLite Binary Tracked in Git (<code>site.db</code>):</strong> Works cleanly for a single-author journal, though care is required never to edit posts directly on PythonAnywhere while also editing <code>site.db</code> locally (always treat local <code>site.db</code> as the single source of truth before pushing).</li>
+</ol>
+<hr />
+<h2>6. Prioritized Next-Horizon Roadmap</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Priority</th>
+<th align="left">Action Item</th>
+<th align="left">Effort</th>
+<th align="left">Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong>P1 (Quick Win)</strong></td>
+<td align="left">Re-save <code>requirements.txt</code> as UTF-8 without BOM; archive/delete unused legacy static files (<code>study.css</code>, <code>login.css</code>, old <code>static/js/pdf*.js</code>, <code>requirements2.txt</code>, <code>append.ps1</code>).</td>
+<td align="left">~10 min</td>
+<td align="left">Cleaner repo, ~<code>2.5 MB</code> smaller Git checkout, reliable <code>pip install -r</code>.</td>
+</tr>
+<tr>
+<td align="left"><strong>P2 (Quota Hygiene)</strong></td>
+<td align="left">Monitor PythonAnywhere <code>15 GB</code> disk quota (currently <code>81%</code> / <code>12.2 GB</code> used); archive oldest 2023 PDFs off-server or expand quota before adding another ~45 weeks of PDFs.</td>
+<td align="left">Ongoing</td>
+<td align="left">Prevents sudden PythonAnywhere disk-full errors during <code>git pull</code> or cache writes.</td>
+</tr>
+<tr>
+<td align="left"><strong>P3 (Medium Term)</strong></td>
+<td align="left">Build a fresh Python 3.11+ virtualenv on PythonAnywhere with <strong>Flask 3.x, Werkzeug 3.x, SQLAlchemy 2.x, Flask-Login 0.6+, Pillow 10+</strong> (note <code>models.py</code> already supports <code>itsdangerous 2.x</code>!).</td>
+<td align="left">1–2 hrs</td>
+<td align="left">Eliminates all 2019-era dependency CVEs and secures multi-year PythonAnywhere runtime support.</td>
+</tr>
+<tr>
+<td align="left"><strong>P4 (Polish)</strong></td>
+<td align="left">Extract inline JS/CSS from <code>pnl.html</code> / <code>daily_mnq.html</code> / <code>methods.html</code> into static assets, add a strict <code>Content-Security-Policy</code> header, and promote the scratch verification scripts into a <code>tests/</code> suite.</td>
+<td align="left">2–3 hrs</td>
+<td align="left">Browser-cached JS/CSS, defense-in-depth CSP against XSS, one-command regression testing.</td>
+</tr>
+</tbody>
+</table></div>
+  </main>
 </div>
-
-<!-- Scripts for Syntax Highlighting & Mermaid Diagrams -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
-<script>
-    hljs.highlightAll();
-</script>
 <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({
-        startOnLoad: true,
-        theme: 'neutral',
-        flowchart: {
-            useMaxWidth: true,
-            htmlLabels: true,
-            curve: 'basis'
-        }
-    });
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: "default", securityLevel: "loose" });
 </script>
-
 </body>
 </html>

@@ -3,372 +3,703 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architecture &amp; Codebase Analysis: WEBBLOG</title>
+<title>Architecture Reference: WEBBLOG (EMINI Futures)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
 <style>
+:root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --subtle: #f8fafc;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --ink: #1e293b;
+    --muted: #475569;
+    --navy: #191970;
+    --navy-mid: #2c3e6b;
+    --accent: #0969da;
+    --green-fg: #15803d;
+    --green-bg: #dcfce7;
+    --amber-fg: #92400e;
+    --amber-bg: #fef3c7;
+    --amber-bd: #f59e0b;
+    --blue-fg: #1e40af;
+    --blue-bg: #eff6ff;
+    --blue-bd: #3b82f6;
+    --red-fg: #991b1b;
+    --red-bg: #fee2e2;
+    --red-bd: #ef4444;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+* { box-sizing: border-box; }
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-    font-size: 15px;
+    font-family: var(--sans);
+    font-size: 14.5px;
     line-height: 1.65;
-    color: #1f2328;
-    background-color: #ffffff;
-    max-width: 1040px;
-    margin: 35px auto;
-    padding: 0 35px 50px 35px;
-}
-h1, h2, h3, h4, h5, h6 {
-    margin-top: 32px;
-    margin-bottom: 16px;
-    font-weight: 600;
-    line-height: 1.25;
-    color: #1f2328;
-}
-h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid #d0d7de; color: #0f4c81; }
-h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid #d0d7de; color: #1f4e78; }
-h3 { font-size: 1.25em; color: #24292f; }
-h4 { font-size: 1.1em; }
-p, blockquote, ul, ol, dl, table, pre {
-    margin-top: 0;
-    margin-bottom: 16px;
-}
-a {
-    color: #0969da;
-    text-decoration: none;
-}
-a:hover {
-    text-decoration: underline;
-}
-code {
-    padding: 0.2em 0.4em;
+    color: var(--ink);
+    background: var(--bg);
     margin: 0;
-    font-size: 85%;
-    background-color: rgba(175, 184, 193, 0.2);
-    border-radius: 6px;
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    padding: 24px 16px 48px;
+}
+.doc-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid #0f172a;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.10);
+}
+.doc-banner {
+    background: linear-gradient(135deg, #191970 0%, #2c3e6b 62%, #4a607a 100%);
+    color: #ffffff;
+    padding: 28px 44px 24px;
+    border-bottom: 2px solid #0f172a;
+}
+.doc-eyebrow {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+}
+.doc-banner h1 {
+    margin: 0 0 8px;
+    padding: 0;
+    border: none;
+    color: #ffffff;
+    font-size: 2rem;
+    line-height: 1.2;
+}
+.doc-banner p {
+    margin: 0;
+    color: #dbe4f0;
+    font-size: 13.5px;
+}
+.doc-body {
+    padding: 32px 44px 44px;
+}
+h2 {
+    margin: 34px 0 14px;
+    padding-bottom: 7px;
+    border-bottom: 2px solid var(--border-soft);
+    font-size: 1.42rem;
+    color: var(--navy);
+}
+h3 {
+    margin: 24px 0 10px;
+    font-size: 1.12rem;
+    color: var(--navy-mid);
+}
+p, ul, ol { margin: 0 0 14px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 5px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: none; border-top: 1px solid var(--border-soft); margin: 26px 0; }
+code {
+    font-family: var(--mono);
+    font-size: 86%;
+    padding: 2px 5px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    color: #0f172a;
 }
 pre {
-    padding: 16px;
-    overflow: auto;
-    font-size: 88%;
-    line-height: 1.45;
-    background-color: #f6f8fa;
-    border-radius: 6px;
-    border: 1px solid #d0d7de;
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #1e293b;
+    border-radius: 7px;
+    padding: 15px 18px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 0 0 18px;
 }
 pre code {
+    background: transparent;
+    border: none;
     padding: 0;
-    background-color: transparent;
-    border: 0;
+    color: inherit;
     font-size: 100%;
 }
-table {
-    border-spacing: 0;
-    border-collapse: collapse;
-    margin-top: 12px;
-    margin-bottom: 20px;
+.table-wrap {
     width: 100%;
-    overflow: auto;
-    display: block;
+    overflow-x: auto;
+    margin: 12px 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
 }
-table th, table td {
-    padding: 8px 14px;
-    border: 1px solid #d0d7de;
-}
-table tr:nth-child(2n) {
-    background-color: #f6f8fa;
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.2px;
+    margin: 0;
 }
 table th {
-    font-weight: 600;
-    background-color: #f2f4f7;
+    background: var(--navy);
+    color: #ffffff;
     text-align: left;
+    padding: 9px 12px;
+    font-weight: 600;
+    white-space: nowrap;
 }
-hr {
-    height: 0.25em;
-    padding: 0;
-    margin: 28px 0;
-    background-color: #d0d7de;
-    border: 0;
+table td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border-soft);
+    vertical-align: top;
+}
+table tbody tr:nth-child(even) {
+    background: var(--subtle);
 }
 blockquote {
-    padding: 0 1em;
-    color: #57606a;
-    border-left: 0.25em solid #d0d7de;
-    margin: 0 0 16px 0;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-left: 4px solid var(--navy);
+    background: var(--subtle);
+    border-radius: 0 6px 6px 0;
+    color: var(--muted);
 }
-ul, ol {
-    padding-left: 2em;
+blockquote p:last-child { margin-bottom: 0; }
+.callout {
+    margin: 14px 0 18px;
+    padding: 13px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
 }
-li {
-    margin-top: 0.25em;
+.callout-note { background: var(--blue-bg); border-color: #bfdbfe; border-left-color: var(--blue-bd); color: #1e3a8a; }
+.callout-warning { background: var(--amber-bg); border-color: #fde68a; border-left-color: var(--amber-bd); color: var(--amber-fg); }
+.callout-caution { background: var(--red-bg); border-color: #fecaca; border-left-color: var(--red-bd); color: var(--red-fg); }
+.callout-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 5px;
 }
-.badge-guard {
-    background-color: #e8f1f8;
-    color: #1F4E78;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid #b8d4e9;
+.mermaid-wrap {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 14px 0 22px;
+    overflow-x: auto;
+    text-align: center;
 }
-.badge-method {
-    background-color: #f6f8fa;
-    color: #24292f;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid #d0d7de;
+@media (max-width: 768px) {
+    body { padding: 10px 8px 32px; }
+    .doc-banner { padding: 20px 18px; }
+    .doc-body { padding: 20px 18px; }
+}
+@media print {
+    body { background: #ffffff; padding: 0; }
+    .doc-shell { border: none; box-shadow: none; }
 }
 </style>
 </head>
-<body class="markdown-body">
+<body>
+<div class="doc-shell">
+  <header class="doc-banner">
+    <div class="doc-eyebrow">WEBBLOG &bull; EMINI Futures Technical Documentation</div>
+    <h1>Architecture Reference: WEBBLOG (EMINI Futures)</h1>
+    <p>Complete system topology, 23-route access matrix, schema, P&amp;L &amp; Daily MNQ engines, security architecture, and PythonAnywhere deployment reference.</p>
+  </header>
+  <main class="doc-body">
+    <blockquote>
+<p><strong>Last Audited:</strong> December 22, 2026 &bull; <strong>Runtime Stack:</strong> Python 3.9 / Flask 1.1.1 / SQLAlchemy 1.3 / SQLite / Chart.js 4 / Lightweight Charts 4.2 / PDF.js 3.11 &bull; <strong>Production Host:</strong> PythonAnywhere (<code>evers.pythonanywhere.com</code>)</p>
+</blockquote>
+<p>This document is the authoritative technical architecture reference for the <strong>WEBBLOG</strong> Flask application—an institutional-style trading journal, multi-timeframe UniRenko methodology reference, multi-year P&amp;L analytics suite, and daily <strong>MNQ (Micro E-mini Nasdaq-100 Futures)</strong> market chart portal.</p>
+<hr />
+<h2>1. System Overview &amp; Repository Topology</h2>
+<p><code>WEBBLOG</code> follows the <strong>Flask Application Factory Pattern</strong> (<code>create_app()</code> in <code>flaskblog/__init__.py</code>) partitioned into four focused <strong>Flask Blueprints</strong> (<code>users</code>, <code>posts</code>, <code>main</code>, <code>errors</code>), backed by a local SQLite database (<code>flaskblog/site.db</code>) and two zero-dependency stdlib analytics/market engines (<code>pnl_analytics.py</code> and <code>mnq_market.py</code>) with atomic JSON disk caches in Flask's <code>instance/</code> directory.</p>
+<pre><code class="text">WEBBLOG/
+├── run.py                            # Local CLI entry point (-port, -debug, -fdt, -fdt_redirect) (38 lines)
+├── requirements.txt                  # 23 pinned Python packages (zero extra runtime deps added)
+├── requirements2.txt                 # Legacy historical dependency snapshot (unused)
+├── ARCHITECTURE.md / .html           # System architecture &amp; design reference (this document)
+├── codebase_analysis.md / .html      # Deep security, performance &amp; maintainability audit
+├── git_push.py / git_push.bat        # Standalone Tkinter 5-step Git automation GUI (935 lines)
+├── append.ps1                        # Legacy PowerShell helper script
+├── .gitignore                        # Excludes PDFs, instance/.secret_key, instance/*_cache.json, *.pyc
+├── .teaser_image_registry.json       # External post-ingestion teaser image placement registry
+├── .post_content_backup.json         # External post-ingestion content backup metadata
+├── instance/                         # Runtime-generated, git-ignored per-deployment artifacts
+│   ├── .secret_key                   # Auto-generated 256-bit hex SECRET_KEY (chmod 600 on Linux)
+│   ├── pnl_cache.json                # Atomic disk cache for parsed P&amp;L analytics (~331 KB)
+│   └── mnq_daily_cache.json          # Atomic 15-min disk cache for Yahoo Finance MNQ=F daily bars
+└── flaskblog/                        # Core Flask application package (~1,721 lines Python)
+    ├── __init__.py                   # App factory, extensions, secret key loader, PDF guard &amp; security headers (84 lines)
+    ├── config.py                     # Env-aware Config: DB URI, cookies, 5MB cap, HTTPS toggle, mail (24 lines)
+    ├── models.py                     # SQLAlchemy ORM models: User &amp; Post + dual itsdangerous 1.x/2.x tokens (70 lines)
+    ├── site.db                       # SQLite database (11.35 MB — 2 users, 185 weekly posts, 839 trading days)
+    ├── users/                        # Authentication, RBAC, profile &amp; password reset blueprint
+    │   ├── routes.py                 # /, /login, /logout, /register, /account, /user/&lt;u &gt;, /reset_password* (216 lines)
+    │   ├── forms.py                  # WTForms: Registration, Login, UpdateAccount, RequestReset, ResetPassword (70 lines)
+    │   └── utils.py                  # Pillow 125x125 avatar resizing &amp; Flask-Mail password reset sender (34 lines)
+    ├── posts/                        # Trade journal CRUD &amp; authenticated PDF viewer blueprint
+    │   ├── routes.py                 # /post/new, /post/&lt;id&gt;, /update, /delete, /embed_viewer, /detach_viewer, /pdf (160 lines)
+    │   └── forms.py                  # PostForm with 6 weekly teaser metadata fields (16 lines)
+    ├── main/                         # Core application pages, P&amp;L parser &amp; Yahoo MNQ market data blueprint
+    │   ├── routes.py                 # /intro, /methods, /trades, /pnl, /pnl/data, /daily-mnq, /daily-mnq/data, /about (152 lines)
+    │   ├── pnl_analytics.py          # Stdlib HTMLParser trade ledger extractor + RAM/disk cache (560 lines)
+    │   └── mnq_market.py             # Stdlib Yahoo Finance MNQ=F fetcher + EMA 20/50/200 + ATR(14) + cache (278 lines)
+    ├── errors/                       # Application-wide HTTP error handlers
+    │   └── handlers.py               # Custom 403, 404, 500 templates (19 lines)
+    ├── templates/                    # 21 Jinja2 templates (~8,660 lines total, unified midnightblue/steel theme)
+    │   ├── layout.html               # Master shell: navbar, flash alerts, modal viewer, {% block head_extra %} (94 lines)
+    │   ├── frontend.html             # Two-column frosted-glass login portal with SVG chart horizon (601 lines)
+    │   ├── intro.html                # MNQ overview, contract specs strip &amp; 3x6 ATM bracket explanation (458 lines)
+    │   ├── methods.html              # 5 collapsible methodology sections, 4-stage animation, ATM calc (2,238 lines)
+    │   ├── trades.html               # Filtered weekly archive, P&amp;L badges, 5-day sparklines, 1-click PDF (526 lines)
+    │   ├── post.html                 # Weekly report, KPI strip, ?day=YYYY-MM-DD direct scroll/highlight, print CSS (499 lines)
+    │   ├── pnl.html                  # Chart.js 4 analytics suite, heatmap, TradeZella calendar, CSV export (1,848 lines)
+    │   ├── daily_mnq.html            # Lightweight Charts 4.2 MNQ candlesticks, EMAs, ATR, collapsible table (1,041 lines)
+    │   ├── detach_viewer.html        # Double-buffered zero-flash PDF.js slide deck + Native PDF Blob toggle (1,065 lines)
+    │   ├── embed_viewer.html         # Inline PDF viewer fallback (22 lines)
+    │   ├── login.html, register.html, account.html, create_post.html, user_posts.html, about.html
+    │   ├── reset_request.html, reset_token.html
+    │   └── errors/                   # 403.html, 404.html, 500.html
+    └── static/                       # Static stylesheets, JS, images, PDFs &amp; avatars
+        ├── main.css                  # Base layout &amp; legacy container primitives (327 lines)
+        ├── theme.css                 # Unified midnightblue/steel theme, .hero-header, mobile &lt;=992px &amp; print CSS (284 lines)
+        ├── modal.css                 # Full-screen lightbox modal styling (205 lines)
+        ├── stylesheet.css            # Excel-HTML table classes (xl65..xl84) — scoped strictly to post.html (727 lines)
+        ├── study.css, login.css      # Retired legacy stylesheets (no longer loaded by any template)
+        ├── js/modalpics.js           # Click-to-zoom image modal controller (77 lines; other vendor JS files unused)
+        ├── img/BlogPics/             # 185 weekly teaser thumbnails (78.29 MB)
+        ├── img/MethodsV2/            # 21 high-res UniRenko charts, annotated key levels &amp; 4 animation frames (25.69 MB)
+        ├── pdf/                      # 125 weekly trade chart PDFs (7.95 GB, git-ignored, auth-gated)
+        └── profile_pics/             # 3 user avatar thumbnails (0.02 MB)
+</code></pre>
 
-<h1>Architecture &amp; Codebase Analysis: WEBBLOG</h1>
+<hr />
+<h2>2. Application Factory, Startup &amp; Middleware Pipeline</h2>
+<h3>2.1 Boot Sequence (<code>run.py</code> / WSGI → <code>flaskblog/__init__.py</code>)</h3>
+<pre><code class="text">WSGI (PythonAnywhere) or CLI (run.py [-port] [-debug] [-fdt] [-fdt_redirect])
+  │
+  ▼
+create_app(Config) in flaskblog/__init__.py
+  ├── 1. Load Config from flaskblog/config.py
+  │       • SQLALCHEMY_DATABASE_URI = env or sqlite:///site.db
+  │       • SQLALCHEMY_TRACK_MODIFICATIONS = False
+  │       • MAX_CONTENT_LENGTH = 5 MB
+  │       • SESSION_COOKIE_HTTPONLY = True, SAMESITE = 'Lax', REMEMBER_COOKIE_HTTPONLY = True
+  │       • SESSION_COOKIE_SECURE / REMEMBER_COOKIE_SECURE = True iff FLASK_HTTPS_ONLY in (1, true, yes)
+  ├── 2. _load_or_create_secret_key(app)
+  │       • Uses env SECRET_KEY if provided; otherwise reads or generates 256-bit hex key in instance/.secret_key
+  ├── 3. Bind Flask Extensions
+  │       • SQLAlchemy (db), Bcrypt (bcrypt), LoginManager (login_manager), Mail (mail), CSRFProtect (csrf)
+  ├── 4. Attach Request/Response Hooks
+  │       • @app.before_request: _protect_private_static_pdfs() -&gt; redirects unauthenticated /static/pdf/* to /
+  │       • @app.after_request:  _apply_security_headers() -&gt; nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy, conditional HSTS
+  └── 5. Register Blueprints: users, posts, main, errors
+</code></pre>
 
-<p>This document contains a comprehensive analysis of the <strong>WEBBLOG</strong> Python Flask web application codebase, including application architecture, execution lifecycles, database models, blueprint routes, templates, and styling.</p>
-
-<hr>
-
-<h2>1. Overall Application Architecture</h2>
-
-<p><code>WEBBLOG</code> is a <strong>Python Flask web application</strong> designed to record and present trading strategies, trade journals, P&amp;L analytics, and educational notes (focused on E-Micro Futures trading / MNQ).</p>
-
-<p>The project is structured using the <strong>Flask Application Factory Pattern</strong> combined with <strong>Flask Blueprints</strong> for modularity.</p>
-
-<pre><code>WEBBLOG/
-├── run.py                          # Application entry point &amp; CLI parser
-├── requirements.txt                # Python dependencies
-├── ARCHITECTURE.md / .html         # Architecture &amp; design reference (this document)
-├── codebase_analysis.md / .html    # Security audit, bugs &amp; remediation roadmap
-├── git_push.py / git_push.bat      # Tkinter Git automation GUI (935 lines) &amp; launcher
-├── append.ps1                      # PowerShell helper script
-├── .teaser_image_registry.json     # Teaser image placement registry (update_post_pnl.py)
-├── .post_content_backup.json       # Post backup metadata (update_post_pnl.py)
-└── flaskblog/                      # Main package
-    ├── __init__.py                 # Application factory (create_app) &amp; extensions
-    ├── config.py                   # App configuration &amp; environment variables
-    ├── models.py                   # SQLAlchemy Models (User, Post)
-    ├── site.db                     # SQLite Database file (185 posts, 4 users)
-    ├── users/                      # User authentication &amp; profile management
-    │   ├── forms.py                # WTForms (Login, Register, Account Update, Password Reset)
-    │   ├── routes.py               # User endpoints (login, logout, account, user_posts)
-    │   └── utils.py                # Helper utilities (save_picture, send_reset_email)
-    ├── posts/                      # Blog &amp; trade posting functionality
-    │   ├── forms.py                # Post WTForm (with extended teaser fields)
-    │   └── routes.py               # Post endpoints (CRUD, embed_viewer, detach_viewer)
-    ├── main/                       # Core navigation pages
-    │   └── routes.py               # Pages: intro, methods, trades, pnl, about
-    ├── errors/                     # HTTP Error Handlers
-    │   └── handlers.py             # Custom 404, 403, 500 error pages
-    ├── templates/                  # Jinja2 HTML templates
-    │   ├── layout.html             # Base layout template with nav &amp; assets
-    │   ├── frontend.html           # Landing page / Guest login entry
-    │   ├── intro.html, methods.html, trades.html, pnl.html, about.html ...
-    │   └── errors/                 # 404.html, 403.html, 500.html
-    └── static/                     # CSS stylesheets, JS scripts, images, PDFs
-        ├── main.css, study.css, modal.css, stylesheet.css, login.css
-        ├── js/                     # modalpics.js &amp; vendor scripts
-        ├── img/BlogPics/           # Weekly teaser images (weeklyMMDDYYcap.jpg)
-        ├── pdf/                    # Weekly trade chart PDFs (weeklyMMDDYY.pdf)
-        └── profile_pics/           # Resized user avatar images</code></pre>
-
-<hr>
-
-<h2>2. Startup &amp; Execution Program Flow</h2>
-
-<pre><code>User -&gt; run.py [-port PORT] [-debug] [-fdt]
-      -&gt; argparse parses CLI arguments
-      -&gt; create_app(config_class=Config) in flaskblog/__init__.py
-      -&gt; Init db, bcrypt, login_manager, mail
-      -&gt; Register blueprints: users, posts, main, errors
-      -&gt; Returns app instance
-      -&gt; app.run(port=args.port)</code></pre>
-
-<ol>
-<li><strong>Invocation:</strong> Executing <code>run.py</code> parses command line arguments via <code>argparse</code>:
+<h3>2.2 Local CLI Switches (<code>run.py</code>)</h3>
 <ul>
-<li><code>-port</code>: Custom port (defaults to 5000).</li>
-<li><code>-debug</code>: Activates Flask Debugger.</li>
-<li><code>-fdt</code>: Enables <code>Flask-DebugToolbar</code>.</li>
-<li><code>-fdt_redirect</code>: Controls DebugToolbar redirect intercepts (<code>DEBUG_TB_INTERCEPT_REDIRECTS</code>).</li>
-</ul></li>
-<li><strong>App Instantiation:</strong> <code>run.py</code> calls <code>create_app()</code> from <code>flaskblog/__init__.py</code>.</li>
-<li><strong>Extension Binding:</strong> Loads <code>config_class</code> settings from <code>flaskblog/config.py</code> (which prioritizes <code>os.environ.get(...)</code> with local fallback defaults) and initializes extensions (<code>db</code>, <code>bcrypt</code>, <code>login_manager</code>, <code>mail</code>).</li>
-<li><strong>Blueprint Registration:</strong> Registers blueprinted route modules (<code>users</code>, <code>posts</code>, <code>main</code>, <code>errors</code>).</li>
-</ol>
-
-<hr>
-
-<h2>3. Database Schema &amp; Data Models</h2>
-
-<p>Defined in <code>flaskblog/models.py</code>:</p>
-
-<h3><code>User</code> Model</h3>
-<ul>
-<li><code>id</code> (<code>Integer</code>, Primary Key)</li>
-<li><code>username</code> (<code>String(20)</code>, Unique, Not Null)</li>
-<li><code>email</code> (<code>String(120)</code>, Unique, Not Null)</li>
-<li><code>image_file</code> (<code>String(20)</code>, Default: <code>'default.jpg'</code>)</li>
-<li><code>password</code> (<code>String(60)</code>, Hashed with Bcrypt)</li>
-<li><code>posts</code> (<code>db.relationship('Post', backref='author', lazy=True)</code>)</li>
-<li><strong>Methods:</strong> <code>get_reset_token()</code> (uses <code>itsdangerous</code> <code>TimedJSONWebSignatureSerializer</code>), <code>verify_reset_token(token)</code>.</li>
+<li><code>-port &lt;int&gt;</code> — Bind custom port (defaults to <code>5000</code>).</li>
+<li><code>-debug</code> — Activates Flask debugger (local development only).</li>
+<li><code>-fdt</code> — Activates <code>Flask-DebugToolbar</code> alongside debug mode.</li>
+<li><code>-fdt_redirect</code> — Disables DebugToolbar redirect interception (<code>DEBUG_TB_INTERCEPT_REDIRECTS = False</code>).</li>
 </ul>
-
-<h3><code>Post</code> Model</h3>
-<ul>
-<li><code>id</code> (<code>Integer</code>, Primary Key)</li>
-<li><code>title</code> (<code>String(100)</code>, Not Null)</li>
-<li><code>date_posted</code> (<code>DateTime</code>, Default: <code>utcnow</code>)</li>
-<li><code>content</code> (<code>Text</code>, Not Null)</li>
-<li><code>user_id</code> (<code>Integer</code>, Foreign Key <code>user.id</code>, Not Null)</li>
-<li><strong>Custom Teaser Metadata Fields:</strong>
-<ul>
-<li><code>teaser_title</code>, <code>teaser_details</code>, <code>teaser_caption</code>, <code>teaser_img</code>, <code>teaser_content</code>, <code>teaser_wkid</code></li>
-</ul></li>
-</ul>
-
-<hr>
-
-<h2>4. User Authentication &amp; Authorization Flow</h2>
-
-<p>Handled in <code>flaskblog/users/routes.py</code>, <code>flaskblog/users/forms.py</code>, and <code>flaskblog/users/utils.py</code>:</p>
-
-<ul>
-<li><strong>Landing Route (<code>/</code>):</strong> Serves <code>frontend.html</code>. Accepts both <code>GuestUser</code> (<code>GuestUser@demos.com</code>) and <code>Admin</code> (<code>Admin@demos.com</code>) with case-insensitive email matching. If already authenticated, redirects straight to <code>/intro</code>.</li>
-<li><strong>Guest vs. Admin Permissions:</strong> <code>GuestUser</code> is explicitly blocked (<code>403</code>) on <code>/post/new</code>, <code>/account</code>, and <code>/register</code>.</li>
-<li><strong>Member Login (<code>/login</code>):</strong> Authenticates member accounts with case-insensitive email lookup (<code>func.lower</code>) and validates the optional <code>next</code> query parameter via <code>urllib.parse.urlparse()</code> so only relative same-host paths are allowed.</li>
-<li><strong>Register (<code>/register</code>):</strong> Restricted to authenticated <code>Admin</code> only (<span class="badge-guard">@login_required</span>, <code>403</code> for non-Admin); hashes password via <code>bcrypt.generate_password_hash()</code>.</li>
-<li><strong>Author Archive (<code>/user/&lt;username&gt;</code>):</strong> Requires authentication; displays paginated cards with weekly P&amp;L badges.</li>
-<li><strong>Account Updates (<code>/account</code>):</strong> <span class="badge-guard">@login_required</span> (blocks <code>GuestUser</code> with <code>403</code>). Allows updating username, email, and uploading profile pictures (<code>PIL.Image</code> 125x125 resize to <code>static/profile_pics/</code>).</li>
-<li><strong>Password Reset (<code>/reset_password</code> &amp; <code>/reset_password/&lt;token&gt;</code>):</strong> Case-insensitive email lookup; generates time-sensitive token, emails recipient via <code>Flask-Mail</code> (<code>send_reset_email()</code>), and verifies token before updating the password.</li>
-</ul>
-
-<hr>
-
-<h2>5. Content &amp; Post Management Flow</h2>
-
-<p>Handled in <code>flaskblog/posts/routes.py</code> and <code>flaskblog/posts/forms.py</code>:</p>
-
-<table>
+<hr />
+<h2>3. Complete Route &amp; Access-Control Matrix (23 Endpoints)</h2>
+<p>All application routes are protected by authentication except the login/reset/logout endpoints. Write and administrative routes enforce a strict <code>current_user.username == "Admin"</code> allowlist.</p>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Endpoint</th>
-<th>Method</th>
-<th>Guard</th>
-<th>Description</th>
+<th align="left">Route</th>
+<th align="left">Methods</th>
+<th align="left">Endpoint</th>
+<th align="left">Access Gate</th>
+<th align="left">Response / Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>/post/new</code></td>
-<td><span class="badge-method">GET, POST</span></td>
-<td><span class="badge-guard">@login_required (non-Guest)</span></td>
-<td>Creates a new post with teaser metadata fields; blocks <code>GuestUser</code> with <code>403</code>.</td>
+<td align="left"><code>/</code></td>
+<td align="left"><code>GET</code>, <code>POST</code></td>
+<td align="left"><code>users.index</code></td>
+<td align="left">Public (rate-limited)</td>
+<td align="left">Two-column landing portal (<code>frontend.html</code>); accepts <code>GuestUser</code> &amp; <code>Admin</code> (case-insensitive); redirects authenticated users to <code>/intro</code>.</td>
 </tr>
 <tr>
-<td><code>/post/&lt;post_id&gt;</code></td>
-<td><span class="badge-method">GET</span></td>
-<td><span class="badge-guard">@auth_required</span></td>
-<td>Displays weekly report with Weekly P&amp;L KPI strip, <code>&larr; Older / Newer Week &rarr;</code> navigation, and detached PDF viewer launcher.</td>
+<td align="left"><code>/login</code></td>
+<td align="left"><code>GET</code>, <code>POST</code></td>
+<td align="left"><code>users.login</code></td>
+<td align="left">Public (rate-limited)</td>
+<td align="left">Member sign-in (<code>login.html</code>); validates <code>?next=</code> with <code>urlparse()</code> against open redirects; allows <code>GuestUser</code> to upgrade to <code>Admin</code>.</td>
 </tr>
 <tr>
-<td><code>/embed_viewer/&lt;weekly_id&gt;</code></td>
-<td><span class="badge-method">GET</span></td>
-<td><span class="badge-guard">@auth_required</span></td>
-<td>Validates 6-digit <code>weekly_id</code> (<code>^\d{6}$</code>); displays embedded weekly trade viewer (<code>embed_viewer.html</code>).</td>
+<td align="left"><code>/logout</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>users.logout</code></td>
+<td align="left">Public</td>
+<td align="left">Clears Flask-Login session and redirects to <code>/</code>.</td>
 </tr>
 <tr>
-<td><code>/detach_viewer/&lt;weekly_id&gt;</code></td>
-<td><span class="badge-method">GET</span></td>
-<td><span class="badge-guard">@auth_required</span></td>
-<td>Validates 6-digit <code>weekly_id</code> (<code>^\d{6}$</code>); displays zero-flash double-buffered PDF.js slide deck with LRU pre-render cache and 1-click in-memory Blob Native PDF toggle (<code>detach_viewer.html</code>).</td>
+<td align="left"><code>/register</code></td>
+<td align="left"><code>GET</code>, <code>POST</code></td>
+<td align="left"><code>users.register</code></td>
+<td align="left"><code>@login_required</code> + <strong><code>Admin</code> only</strong></td>
+<td align="left">Creates new bcrypt-hashed user accounts (<code>403</code> for non-Admin).</td>
 </tr>
 <tr>
-<td><code>/post/&lt;post_id&gt;/update</code></td>
-<td><span class="badge-method">GET, POST</span></td>
-<td><span class="badge-guard">@login_required</span></td>
-<td>Updates post; enforces author check <code>post.author == current_user</code> (returns <code>403</code> if mismatch).</td>
+<td align="left"><code>/account</code></td>
+<td align="left"><code>GET</code>, <code>POST</code></td>
+<td align="left"><code>users.account</code></td>
+<td align="left"><code>@login_required</code> + <strong><code>Admin</code> only</strong></td>
+<td align="left">Updates Admin email &amp; 125×125 Pillow profile photo while preserving <code>"Admin"</code> username (<code>403</code> for non-Admin).</td>
 </tr>
 <tr>
-<td><code>/post/&lt;post_id&gt;/delete</code></td>
-<td><span class="badge-method">POST</span></td>
-<td><span class="badge-guard">@login_required</span></td>
-<td>Deletes post; enforces author check.</td>
+<td align="left"><code>/user/&lt;username&gt;</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>users.user_posts</code></td>
+<td align="left">Authenticated</td>
+<td align="left">Paginated author archive (6 posts/page) with weekly P&amp;L badges.</td>
+</tr>
+<tr>
+<td align="left"><code>/reset_password</code></td>
+<td align="left"><code>GET</code>, <code>POST</code></td>
+<td align="left"><code>users.reset_request</code></td>
+<td align="left">Public (rate-limited)</td>
+<td align="left">Anti-enumeration password reset trigger; always returns generic flash message; sends mail only if SMTP env vars are set.</td>
+</tr>
+<tr>
+<td align="left"><code>/reset_password/&lt;token&gt;</code></td>
+<td align="left"><code>GET</code>, <code>POST</code></td>
+<td align="left"><code>users.reset_token</code></td>
+<td align="left">Public</td>
+<td align="left">Verifies signed reset token (<code>itsdangerous</code> 1.x/2.x compat) and updates bcrypt password hash.</td>
+</tr>
+<tr>
+<td align="left"><code>/intro</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>main.intro</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">MNQ overview, consolidated contract specification strip, 3×6 ATM bracket math &amp; trading mindset.</td>
+</tr>
+<tr>
+<td align="left"><code>/methods</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>main.methods</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">Multi-timeframe UniRenko methodology: 5 collapsible sections, 22-indicator table, 4-stage bracket animation, ATM calculator.</td>
+</tr>
+<tr>
+<td align="left"><code>/trades</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>main.trades</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">Paginated (4/page) weekly journal archive with Year/Month/Keyword filters, P&amp;L badges, 5-day SVG sparklines &amp; 1-click PDF launch.</td>
+</tr>
+<tr>
+<td align="left"><code>/pnl</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>main.pnl</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">Interactive P&amp;L analytics dashboard (<code>pnl.html</code>); hydrates from server-embedded <code>pnl_data</code> payload.</td>
+</tr>
+<tr>
+<td align="left"><code>/pnl/data</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>main.pnl_data</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">JSON API returning full cached P&amp;L summary, monthly aggregates, 839 daily sessions, and per-post weekly stats.</td>
+</tr>
+<tr>
+<td align="left"><code>/daily-mnq</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>main.daily_mnq</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">Daily <code>MNQ=F</code> interactive candlestick &amp; EMA chart (<code>daily_mnq.html</code>) with 6-KPI strip &amp; collapsible Recent 20 Sessions table.</td>
+</tr>
+<tr>
+<td align="left"><code>/daily-mnq/data</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>main.daily_mnq_data</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">JSON API returning cached Yahoo Finance <code>MNQ=F</code> bars, EMAs, summary KPIs &amp; journal day links (supports <code>?refresh=1</code> with 60s cooldown).</td>
+</tr>
+<tr>
+<td align="left"><code>/about</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>main.about</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">Futures risk disclosure, website disclaimer, and copyright fair-use notice.</td>
+</tr>
+<tr>
+<td align="left"><code>/post/new</code></td>
+<td align="left"><code>GET</code>, <code>POST</code></td>
+<td align="left"><code>posts.new_post</code></td>
+<td align="left"><code>@login_required</code> + <strong><code>Admin</code> only</strong></td>
+<td align="left">Creates a new weekly trade post with teaser metadata (<code>403</code> for non-Admin).</td>
+</tr>
+<tr>
+<td align="left"><code>/post/&lt;int:post_id&gt;</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>posts.post</code></td>
+<td align="left"><code>@auth_required</code></td>
+<td align="left">Renders weekly trade report (<code>post.html</code>), KPI strip, Prev/Next Week nav, PDF button, Print Tear-Sheet, and <code>?day=YYYY-MM-DD</code> jump/highlight.</td>
+</tr>
+<tr>
+<td align="left"><code>/post/&lt;int:post_id&gt;/update</code></td>
+<td align="left"><code>GET</code>, <code>POST</code></td>
+<td align="left"><code>posts.update_post</code></td>
+<td align="left"><code>@login_required</code> + <strong>Post Author</strong></td>
+<td align="left">Edits post content and teaser metadata (<code>403</code> if <code>post.author != current_user</code>).</td>
+</tr>
+<tr>
+<td align="left"><code>/post/&lt;int:post_id&gt;/delete</code></td>
+<td align="left"><code>POST</code></td>
+<td align="left"><code>posts.delete_post</code></td>
+<td align="left"><code>@login_required</code> + <strong>Post Author</strong> + CSRF</td>
+<td align="left">Deletes post from SQLite (<code>403</code> if not author).</td>
+</tr>
+<tr>
+<td align="left"><code>/embed_viewer/&lt;weekly_id&gt;</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>posts.embed_viewer</code></td>
+<td align="left"><code>@auth_required</code> + <code>^\d{6}$</code></td>
+<td align="left">Embedded <code>&lt;embed&gt;</code> PDF viewer loading <code>/pdf/&lt;weekly_id&gt;</code>.</td>
+</tr>
+<tr>
+<td align="left"><code>/detach_viewer/&lt;weekly_id&gt;</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>posts.detach_viewer</code></td>
+<td align="left"><code>@auth_required</code> + <code>^\d{6}$</code></td>
+<td align="left">Popup zero-flash double-buffered PDF.js slide deck + Native PDF Blob toggle loading <code>/pdf/&lt;weekly_id&gt;</code>.</td>
+</tr>
+<tr>
+<td align="left"><code>/pdf/&lt;weekly_id&gt;</code></td>
+<td align="left"><code>GET</code></td>
+<td align="left"><code>posts.serve_pdf</code></td>
+<td align="left"><code>@auth_required</code> + <code>^\d{6}$</code></td>
+<td align="left">Authenticated <code>send_from_directory()</code> stream for <code>static/pdf/weekly&lt;weekly_id&gt;.pdf</code> (<code>application/pdf</code>).</td>
 </tr>
 </tbody>
-</table>
-
-<hr>
-
-<h2>6. Main Navigation &amp; Page Routing</h2>
-
-<p>Handled in <code>flaskblog/main/routes.py</code> and <code>flaskblog/main/pnl_analytics.py</code>:</p>
-
+</table></div>
+<hr />
+<h2>4. Database Schema &amp; Live Dataset Profile</h2>
+<p>Defined in <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/models.py"><code>flaskblog/models.py</code></a> and stored in <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/site.db"><code>flaskblog/site.db</code></a> (<code>11.35 MB</code>):</p>
+<h3>4.1 <code>User</code> Table</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Column</th>
+<th align="left">Type / Constraints</th>
+<th align="left">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>id</code></td>
+<td align="left"><code>Integer</code>, Primary Key</td>
+<td align="left">Active IDs: <code>2</code> (<code>Admin</code>), <code>4</code> (<code>GuestUser</code>). Legacy test accounts removed.</td>
+</tr>
+<tr>
+<td align="left"><code>username</code></td>
+<td align="left"><code>String(20)</code>, Unique, Not Null</td>
+<td align="left">Drives RBAC allowlist (<code>"Admin"</code> vs <code>"GuestUser"</code>).</td>
+</tr>
+<tr>
+<td align="left"><code>email</code></td>
+<td align="left"><code>String(120)</code>, Unique, Not Null</td>
+<td align="left">Queried case-insensitively (<code>func.lower(User.email)</code>).</td>
+</tr>
+<tr>
+<td align="left"><code>image_file</code></td>
+<td align="left"><code>String(20)</code>, Not Null, Default <code>'default.jpg'</code></td>
+<td align="left">Filename under <code>flaskblog/static/profile_pics/</code>.</td>
+</tr>
+<tr>
+<td align="left"><code>password</code></td>
+<td align="left"><code>String(60)</code>, Not Null</td>
+<td align="left">Bcrypt hash (separate distinct passwords for <code>Admin</code> and <code>GuestUser</code>).</td>
+</tr>
+</tbody>
+</table></div>
 <ul>
-<li>All main views are protected by the <code>@auth_required</code> decorator in <code>flaskblog/main/routes.py</code>, redirecting unauthenticated visitors to <code>users.index</code> (<code>/</code>).</li>
-<li><strong><code>/intro</code></strong>: Streamlined E-Micro MNQ intro (<code>intro.html</code>) with consolidated 6-spec contract banner, current 3&times; 6-contract T1/T2 ATM bracket math, mindset notes, and poem ("Shattered Innocence").</li>
-<li><strong><code>/methods</code></strong>: Complete rewritten MNQ UniRenko 20/40/80 methodology (<code>methods.html</code>) with live NinjaTrader chart figures (<code>static/img/MethodsV2/</code>), labeled <code>HOD/YHOD/LOD/YLOD/200 EMA/POC/VWAP</code> chart, 5-panel anatomy table, 22-indicator reference table, Trader's Quick Read card, and 16-trade audit.</li>
-<li><strong><code>/trades</code></strong>: Paginated list of weekly posts (4 per page) with Year, Month, and keyword search filters, automatic <code>?v=&lt;mtime&gt;</code> teaser image cache-busting, and live Weekly Net P&amp;L / Win Days / Trades badges pulled from <code>pnl_analytics.get_post_weekly_stats()</code>.</li>
-<li><strong><code>/pnl</code> &amp; <code>/pnl/data</code></strong>: Interactive Monthly &amp; Cumulative P&amp;L Analytics Dashboard (<code>pnl.html</code> + JSON API) powered by <code>pnl_analytics.py</code> and Chart.js 4.</li>
-<li><strong><code>/about</code></strong>: Risk Disclosure, Website Disclaimer, and Copyright Notice (<code>about.html</code>).</li>
+<li><strong>Forward-Compatible Reset Tokens (<code>models.py</code>):</strong> Uses <code>TimedJSONWebSignatureSerializer</code> on <code>itsdangerous 1.1.x</code> and automatically falls back via <code>try/except ImportError</code> to <code>URLSafeTimedSerializer</code> (with explicit <code>salt='password-reset'</code> and <code>max_age</code>) on <code>itsdangerous 2.x</code>.</li>
 </ul>
-
-<hr>
-
-<h2>7. HTML Template Architecture</h2>
-
-<p>Templates use <strong>Jinja2 inheritance</strong> centered around <code>flaskblog/templates/layout.html</code>:</p>
-
-<pre><code>layout.html (Base Structure, Navbar, Flash Alerts, JS/CSS Links)
-  ├── intro.html        (Extends layout.html -&gt; {% block content %})
-  ├── methods.html      (Extends layout.html -&gt; {% block content %})
-  ├── trades.html       (Extends layout.html -&gt; {% block content %})
-  ├── pnl.html          (Extends layout.html -&gt; {% block content %})
-  ├── about.html        (Extends layout.html -&gt; {% block content %})
-  ├── post.html         (Extends layout.html -&gt; {% block content %})
-  ├── account.html      (Extends layout.html -&gt; {% block content %})
-  └── login/register    (Extends layout.html or standalone frontend.html)</code></pre>
-
+<h3>4.2 <code>Post</code> Table</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Column</th>
+<th align="left">Type / Constraints</th>
+<th align="left">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>id</code></td>
+<td align="left"><code>Integer</code>, Primary Key</td>
+<td align="left">Currently <strong>185 posts</strong> (<code>id 212..396</code>, May 2023 – Dec 2026), all owned by <code>Admin</code> (<code>user_id=2</code>).</td>
+</tr>
+<tr>
+<td align="left"><code>title</code></td>
+<td align="left"><code>String(100)</code>, Not Null</td>
+<td align="left">Weekly display title (e.g., <code>"Trading 4th Week of December"</code>).</td>
+</tr>
+<tr>
+<td align="left"><code>date_posted</code></td>
+<td align="left"><code>DateTime</code>, Not Null, Default <code>_utcnow</code></td>
+<td align="left">Naive UTC timestamp generated via <code>datetime.now(timezone.utc).replace(tzinfo=None)</code>.</td>
+</tr>
+<tr>
+<td align="left"><code>content</code></td>
+<td align="left"><code>Text</code>, Not Null</td>
+<td align="left">Full weekly HTML trade ledger (classic Excel-HTML tables for 2023–2025; modern <code>.session-title</code> report blocks for 2026).</td>
+</tr>
+<tr>
+<td align="left"><code>user_id</code></td>
+<td align="left"><code>Integer</code>, Foreign Key <code>user.id</code>, Not Null</td>
+<td align="left">Author reference (<code>backref='author'</code>).</td>
+</tr>
+<tr>
+<td align="left"><code>teaser_title</code>, <code>teaser_details</code>, <code>teaser_caption</code>, <code>teaser_img</code>, <code>teaser_content</code>, <code>teaser_wkid</code></td>
+<td align="left"><code>Text</code>, Nullable</td>
+<td align="left">Card metadata for <code>/trades</code> and <code>/user/&lt;username&gt;</code>; <code>teaser_wkid</code> (<code>MMDDYY</code>, e.g. <code>121426</code>) links each post to <code>weeklyMMDDYY.pdf</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.3 Live Verified Performance Dataset (May 30, 2023 – Dec 22, 2026)</h3>
 <ul>
-<li><strong>Navbar:</strong> Bootstrap 4 navigation header dynamically rendering nav links based on <code>current_user</code> state and guest vs member role.</li>
-<li><strong>Flashed Messages:</strong> Uses <code>get_flashed_messages(with_categories=true)</code> rendered inside dynamic Bootstrap <code>.alert</code> containers.</li>
-<li><strong>MathJax Integration:</strong> Included in <code>layout.html</code> for rendering MathML mathematical expressions.</li>
-<li><strong>Modal Image Viewer:</strong> Global <code>#myModal</code> overlay controlled by <code>static/js/modalpics.js</code> for enlarging inline trade chart screenshots.</li>
+<li><strong>Weekly Posts:</strong> <code>185</code> &bull; <strong>Unique Trading Days:</strong> <code>839</code> (<code>788W</code>, <code>93.9%</code> day win rate) &bull; <strong>Months:</strong> <code>44</code> (<code>42W / 2L</code>, <code>95.5%</code> month win rate)</li>
+<li><strong>Total Trade Cycles:</strong> <code>7,133</code> &bull; <strong>Total Contracts:</strong> <code>30,137</code></li>
+<li><strong>All-Time Net P&amp;L:</strong> <code>+$377,104.58</code> &bull; <strong>Avg Month:</strong> <code>+$8,570.56</code> &bull; <strong>Avg Day:</strong> <code>+$449.47</code> &bull; <strong>Profit Factor:</strong> <code>40.38</code> &bull; <strong>Max Monthly Drawdown:</strong> <code>-$208.82</code> &bull; <strong>Best Month:</strong> <code>Jul 2026 (+$31,264.00)</code></li>
 </ul>
-
-<hr>
-
-<h2>8. Styling &amp; CSS Asset Hierarchy</h2>
-
-<p>Assets in <code>flaskblog/static/</code>:</p>
-
+<hr />
+<h2>5. Server-Side Analytics &amp; Market Data Engines</h2>
+<p>Both backend engines rely strictly on Python's <strong>standard library</strong> (zero additional third-party packages).</p>
+<h3>5.1 P&amp;L Analytics Engine (<code>flaskblog/main/pnl_analytics.py</code>)</h3>
 <ol>
-<li><strong><code>main.css</code></strong>: Core styling for layout, navigation bar (<code>bg-steel</code>), site header, content blocks, flash message centering, and <code>.teaser-pic</code> (<code>transform: translateZ(0)</code> GPU layer promotion for animated GIFs).</li>
-<li><strong><code>theme.css</code></strong>: Shared midnightblue/steel theme primitives (<code>.wb-page</code>, <code>.wb-card</code>, <code>.wb-input</code>, <code>.wb-btn</code>, <code>.wb-badge</code>, active navbar underline) used across unified templates.</li>
-<li><strong><code>study.css</code></strong>, <strong><code>modal.css</code></strong>, <strong><code>stylesheet.css</code></strong>, <strong><code>login.css</code></strong>: Legacy study notes, image zoom modal overlay, Excel table rules, and frontpage login layout.</li>
-<li><strong>External Libraries (HTTPS CDN, zero extra Python packages):</strong> Bootstrap 4.0.0, Google Fonts (<code>Lobster Two</code>, <code>Roboto</code>), MathJax 2.7.0, Chart.js 4.4.1 (<code>/pnl</code>), and PDF.js 3.11.174 (<code>/detach_viewer</code>).</li>
+<li><strong>Multi-Format HTML Extraction:</strong> <code>_PostTableParser(HTMLParser)</code> strips <code>&lt;style&gt;</code> blocks and parses both modern <code>&lt;div class="session-title"&gt;YYYY-MM-DD ...&lt;/div&gt;</code> blocks and legacy Excel-HTML table rows (<code>Monday, May 29, 2023</code>, <code>M/D/YYYY</code>).</li>
+<li><strong>Data Normalization &amp; Self-Healing:</strong>
+   - <code>_parse_money()</code> repairs Excel comma-as-decimal typos (e.g., <code>365,50</code> → <code>365.50</code>) and parenthesized negatives.
+   - Isolated single-day date typos inside a weekly post are repaired when flanked by valid adjacent dates matching <code>teaser_wkid</code>.
+   - Duplicate dates across overlapping posts are deduplicated by preferring the post whose <code>teaser_wkid</code> is closest to the session date.</li>
+<li><strong>Aggregations Produced:</strong> Daily records (net, running equity, equity drawdown, intraday peak/DD, win ratio, longs/shorts, contracts), monthly summaries, all-time KPIs, and per-post weekly summaries (including cumulative daily <code>spark</code> points for <code>/trades</code> inline SVG sparklines).</li>
+<li><strong>3-Tier Auto-Invalidating Cache:</strong>
+   - <strong>Cache Key:</strong> <code>(_CACHE_VERSION, COUNT(Post.id), MAX(Post.id), SUM(LENGTH(Post.content)))</code>.
+   - <strong>Tier 1 (RAM):</strong> <code>_CACHE_PAYLOAD</code> hit in <code>&lt; 1 ms</code>.
+   - <strong>Tier 2 (Disk JSON):</strong> <code>instance/pnl_cache.json</code> (<code>~331 KB</code>, written atomically via <code>tempfile.mkstemp</code> + <code>os.replace</code>) reloads on cold worker start in <strong>~47 ms</strong>, automatically converting string JSON keys in <code>post_stats</code> back to integers.
+   - <strong>Tier 3 (DB Parse):</strong> Full parse of all 185 posts (~2.6 s) runs only when a post is created, edited, or deleted (or <code>_CACHE_VERSION</code> bumps).</li>
 </ol>
-
-<hr>
-
-<h2>9. P&amp;L Analytics Module (<code>pnl_analytics.py</code> + Chart.js 4)</h2>
-
-<h3>Technical Design Overview</h3>
-<p>The P&amp;L module (<code>/pnl</code> and <code>/pnl/data</code> routes) extracts live trading performance directly from <code>Post.content</code> in <code>site.db</code> using <strong>Python's standard library only</strong> (zero external Python dependencies), paired with client-side <strong>Chart.js 4</strong> interactive visualizations:</p>
-
+<h3>5.2 Daily MNQ Market Data Engine (<code>flaskblog/main/mnq_market.py</code>)</h3>
+<ol>
+<li><strong>Data Source:</strong> Fetches 2 years of CME continuous Micro E-mini Nasdaq-100 daily OHLCV bars from Yahoo Finance (<code>https://query1.finance.yahoo.com/v8/finance/chart/MNQ%3DF?range=2y&amp;interval=1d</code>) via <code>urllib.request</code>, filtering null holiday rows and deduplicating dates.</li>
+<li><strong>Technical Indicators (Server-Computed on Full 2-Year Series):</strong>
+   - <strong>20 EMA</strong>, <strong>50 EMA</strong>, and <strong>200 EMA</strong> (full 2-year warm-up ensures accurate 200 EMA even on <code>1M</code>/<code>3M</code> zooms).
+   - <strong>Wilder's 14-Day ATR</strong> (expressed in points, <code>$2/pt</code> single-contract dollars, and 18-contract <code>3×6</code> ATM dollars).
+   - <strong>Previous Session High / Low (<code>YHOD</code> / <code>YLOD</code>)</strong>, <strong>52-Week High / Low</strong> &amp; distance from 52W high, and <strong>20-Day Average Volume</strong>.</li>
+<li><strong>Caching &amp; Resilience:</strong>
+   - 15-minute TTL (<code>900 s</code>) cached in memory and atomically on disk (<code>instance/mnq_daily_cache.json</code>).
+   - Manual refresh (<code>/daily-mnq/data?refresh=1</code>) enforces a <strong>60-second cooldown</strong> to protect against Yahoo rate limits.
+   - On network/upstream errors, serves the last cached dataset with <code>stale: true</code> and an informational banner instead of failing the page.</li>
+</ol>
+<hr />
+<h2>6. Frontend Architecture &amp; Template Breakdown</h2>
+<h3>6.1 Global Shell, CSS Scoping &amp; Responsive Design</h3>
 <ul>
-<li><strong>Dual-Era Parser (<code>flaskblog/main/pnl_analytics.py</code>):</strong> Parses both historical Excel-HTML tables (2023–2026) and modern <code>session-card</code> reports (late 2026), normalizing typos and deduplicating overlapping dates automatically in memory.</li>
-<li><strong>Auto-Invalidating In-Memory Cache:</strong> Keyed on <code>(COUNT(Post.id), MAX(Post.id), SUM(length(Post.content)))</code>. Subsequent loads serve in ~25 ms and refresh automatically whenever posts change.</li>
-<li><strong>Shared Weekly Stats (<code>get_post_weekly_stats()</code>):</strong> Feeds both <code>/trades</code> weekly P&amp;L badges and <code>/post/&lt;id&gt;</code> weekly KPI summary strips from the same cache.</li>
-<li><strong>Interactive Dashboard (<code>pnl.html</code>):</strong> Year filter pills, 6 dynamic KPI cards, Cumulative Equity Curve (Monthly/Daily toggle), Monthly Net P&amp;L Bar Chart, Year-over-Year Monthly Trajectory, Day-of-Week Edge + Long/Short balance, Year &times; Month Heatmap Matrix, clickable Daily Drill-Down chart &amp; ledger linked directly to <code>/post/&lt;id&gt;</code> and <code>/detach_viewer/&lt;wkid&gt;</code>, and 1-click Monthly/Daily CSV export.</li>
+<li><strong><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/layout.html"><code>layout.html</code></a>:</strong> Loads HTTPS Google Fonts (<code>Lobster Two</code>, <code>Roboto</code>), Bootstrap 4.0 CSS/JS, <code>main.css</code>, <code>modal.css</code>, <code>theme.css</code>, and <code>js/modalpics.js</code>. Retired legacy <code>study.css</code> (36 KB) and global MathJax 2.7.0 CDN scripts have been removed; <code>stylesheet.css</code> (17 KB Excel table styling) is injected exclusively on <code>post.html</code> via <code>{% block head_extra %}</code>.</li>
+<li><strong><a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/static/theme.css"><code>theme.css</code></a>:</strong> Defines the shared midnight-blue (<code>#191970</code>) / steel-gradient (<code>#9ba6b1 → #ffffff</code>) card system (<code>.wb-card</code>, <code>.wb-btn</code>, <code>.wb-badge</code>, <code>.wb-input</code>), active navbar underline, migrated <code>.hero-header</code> serif rules, <strong><code>@media (max-width: 992px)</code> responsive layout</strong> (releasing fixed <code>82vh</code>/<code>79vh</code> <code>.intro-page</code>/<code>.intro-inner-div</code> containers into natural single-scrollbar mobile scrolling while preserving the framed desktop viewport), and <strong><code>@media print</code></strong> tear-sheet rules.</li>
 </ul>
-
-<hr>
-
-<h2>10. Security Audit &amp; Technical Debt</h2>
+<h3>6.2 Core Feature Views</h3>
 <ul>
-<li>Known security findings, code defects, legacy dependency notes, and the prioritized remediation roadmap are tracked separately in <a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/codebase_analysis.md"><code>codebase_analysis.md</code></a> (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/codebase_analysis.html">HTML</a>).</li>
+<li><strong>Front-Page Sign-In Portal (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/frontend.html"><code>frontend.html</code></a>):</strong> Two-column frosted-glass trading portal over <code>stock-exchange.jpg</code> + subtle grid + inline SVG candlestick/equity horizon; left showcase card with 4 feature tiles and MNQ spec strip; right elevated sign-in form with icon inputs, inline password visibility toggle, Remember Me, and Forgot Password link.</li>
+<li><strong>Intro (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/intro.html"><code>intro.html</code></a>):</strong> Consolidated MNQ contract specifications strip, verified <code>3×6</code> MNQ ATM bracket math (<code>+10 pt T1 / +20 pt T2</code>), schedule, and mindset reflections.</li>
+<li><strong>Trading Methods (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/methods.html"><code>methods.html</code></a>):</strong> All 5 major sections (<code>01 Chart Architecture</code>, <code>02 Signals &amp; Highlighted Ovals</code>, <code>03 Trade Setups &amp; ATM</code>, <code>04 Trade Style &amp; Risk</code>, <code>05 Weekly121426 16-Trade Audit</code>) plus nested <code>Panel Anatomy</code> and <code>22-Indicator Reference</code> tables use sleek collapsible <code>&lt;details&gt;</code> cards; includes Trader's Quick Read card, annotated <code>key_levels_labeled.png</code> (12 labeled market features), interactive 4-stage Bracket Trade Animation card (<code>Paused</code> default + Play/Pause/Step/Speed controls + full-screen zoom controls), interactive MNQ ATM Position &amp; Risk Calculator, and <code>loading="lazy" decoding="async"</code> across all 20 chart images.</li>
+<li><strong>Weekly Trade Archive (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/trades.html"><code>trades.html</code></a>):</strong> Year/Month/Keyword filter bar, horizontal KPI split (Total Weeks left / Page right), per-week P&amp;L badges, inline 5-day cumulative SVG equity sparklines, and 1-click <code>Charts PDF ↗</code> detach buttons.</li>
+<li><strong>Weekly Trade Report (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/post.html"><code>post.html</code></a>):</strong> Weekly 5-KPI strip, Prev/Next Week navigation, <code>Print Report</code> tear-sheet mode, PDF existence check, CSRF-protected delete modal, and <strong>Direct Day Jump</strong> (<code>?day=YYYY-MM-DD</code> / <code>#day-YYYY-MM-DD</code>) that matches modern ISO headers, long/short month strings, and slash dates across all 185 posts, smoothly scrolls the active container to that exact day, and pulses an amber highlight.</li>
+<li><strong>Zero-Flash Detached PDF Viewer (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/detach_viewer.html"><code>detach_viewer.html</code></a>):</strong> Downloads <code>/pdf/&lt;weekly_id&gt;</code> once via XHR into an in-memory <code>Blob</code>; renders slides onto an offscreen canvas buffer before atomic swap into <code>#pdfCanvas</code> with a dark <code>#0f172a</code> backdrop and adjacent-slide LRU pre-render cache (0 white flash frames), keyboard arrows/Space/Home/End navigation, thumbnail strip, zoom controls, and 1-click <strong>Native PDF</strong> toggle sharing the same Blob.</li>
+<li><strong>P&amp;L Analytics Dashboard (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/pnl.html"><code>pnl.html</code></a>):</strong> Defaults to current year (<code>2026</code>) + <code>Daily</code> cumulative equity curve; features 6 KPIs, Win-Streak strip, Chart.js 4 Cumulative Equity Curve, Monthly Net Bar, YoY Trajectory, Day-of-Week Edge (<code>Mon (+Sun)</code> folding Sunday Globex into Monday), Daily P&amp;L Distribution Histogram, Year × Month Heatmap Matrix, TradeZella Mon–Fri Calendar Grid (<code>+Sun</code> badge when Sunday Globex is folded into Monday), Daily Drill-Down table (all day links pass <code>?day=YYYY-MM-DD</code>), and Monthly/Daily CSV export.</li>
+<li><strong>Daily MNQ Chart (<a href="file:///C:/Users/colin/Documents/GitHub/WEBBLOG/flaskblog/templates/daily_mnq.html"><code>daily_mnq.html</code></a>):</strong> Live quote hero + Refresh button, 6-KPI strip (Open/Close, Day Range, YHOD/YLOD, 200 EMA status, 14-Day ATR, 52W Range), TradingView <strong>Lightweight Charts v4.2.0</strong> dark candlestick + volume chart with <code>1M/3M/6M/YTD/1Y/2Y</code> range buttons, <strong>~8% right-side bar displacement</strong> (<code>setVisibleLogicalRange</code>), locked single-line 2-row Legend Dock above the canvas (zero text blocking candles, zero hover layout jump), 20/50/200 EMA &amp; YHOD/YLOD toggles, and a collapsible <strong>Recent 20 Daily Sessions</strong> table with <code>?day=YYYY-MM-DD</code> links straight to matching journal reports.</li>
 </ul>
+<hr />
+<h2>7. Security Architecture Summary</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th align="left">Control Layer</th>
+<th align="left">Implementation</th>
+<th align="left">Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><strong>Secret Key Management</strong></td>
+<td align="left">Reads <code>os.environ['SECRET_KEY']</code>; auto-generates &amp; persists unique 256-bit hex key in git-ignored <code>instance/.secret_key</code> (<code>chmod 600</code>).</td>
+<td align="left"><code>flaskblog/config.py</code>, <code>flaskblog/__init__.py</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Password Storage &amp; Roles</strong></td>
+<td align="left">Distinct bcrypt hashes for <code>Admin</code> (<code>id=2</code>) and <code>GuestUser</code> (<code>id=4</code>); unused legacy accounts deleted; strict <code>Admin</code> allowlist on <code>/post/new</code>, <code>/account</code>, <code>/register</code>.</td>
+<td align="left"><code>flaskblog/site.db</code>, <code>users/routes.py</code>, <code>posts/routes.py</code></td>
+</tr>
+<tr>
+<td align="left"><strong>CSRF Protection</strong></td>
+<td align="left">Global <code>CSRFProtect(app)</code> active on all forms and <code>POST /post/&lt;id&gt;/delete</code>.</td>
+<td align="left"><code>flaskblog/__init__.py</code>, templates</td>
+</tr>
+<tr>
+<td align="left"><strong>Brute-Force Rate Limiting</strong></td>
+<td align="left">Stdlib sliding-window limiter (10 attempts / 5 min → HTTP <code>429</code>) on <code>/</code>, <code>/login</code>, and <code>/reset_password</code>; uses <code>X-Real-IP</code> or rightmost <code>X-Forwarded-For</code> to prevent spoofing.</td>
+<td align="left"><code>flaskblog/users/routes.py</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Cookie &amp; Transport Security</strong></td>
+<td align="left"><code>HttpOnly</code> + <code>SameSite=Lax</code> always enabled; <code>SESSION_COOKIE_SECURE</code>, <code>REMEMBER_COOKIE_SECURE</code>, and <code>Strict-Transport-Security</code> enabled via <code>FLASK_HTTPS_ONLY=1</code>.</td>
+<td align="left"><code>flaskblog/config.py</code>, <code>flaskblog/__init__.py</code></td>
+</tr>
+<tr>
+<td align="left"><strong>HTTP Security Headers</strong></td>
+<td align="left"><code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: SAMEORIGIN</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code>, <code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code>.</td>
+<td align="left"><code>flaskblog/__init__.py</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Private PDF Delivery</strong></td>
+<td align="left">Authenticated <code>/pdf/&lt;weekly_id&gt;</code> (<code>^\d{6}$</code>) + <code>before_request</code> guard blocking unauthenticated <code>/static/pdf/*</code> requests.</td>
+<td align="left"><code>flaskblog/posts/routes.py</code>, <code>flaskblog/__init__.py</code></td>
+</tr>
+<tr>
+<td align="left"><strong>Input &amp; Upload Bounds</strong></td>
+<td align="left">SQLAlchemy ORM parameterization, <code>urlparse()</code> open-redirect filter on <code>?next=</code>, <code>MAX_CONTENT_LENGTH = 5 MB</code>, generic anti-enumeration <code>/reset_password</code> response.</td>
+<td align="left"><code>config.py</code>, <code>users/routes.py</code>, <code>users/forms.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>8. PythonAnywhere Production Deployment</h2>
+<p>Production runs on a <strong>Paid PythonAnywhere</strong> plan (<code>evers.pythonanywhere.com</code>), which allows outbound HTTPS requests to Yahoo Finance (<code>MNQ=F</code>):</p>
+<ol>
+<li><strong>WSGI File (<code>/var/www/evers_pythonanywhere_com_wsgi.py</code>):</strong>
+   ```python
+   import os
+   import sys</li>
+</ol>
+<p>os.environ['FLASK_HTTPS_ONLY'] = '1'</p>
+<p>path = '/home/evers/WEBBLOG'
+   if path not in sys.path:
+       sys.path.append(path)</p>
+<p>from run import app as application  # noqa
+   <code>``
+2. **Web Tab → Security:** **Force HTTPS** enabled; PythonAnywhere HTTP Basic Auth **Password protection** kept disabled (Flask handles authentication).
+3. **Web Tab → Static Files Routing:**
+   -</code>/static/img/<code>→</code>/home/evers/WEBBLOG/flaskblog/static/img/<code>-</code>/static/js/<code>→</code>/home/evers/WEBBLOG/flaskblog/static/js/<code>- *Result:* Large chart PNGs and thumbnails are served directly by PythonAnywhere's static server while</code>/static/pdf/<code>routes through Flask's authentication guard.
+4. **Deployment Workflow:** Develop &amp; test locally → commit &amp; push to GitHub (via</code>git<code>CLI or</code>git_push.py<code>) →</code>git pull<code>on PythonAnywhere Bash console inside</code>/home/evers/WEBBLOG` → click <strong>Reload</strong> on the Web tab.</p>
+  </main>
+</div>
 
 </body>
 </html>
