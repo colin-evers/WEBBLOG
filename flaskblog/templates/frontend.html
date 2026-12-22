@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ site_theme }}" data-style="{{ site_style }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>EMINI Futures &mdash; Trading Journal &amp; Analytics</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Lobster+Two:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lobster+Two:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='theme.css') }}">
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
@@ -75,7 +75,7 @@
 
       /* Left Showcase Glass Panel */
       .fp-hero {
-        background: linear-gradient(160deg, rgba(15, 23, 42, 0.72) 0%, rgba(25, 25, 112, 0.42) 100%);
+        background: linear-gradient(160deg, rgba(15, 23, 42, 0.72) 0%, rgba(var(--wb-brand-rgb), 0.42) 100%);
         border: 1px solid rgba(148, 163, 184, 0.24);
         border-radius: 14px;
         padding: 32px 34px 28px;
@@ -239,7 +239,7 @@
         box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
       }
       .fp-card-head {
-        background-image: linear-gradient(135deg, #191970 0%, #243866 60%, #3b5375 100%);
+        background-image: var(--wb-hero-grad);
         color: #ffffff;
         padding: 20px 24px 18px;
         border-bottom: 2px solid #0f172a;
@@ -299,8 +299,8 @@
       }
       .fp-input-wrap .wb-input:focus {
         background: #ffffff;
-        border-color: #191970;
-        box-shadow: 0 0 0 3px rgba(25, 25, 112, 0.15);
+        border-color: var(--wb-brand);
+        box-shadow: 0 0 0 3px rgba(var(--wb-brand-rgb), 0.15);
       }
       .fp-pw-toggle {
         position: absolute;
@@ -317,7 +317,7 @@
         align-items: center;
       }
       .fp-pw-toggle:hover {
-        color: #191970;
+        color: var(--wb-brand);
         background: #e2e8f0;
       }
 
@@ -342,18 +342,18 @@
         height: 43px;
         border: 1px solid #0f172a;
         border-radius: 6px;
-        background: linear-gradient(135deg, #191970 0%, #284078 100%);
+        background: linear-gradient(135deg, var(--wb-brand) 0%, #284078 100%);
         color: #ffffff;
         font-size: 14.5px;
         font-weight: 700;
         letter-spacing: 0.3px;
         cursor: pointer;
-        box-shadow: 0 6px 16px rgba(25, 25, 112, 0.28);
+        box-shadow: 0 6px 16px rgba(var(--wb-brand-rgb), 0.28);
         transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
       }
       .fp-submit-btn:hover {
         transform: translateY(-1px);
-        box-shadow: 0 10px 22px rgba(25, 25, 112, 0.36);
+        box-shadow: 0 10px 22px rgba(var(--wb-brand-rgb), 0.36);
         filter: brightness(1.08);
       }
       .fp-submit-btn:active {

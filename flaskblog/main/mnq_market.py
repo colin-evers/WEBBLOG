@@ -15,23 +15,27 @@ from datetime import datetime, timezone
 from flask import current_app
 
 _YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/MNQ%3DF?range=2y&interval=1d"
+_YAHOO_15M_URL = "https://query1.finance.yahoo.com/v8/finance/chart/MNQ%3DF?range=1mo&interval=15m"
 _USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-_CACHE_TTL_SECONDS = 900       # 15 minutes normal cache lifetime
-_MIN_REFRESH_SECONDS = 60      # Cooldown for manual refresh button
+_CACHE_TTL_SECONDS = 900       # 15 minutes normal cache lifetime (daily)
+_MIN_REFRESH_SECONDS = 60      # Cooldown for manual refresh button (daily)
+_CACHE_15M_TTL_SECONDS = 180   # 3 minutes cache lifetime (15-min intraday)
+_MIN_15M_REFRESH_SECONDS = 30  # Cooldown for manual refresh button (15-min)
 _CACHE_VERSION = 1
 
 _MEM_CACHE = None              # {"fetched_at": float, "payload": dict}
+_MEM_15M_CACHE = None          # {"fetched_at": float, "payload": dict}
 
 
-def _get_disk_cache_path():
+def _get_disk_cache_path(filename="mnq_daily_cache.json"):
     try:
-        return os.path.join(current_app.instance_path, "mnq_daily_cache.json")
+        return os.path.join(current_app.instance_path, filename)
     except RuntimeError:
         return None
 
 
-def _load_disk_cache():
-    path = _get_disk_cache_path()
+def _load_disk_cache(filename="mnq_daily_cache.json"):
+    path = _get_disk_cache_path(filename)
     if not path or not os.path.isfile(path):
         return None
     try:
@@ -46,8 +50,8 @@ def _load_disk_cache():
         return None
 
 
-def _save_disk_cache(fetched_at, payload):
-    path = _get_disk_cache_path()
+def _save_disk_cache(fetched_at, payload, filename="mnq_daily_cache.json"):
+    path = _get_disk_cache_path(filename)
     if not path:
         return
     tmp_path = None
@@ -270,6 +274,139 @@ def get_mnq_daily_data(force_refresh=False):
                 "exchange": "CME",
                 "stale": True,
                 "error": f"Unable to fetch MNQ=F daily data from Yahoo Finance: {exc}",
+            },
+            "bars": [],
+            "ema20": [],
+            "ema50": [],
+            "ema200": [],
+        }
+
+
+def _fetch_yahoo_mnq_15m():
+    req = urllib.request.Request(
+        _YAHOO_15M_URL,
+        headers={
+            "User-Agent": _USER_AGENT,
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+
+    chart = raw.get("chart") or {}
+    results = chart.get("result") or []
+    if not results:
+        raise ValueError("Yahoo Finance returned empty 15m chart result for MNQ=F")
+
+    res = results[0]
+    meta = res.get("meta") or {}
+    timestamps = res.get("timestamp") or []
+    quote_list = (res.get("indicators") or {}).get("quote") or []
+    if not timestamps or not quote_list:
+        raise ValueError("Yahoo Finance returned no 15m OHLCV data for MNQ=F")
+
+    q = quote_list[0]
+    opens = q.get("open") or []
+    highs = q.get("high") or []
+    lows = q.get("low") or []
+    closes = q.get("close") or []
+    volumes = q.get("volume") or []
+
+    # Deduplicate by integer UNIX timestamp (strictly ascending for Lightweight Charts)
+    by_ts = {}
+    for i, ts in enumerate(timestamps):
+        if ts is None:
+            continue
+        o = opens[i] if i < len(opens) else None
+        h = highs[i] if i < len(highs) else None
+        l = lows[i] if i < len(lows) else None
+        c = closes[i] if i < len(closes) else None
+        v = volumes[i] if i < len(volumes) else 0
+        if o is None or h is None or l is None or c is None:
+            continue
+        t_int = int(ts)
+        by_ts[t_int] = {
+            "time": t_int,
+            "open": round(float(o), 2),
+            "high": round(float(h), 2),
+            "low": round(float(l), 2),
+            "close": round(float(c), 2),
+            "volume": int(v or 0),
+        }
+
+    bars = [by_ts[k] for k in sorted(by_ts.keys())]
+    if len(bars) < 2:
+        raise ValueError("Insufficient valid 15m bars returned for MNQ=F")
+
+    ema20 = _compute_ema(bars, 20)
+    ema50 = _compute_ema(bars, 50)
+    ema200 = _compute_ema(bars, 200)
+    atr14 = _compute_atr(bars, 14)
+
+    latest = bars[-1]
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    last_bar_iso = datetime.fromtimestamp(latest["time"], tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    return {
+        "interval": "15m",
+        "summary": {
+            "symbol": meta.get("symbol") or "MNQ=F",
+            "interval": "15m",
+            "last_price": latest["close"],
+            "last_bar_utc": last_bar_iso,
+            "atr14": atr14,
+            "ema20": ema20[-1]["value"] if ema20 else None,
+            "ema50": ema50[-1]["value"] if ema50 else None,
+            "ema200": ema200[-1]["value"] if ema200 else None,
+            "bar_count": len(bars),
+            "fetched_utc": now_iso,
+            "stale": False,
+            "error": None,
+        },
+        "bars": bars,
+        "ema20": ema20,
+        "ema50": ema50,
+        "ema200": ema200,
+    }
+
+
+def get_mnq_15m_data(force_refresh=False):
+    """Return cached 15-minute MNQ=F OHLCV & EMA payload (3-min TTL, stale fallback)."""
+    global _MEM_15M_CACHE
+    now = time.time()
+
+    if _MEM_15M_CACHE is None:
+        disk = _load_disk_cache("mnq_15m_cache.json")
+        if disk is not None:
+            _MEM_15M_CACHE = disk
+
+    if _MEM_15M_CACHE is not None:
+        age = now - _MEM_15M_CACHE["fetched_at"]
+        if not force_refresh and age < _CACHE_15M_TTL_SECONDS:
+            return _MEM_15M_CACHE["payload"]
+        if force_refresh and age < _MIN_15M_REFRESH_SECONDS:
+            return _MEM_15M_CACHE["payload"]
+
+    try:
+        payload = _fetch_yahoo_mnq_15m()
+        _MEM_15M_CACHE = {"fetched_at": now, "payload": payload}
+        _save_disk_cache(now, payload, "mnq_15m_cache.json")
+        return payload
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as exc:
+        if _MEM_15M_CACHE is not None:
+            stale_payload = dict(_MEM_15M_CACHE["payload"])
+            stale_summary = dict(stale_payload.get("summary") or {})
+            stale_summary["stale"] = True
+            stale_summary["error"] = f"Live 15m refresh unavailable ({exc}); displaying last cached bars."
+            stale_payload["summary"] = stale_summary
+            return stale_payload
+        return {
+            "interval": "15m",
+            "summary": {
+                "symbol": "MNQ=F",
+                "interval": "15m",
+                "stale": True,
+                "error": f"Unable to fetch MNQ=F 15-minute data from Yahoo Finance: {exc}",
             },
             "bars": [],
             "ema20": [],

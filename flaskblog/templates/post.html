@@ -21,7 +21,7 @@
     gap: 10px;
     padding: 10px 16px;
     margin: 14px 0 18px;
-    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    background-image: var(--wb-steel-grad);
     border: 1px solid #333;
     border-radius: 5px;
   }
@@ -34,18 +34,18 @@
   }
   .post-v2 .pv2-back-btn {
     display: inline-block;
-    color: #191970;
+    color: var(--wb-brand);
     font-weight: 600;
     font-size: 13px;
     padding: 5px 12px;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.9);
-    border: 1px solid #191970;
+    border: 1px solid var(--wb-brand);
     text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
   .post-v2 .pv2-back-btn:hover {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
   }
   .post-v2 .pv2-author-chip {
@@ -53,7 +53,7 @@
     align-items: center;
     gap: 8px;
     background: rgba(255, 255, 255, 0.82);
-    border: 1px solid #9ba6b1;
+    border: 1px solid var(--wb-steel);
     border-radius: 20px;
     padding: 3px 12px 3px 4px;
     font-size: 13px;
@@ -64,10 +64,10 @@
     border-radius: 50%;
     object-fit: cover;
     margin-bottom: 0;
-    border: 1px solid #191970;
+    border: 1px solid var(--wb-brand);
   }
   .post-v2 .pv2-author-chip a {
-    color: #191970;
+    color: var(--wb-brand);
     font-weight: 700;
     text-decoration: none;
   }
@@ -79,9 +79,9 @@
     font-size: 12px;
   }
 
-  /* Midnightblue Hero Banner */
+  /* var(--wb-brand) Hero Banner */
   .post-v2 .pv2-hero {
-    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    background-image: var(--wb-hero-grad);
     color: #ffffff;
     border: 1px solid #000;
     border-radius: 6px;
@@ -122,7 +122,7 @@
     align-items: center;
     gap: 8px;
     background: #ffffff;
-    color: #191970;
+    color: var(--wb-brand);
     border: 2px solid #cbd5db;
     border-radius: 5px;
     padding: 10px 20px;
@@ -153,7 +153,7 @@
     justify-content: space-between;
     gap: 8px;
     padding: 11px 18px;
-    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    background-image: var(--wb-steel-grad);
     border-bottom: 1px solid #333;
   }
   .post-v2 .pv2-card-head h2 {
@@ -161,7 +161,7 @@
     font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
     font-size: 22px;
     font-weight: 700;
-    color: #191970;
+    color: var(--wb-brand);
     letter-spacing: 0.3px;
   }
   .post-v2 .pv2-badge {
@@ -171,8 +171,8 @@
     padding: 2px 9px;
     border-radius: 12px;
     background: #e8ecf5;
-    color: #191970;
-    border: 1px solid #9ba6b1;
+    color: var(--wb-brand);
+    border: 1px solid var(--wb-steel);
   }
   .post-v2 .pv2-content-body {
     padding: 18px 20px 22px;
@@ -190,7 +190,7 @@
   .post-v2 .pv2-kpi {
     background: #ffffff;
     border: 1px solid #000000;
-    border-top: 4px solid #191970;
+    border-top: 4px solid var(--wb-brand);
     border-radius: 5px;
     padding: 9px 12px;
   }
@@ -207,7 +207,7 @@
     font-family: Consolas, 'Courier New', monospace;
     font-size: 18px;
     font-weight: 700;
-    color: #191970;
+    color: var(--wb-brand);
   }
   .post-v2 .pv2-kpi-val.pos { color: #15803d; }
   .post-v2 .pv2-kpi-val.neg { color: #b91c1c; }
@@ -224,8 +224,8 @@
     align-items: center;
     gap: 6px;
     background: #ffffff;
-    color: #191970;
-    border: 1px solid #191970;
+    color: var(--wb-brand);
+    border: 1px solid var(--wb-brand);
     border-radius: 4px;
     padding: 6px 13px;
     font-size: 13px;
@@ -233,7 +233,7 @@
     text-decoration: none;
   }
   .post-v2 .pv2-nav-btn:hover {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
     text-decoration: none;
   }
@@ -246,7 +246,7 @@
   @keyframes pv2DayPulse {
     0%   { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.80); background-color: #fef3c7; }
     70%  { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); background-color: #fffbeb; }
-    100% { box-shadow: 0 0 0 2px rgba(25, 25, 112, 0.35); }
+    100% { box-shadow: 0 0 0 2px rgba(var(--wb-brand-rgb), 0.35); }
   }
   .post-v2 .pv2-day-highlight {
     outline: 2px solid #f59e0b !important;

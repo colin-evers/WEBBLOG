@@ -9,9 +9,9 @@
     line-height: 1.55;
   }
 
-  /* Midnightblue / steel summary & filter bar */
+  /* var(--wb-brand) / steel summary & filter bar */
   .pnl-v2 .pv2-hero-bar {
-    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    background-image: var(--wb-hero-grad);
     color: #ffffff;
     border: 1px solid #000000;
     border-radius: 6px;
@@ -64,7 +64,7 @@
   }
   .pnl-v2 .pv2-yr-btn.active {
     background: #ffffff;
-    color: #191970;
+    color: var(--wb-brand);
   }
   .pnl-v2 .pv2-action-btn {
     background: rgba(255, 255, 255, 0.14);
@@ -92,10 +92,10 @@
   .pnl-v2 .pv2-kpi-card {
     background: #ffffff;
     border: 1px solid #000000;
-    border-top: 4px solid #191970;
+    border-top: 4px solid var(--wb-brand);
     border-radius: 5px;
     padding: 12px 14px;
-    box-shadow: 0 2px 6px rgba(25, 25, 112, 0.06);
+    box-shadow: 0 2px 6px rgba(var(--wb-brand-rgb), 0.06);
   }
   .pnl-v2 .pv2-kpi-card.pos { border-top-color: #15803d; }
   .pnl-v2 .pv2-kpi-card.neg { border-top-color: #b91c1c; }
@@ -111,7 +111,7 @@
     font-family: Consolas, 'Courier New', monospace;
     font-size: 21px;
     font-weight: 700;
-    color: #191970;
+    color: var(--wb-brand);
     line-height: 1.2;
   }
   .pnl-v2 .pv2-kpi-val.pos { color: #15803d; }
@@ -130,7 +130,7 @@
     border-radius: 5px;
     margin-bottom: 18px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(25, 25, 112, 0.06);
+    box-shadow: 0 2px 8px rgba(var(--wb-brand-rgb), 0.06);
   }
   .pnl-v2 .pv2-card-head {
     display: flex;
@@ -139,7 +139,7 @@
     justify-content: space-between;
     gap: 10px;
     padding: 10px 16px;
-    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    background-image: var(--wb-steel-grad);
     border-bottom: 1px solid #333333;
   }
   .pnl-v2 .pv2-card-head h3 {
@@ -149,7 +149,7 @@
     font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
     font-size: 20px;
     font-weight: 700;
-    color: #191970;
+    color: var(--wb-brand);
   }
   .pnl-v2 .pv2-card-sub {
     font-size: 12px;
@@ -162,13 +162,13 @@
 
   .pnl-v2 .pv2-seg-group {
     display: inline-flex;
-    border: 1px solid #191970;
+    border: 1px solid var(--wb-brand);
     border-radius: 4px;
     overflow: hidden;
   }
   .pnl-v2 .pv2-seg-btn {
     background: #ffffff;
-    color: #191970;
+    color: var(--wb-brand);
     border: none;
     padding: 3px 10px;
     font-size: 12px;
@@ -176,7 +176,7 @@
     cursor: pointer;
   }
   .pnl-v2 .pv2-seg-btn.active {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
   }
 
@@ -239,7 +239,7 @@
     font-size: 12px;
   }
   .pnl-v2 table.pv2-matrix th {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
     padding: 7px 6px;
     text-align: center;
@@ -255,12 +255,12 @@
   }
   .pnl-v2 table.pv2-matrix td.yr-col {
     background: #f1f5f9;
-    color: #191970;
+    color: var(--wb-brand);
     font-weight: 700;
     text-align: center;
   }
   .pnl-v2 table.pv2-matrix tr.yr-active td.yr-col {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
   }
   .pnl-v2 table.pv2-matrix td.mo-cell {
@@ -268,12 +268,12 @@
     transition: transform 0.08s, box-shadow 0.08s;
   }
   .pnl-v2 table.pv2-matrix td.mo-cell:hover {
-    outline: 2px solid #191970;
+    outline: 2px solid var(--wb-brand);
     outline-offset: -2px;
     font-weight: 700;
   }
   .pnl-v2 table.pv2-matrix td.mo-selected {
-    outline: 2.5px solid #191970;
+    outline: 2.5px solid var(--wb-brand);
     outline-offset: -2px;
     font-weight: 700;
   }
@@ -295,19 +295,19 @@
     gap: 6px;
   }
   .pnl-v2 .pv2-select {
-    border: 1px solid #191970;
+    border: 1px solid var(--wb-brand);
     border-radius: 4px;
     padding: 3px 8px;
     font-family: Consolas, 'Courier New', monospace;
     font-size: 12.5px;
     font-weight: 700;
-    color: #191970;
+    color: var(--wb-brand);
     background: #ffffff;
   }
   .pnl-v2 .pv2-nav-btn {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
-    border: 1px solid #191970;
+    border: 1px solid var(--wb-brand);
     border-radius: 4px;
     padding: 3px 9px;
     font-size: 12px;
@@ -315,7 +315,7 @@
     cursor: pointer;
   }
   .pnl-v2 .pv2-nav-btn:hover:not(:disabled) {
-    background: #2c3e6b;
+    background: var(--wb-brand-mid);
   }
   .pnl-v2 .pv2-nav-btn:disabled {
     opacity: 0.4;
@@ -331,7 +331,7 @@
   .pnl-v2 .pv2-mini-kpi {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    border-left: 3px solid #191970;
+    border-left: 3px solid var(--wb-brand);
     border-radius: 4px;
     padding: 7px 10px;
   }
@@ -398,12 +398,12 @@
     font-weight: 700;
     border-radius: 3px;
     text-decoration: none;
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff !important;
     margin-right: 4px;
   }
   .pnl-v2 .pv2-link-btn:hover {
-    background: #2c3e6b;
+    background: var(--wb-brand-mid);
     text-decoration: none;
   }
   .pnl-v2 .pv2-link-btn.pdf {
@@ -428,7 +428,7 @@
   }
   .pnl-v2 .pv2-streak-pill {
     background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
-    border: 1px solid #9ba6b1;
+    border: 1px solid var(--wb-steel);
     border-left: 4px solid #15803d;
     border-radius: 5px;
     padding: 9px 13px;
@@ -437,7 +437,7 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .pnl-v2 .pv2-streak-pill.navy { border-left-color: #191970; }
+  .pnl-v2 .pv2-streak-pill.navy { border-left-color: var(--wb-brand); }
   .pnl-v2 .pv2-streak-pill.amber { border-left-color: #d97706; }
   .pnl-v2 .pv2-streak-lbl {
     font-size: 11px;
@@ -458,7 +458,7 @@
     color: #15803d;
     white-space: nowrap;
   }
-  .pnl-v2 .pv2-streak-pill.navy .pv2-streak-val { color: #191970; }
+  .pnl-v2 .pv2-streak-pill.navy .pv2-streak-val { color: var(--wb-brand); }
   .pnl-v2 .pv2-streak-pill.amber .pv2-streak-val { color: #b45309; }
 
   /* TradeZella-Style Mon-Fri Monthly Calendar Grid */
@@ -472,7 +472,7 @@
     margin-bottom: 6px;
   }
   .pnl-v2 .pv2-cal-dow {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
     text-align: center;
     font-family: Consolas, 'Courier New', monospace;
@@ -511,8 +511,8 @@
   }
   .pnl-v2 .pv2-cal-cell.traded:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(25, 25, 112, 0.16);
-    border-color: #191970;
+    box-shadow: 0 4px 10px rgba(var(--wb-brand-rgb), 0.16);
+    border-color: var(--wb-brand);
   }
   .pnl-v2 .pv2-cal-cell.win {
     background: #ecfdf5;
@@ -524,7 +524,7 @@
   }
   .pnl-v2 .pv2-cal-cell.wk-tot {
     background: #eef2ff;
-    border-color: #9ba6b1;
+    border-color: var(--wb-steel);
   }
   .pnl-v2 .pv2-cal-top {
     display: flex;
@@ -857,12 +857,25 @@
     b.classList.toggle('active', b.getAttribute('data-year') === selectedYear);
   });
 
+  var _rootStyle = getComputedStyle(document.documentElement);
+  var WB_BRAND = (_rootStyle.getPropertyValue('--wb-brand') || '').trim() || '#191970';
+  var WB_BRAND_RGB = (_rootStyle.getPropertyValue('--wb-brand-rgb') || '').trim() || '25, 25, 112';
+  function wbBrandAlpha(a) { return 'rgba(' + WB_BRAND_RGB + ', ' + a + ')'; }
+  function wbIsDark() { return document.documentElement.getAttribute('data-style') === 'dark'; }
+  function wbGridColor() { return wbIsDark() ? 'rgba(148, 163, 184, 0.16)' : '#e2e8f0'; }
+  function syncChartThemeDefaults() {
+    if (!window.Chart) return;
+    Chart.defaults.color = wbIsDark() ? '#cbd5e1' : '#334155';
+    Chart.defaults.borderColor = wbGridColor();
+  }
+  syncChartThemeDefaults();
+
   var MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var YEAR_COLORS = {
     2023: '#94a3b8',
     2024: '#0284c7',
     2025: '#d97706',
-    2026: '#191970'
+    2026: WB_BRAND
   };
 
   var charts = {
@@ -1046,7 +1059,7 @@
           data: counts,
           backgroundColor: defs.map(function(b, idx) {
             if (b.neg) return 'rgba(185, 28, 28, 0.82)';
-            return idx >= 4 ? 'rgba(21, 128, 61, 0.88)' : 'rgba(25, 25, 112, 0.78)';
+            return idx >= 4 ? 'rgba(21, 128, 61, 0.88)' : wbBrandAlpha(0.78);
           }),
           borderRadius: 4
         }]
@@ -1071,7 +1084,7 @@
           y: {
             beginAtZero: true,
             ticks: { precision: 0, font: { family: 'Consolas, monospace', size: 11 } },
-            grid: { color: '#e2e8f0' }
+            grid: { color: wbGridColor() }
           }
         }
       }
@@ -1185,7 +1198,7 @@
           var r = slot.rec;
           var cls = r.net >= 0 ? 'win' : 'loss';
           var valCls = r.net >= 0 ? 'val-pos' : 'val-neg';
-          var sunBadge = r.hasSun ? ' <span style="font-size:9.5px;background:#191970;color:#fff;padding:0 4px;border-radius:3px;">+Sun</span>' : '';
+          var sunBadge = r.hasSun ? ' <span style="font-size:9.5px;background:var(--wb-brand);color:#fff;padding:0 4px;border-radius:3px;">+Sun</span>' : '';
           html +=
             '<a class="pv2-cal-cell traded ' + cls + '" href="/post/' + r.post_id + '?day=' + r.date + '" title="' + r.tip + '">' +
               '<div class="pv2-cal-top"><span>' + slot.dayNum + sunBadge + '</span><span>' + r.trades + 't</span></div>' +
@@ -1242,8 +1255,8 @@
     }
 
     var grad = ctx.createLinearGradient(0, 0, 0, 310);
-    grad.addColorStop(0, 'rgba(25, 25, 112, 0.28)');
-    grad.addColorStop(1, 'rgba(25, 25, 112, 0.02)');
+    grad.addColorStop(0, wbBrandAlpha(0.28));
+    grad.addColorStop(1, wbBrandAlpha(0.02));
 
     charts.equity = new Chart(ctx, {
       type: 'line',
@@ -1252,14 +1265,14 @@
         datasets: [{
           label: 'Cumulative Equity ($)',
           data: eqData,
-          borderColor: '#191970',
+          borderColor: WB_BRAND,
           backgroundColor: grad,
           borderWidth: 2.5,
           fill: true,
           tension: 0.18,
           pointRadius: equityGranularity === 'monthly' ? 3 : 0,
           pointHoverRadius: 5,
-          pointBackgroundColor: '#191970'
+          pointBackgroundColor: WB_BRAND
         }]
       },
       options: {
@@ -1291,7 +1304,7 @@
               font: { family: 'Consolas, monospace', size: 11 },
               callback: function(v) { return fmtCompact(v); }
             },
-            grid: { color: '#e2e8f0' }
+            grid: { color: wbGridColor() }
           }
         }
       }
@@ -1307,7 +1320,7 @@
       'Scope: ' + (selectedYear === 'ALL' ? 'All Years (' + fMonths.length + ' mos)' : selectedYear + ' (' + fMonths.length + ' mos)');
 
     var bgColors = fMonths.map(function(m) {
-      if (m.ym === selectedMonthYM) return m.net >= 0 ? '#191970' : '#7f1d1d';
+      if (m.ym === selectedMonthYM) return m.net >= 0 ? WB_BRAND : '#7f1d1d';
       return m.net >= 0 ? 'rgba(21, 128, 61, 0.82)' : 'rgba(185, 28, 28, 0.85)';
     });
     var borderColors = fMonths.map(function(m) {
@@ -1363,7 +1376,7 @@
               font: { family: 'Consolas, monospace', size: 11 },
               callback: function(v) { return fmtCompact(v); }
             },
-            grid: { color: '#e2e8f0' }
+            grid: { color: wbGridColor() }
           }
         }
       }
@@ -1421,7 +1434,7 @@
               font: { family: 'Consolas, monospace', size: 11 },
               callback: function(v) { return fmtCompact(v); }
             },
-            grid: { color: '#e2e8f0' }
+            grid: { color: wbGridColor() }
           }
         }
       }
@@ -1468,7 +1481,7 @@
         datasets: [{
           label: 'Avg Daily P&L ($)',
           data: avgs,
-          backgroundColor: avgs.map(function(v) { return v >= 0 ? 'rgba(25, 25, 112, 0.82)' : 'rgba(185, 28, 28, 0.82)'; }),
+          backgroundColor: avgs.map(function(v) { return v >= 0 ? wbBrandAlpha(0.82) : 'rgba(185, 28, 28, 0.82)'; }),
           borderRadius: 4
         }]
       },
@@ -1498,7 +1511,7 @@
               font: { family: 'Consolas, monospace', size: 11 },
               callback: function(v) { return fmtCompact(v); }
             },
-            grid: { color: '#e2e8f0' }
+            grid: { color: wbGridColor() }
           }
         }
       }
@@ -1687,8 +1700,8 @@
               type: 'line',
               label: 'Month Cumulative ($)',
               data: cumVals,
-              borderColor: '#191970',
-              backgroundColor: 'rgba(25, 25, 112, 0.12)',
+              borderColor: WB_BRAND,
+              backgroundColor: wbBrandAlpha(0.12),
               borderWidth: 2.5,
               pointRadius: 3,
               tension: 0.2,
@@ -1720,7 +1733,7 @@
               position: 'left',
               title: { display: true, text: 'Daily ($)', font: { size: 11 } },
               ticks: { font: { family: 'Consolas, monospace', size: 11 }, callback: function(v) { return fmtCompact(v); } },
-              grid: { color: '#e2e8f0' }
+              grid: { color: wbGridColor() }
             },
             y1: {
               position: 'right',
@@ -1843,6 +1856,16 @@
 
   populateMonthDropdown();
   renderAll();
+
+  // Live-recolor Chart.js canvases whenever Theme or Visual Style changes
+  window.addEventListener('wb-theme-changed', function() {
+    var st = getComputedStyle(document.documentElement);
+    WB_BRAND = (st.getPropertyValue('--wb-brand') || '').trim() || '#191970';
+    WB_BRAND_RGB = (st.getPropertyValue('--wb-brand-rgb') || '').trim() || '25, 25, 112';
+    YEAR_COLORS[2026] = WB_BRAND;
+    syncChartThemeDefaults();
+    renderAll();
+  });
 })();
 </script>
 {% endblock content %}

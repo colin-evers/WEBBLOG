@@ -9,9 +9,9 @@
     line-height: 1.6;
   }
 
-  /* Midnightblue / steel summary bar */
+  /* var(--wb-brand) / steel summary bar */
   .trades-v2 .tv2-summary {
-    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    background-image: var(--wb-hero-grad);
     color: #ffffff;
     border: 1px solid #000;
     border-radius: 6px;
@@ -72,7 +72,7 @@
     transition: box-shadow 0.15s ease;
   }
   .trades-v2 .tv2-card:hover {
-    box-shadow: 0 4px 14px rgba(25, 25, 112, 0.14);
+    box-shadow: 0 4px 14px rgba(var(--wb-brand-rgb), 0.14);
   }
   .trades-v2 .tv2-card-head {
     display: flex;
@@ -81,7 +81,7 @@
     justify-content: space-between;
     gap: 10px;
     padding: 11px 18px;
-    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    background-image: var(--wb-steel-grad);
     border-bottom: 1px solid #333;
   }
   .trades-v2 .tv2-title-group {
@@ -100,7 +100,7 @@
     line-height: 1.2;
   }
   .trades-v2 .tv2-card-head h3 a {
-    color: #191970;
+    color: var(--wb-brand);
     text-decoration: none;
   }
   .trades-v2 .tv2-card-head h3 a:hover {
@@ -112,7 +112,7 @@
     font-family: Consolas, 'Courier New', monospace;
     font-size: 12px;
     font-weight: 700;
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
     padding: 3px 9px;
     border-radius: 12px;
@@ -121,16 +121,16 @@
     display: inline-block;
     font-size: 12.5px;
     font-weight: 600;
-    color: #191970;
+    color: var(--wb-brand);
     background: rgba(255, 255, 255, 0.88);
-    border: 1px solid #191970;
+    border: 1px solid var(--wb-brand);
     border-radius: 4px;
     padding: 4px 11px;
     text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
   .trades-v2 .tv2-open-btn:hover {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
   }
 
@@ -183,11 +183,11 @@
     padding: 2px 9px;
     border-radius: 12px;
     background: #e8ecf5;
-    color: #191970;
-    border: 1px solid #9ba6b1;
+    color: var(--wb-brand);
+    border: 1px solid var(--wb-steel);
   }
 
-  /* Pagination matching midnightblue theme */
+  /* Pagination matching var(--wb-brand) theme */
   .trades-v2 .tv2-pagination {
     display: flex;
     flex-wrap: wrap;
@@ -196,7 +196,7 @@
     gap: 6px;
     margin: 22px 0 16px;
     padding: 12px 14px;
-    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    background-image: var(--wb-steel-grad);
     border: 1px solid #333;
     border-radius: 5px;
   }
@@ -208,18 +208,18 @@
     font-size: 13.5px;
     font-weight: 600;
     border-radius: 4px;
-    border: 1px solid #191970;
+    border: 1px solid var(--wb-brand);
     background: rgba(255, 255, 255, 0.9);
-    color: #191970;
+    color: var(--wb-brand);
     text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
   .trades-v2 .tv2-page-btn:hover {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
   }
   .trades-v2 .tv2-page-btn.active {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
   }
   .trades-v2 .tv2-page-btn.disabled {
@@ -241,7 +241,7 @@
     padding: 10px 14px;
     margin-bottom: 18px;
     background: #f8fafc;
-    border: 1px solid #9ba6b1;
+    border: 1px solid var(--wb-steel);
     border-radius: 5px;
   }
   .trades-v2 .tv2-filter-bar label {
@@ -249,12 +249,12 @@
     font-size: 11.5px;
     font-weight: 700;
     text-transform: uppercase;
-    color: #191970;
+    color: var(--wb-brand);
     letter-spacing: 0.4px;
   }
   .trades-v2 .tv2-filter-select,
   .trades-v2 .tv2-filter-input {
-    border: 1px solid #9ba6b1;
+    border: 1px solid var(--wb-steel);
     border-radius: 4px;
     padding: 5px 9px;
     font-size: 13px;
@@ -266,7 +266,7 @@
     min-width: 150px;
   }
   .trades-v2 .tv2-filter-btn {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
     border: 1px solid #000000;
     border-radius: 4px;
@@ -277,14 +277,14 @@
     text-decoration: none;
   }
   .trades-v2 .tv2-filter-btn:hover {
-    background: #2c3e6b;
+    background: var(--wb-brand-mid);
     color: #ffffff;
     text-decoration: none;
   }
   .trades-v2 .tv2-filter-btn.reset {
     background: #ffffff;
-    color: #191970;
-    border: 1px solid #191970;
+    color: var(--wb-brand);
+    border: 1px solid var(--wb-brand);
   }
   .trades-v2 .tv2-filter-btn.reset:hover {
     background: #eef2ff;
@@ -312,7 +312,7 @@
     text-align: center;
     padding: 36px 20px;
     background: #f8fafc;
-    border: 1px dashed #9ba6b1;
+    border: 1px dashed var(--wb-steel);
     border-radius: 6px;
     color: #475569;
     margin-bottom: 18px;
@@ -326,8 +326,8 @@
   .trades-v2 .tv2-pdf-btn {
     display: inline-block;
     background: #ffffff;
-    color: #191970 !important;
-    border: 1px solid #191970;
+    color: var(--wb-brand) !important;
+    border: 1px solid var(--wb-brand);
     border-radius: 4px;
     padding: 4px 10px;
     font-size: 12px;
@@ -337,7 +337,7 @@
     transition: background 0.14s, color 0.14s;
   }
   .trades-v2 .tv2-pdf-btn:hover {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff !important;
   }
   .trades-v2 .tv2-spark {

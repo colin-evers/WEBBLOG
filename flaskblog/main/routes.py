@@ -1,10 +1,11 @@
 import os
 from functools import wraps
-from flask import render_template, request, Blueprint, url_for, redirect, current_app, jsonify
-from flask_login import current_user
+from flask import render_template, request, Blueprint, url_for, redirect, current_app, jsonify, abort
+from flask_login import current_user, login_required
+from flaskblog import save_site_theme
 from flaskblog.models import Post
 from flaskblog.main.pnl_analytics import get_pnl_dashboard_data, get_post_weekly_stats
-from flaskblog.main.mnq_market import get_mnq_daily_data
+from flaskblog.main.mnq_market import get_mnq_daily_data, get_mnq_15m_data
 
 main = Blueprint('main', __name__)
 
@@ -141,9 +142,32 @@ def daily_mnq():
 @auth_required
 def daily_mnq_data():
     force_refresh = request.args.get('refresh', '').lower() in ('1', 'true', 'yes')
+    interval = (request.args.get('interval') or '1d').strip().lower()
+    if interval == '15m':
+        payload = dict(get_mnq_15m_data(force_refresh=force_refresh))
+        # Include daily YHOD/YLOD reference levels for seamless overlay on 15m chart
+        daily_sum = (get_mnq_daily_data() or {}).get('summary') or {}
+        if daily_sum.get('yhod') is not None and daily_sum.get('ylod') is not None:
+            s = dict(payload.get('summary') or {})
+            s['yhod'] = daily_sum['yhod']
+            s['ylod'] = daily_sum['ylod']
+            s['yhod_date'] = daily_sum.get('yhod_date')
+            payload['summary'] = s
+        return jsonify(payload)
     payload = dict(get_mnq_daily_data(force_refresh=force_refresh))
+    payload['interval'] = '1d'
     payload['journal_days'] = _get_journal_day_markers()
     return jsonify(payload)
+
+
+@main.route("/admin/theme", methods=["POST"])
+@login_required
+def admin_set_theme():
+    if current_user.username != "Admin":
+        abort(403)
+    body = request.get_json(silent=True) or {}
+    saved = save_site_theme(current_app, body.get("theme"), body.get("style"))
+    return jsonify({"ok": True, "theme": saved["theme"], "style": saved["style"]})
 
 
 @main.route("/about")

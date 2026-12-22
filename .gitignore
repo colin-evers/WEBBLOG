@@ -5,10 +5,14 @@
 .post_content_backup.json
 instance/.secret_key
 flaskblog/instance/.secret_key
+instance/site_theme.json
+flaskblog/instance/site_theme.json
 instance/pnl_cache.json
 flaskblog/instance/pnl_cache.json
 instance/mnq_daily_cache.json
 flaskblog/instance/mnq_daily_cache.json
+instance/mnq_15m_cache.json
+flaskblog/instance/mnq_15m_cache.json
 ARCHITECTURE.md
 pyrefly.toml
 git_push.bat

@@ -173,6 +173,50 @@ class TestAuthAndSecurity(unittest.TestCase):
             self.assertEqual(resolved.id, admin.id)
             self.assertIsNone(User.verify_reset_token(token + "corrupted"))
 
+    def test_admin_only_theme_switcher_and_global_persistence(self):
+        from flaskblog import load_site_theme, save_site_theme
+
+        orig = load_site_theme(self.app)
+        admin = self._authed_client(2)
+        guest = self._authed_client(4)
+        anon = self.app.test_client()
+
+        try:
+            # Admin sees Theme button in navbar; GuestUser does not
+            admin_html = admin.get("/intro").get_data(as_text=True)
+            guest_html = guest.get("/intro").get_data(as_text=True)
+            self.assertIn('id="wbThemeBtn"', admin_html)
+            self.assertNotIn('id="wbThemeBtn"', guest_html)
+
+            # Extract CSRF meta token from Admin / Guest pages
+            m_adm = re.search(r'name="csrf-token"\s+content="([^"]+)"', admin_html)
+            m_gst = re.search(r'name="csrf-token"\s+content="([^"]+)"', guest_html)
+            self.assertIsNotNone(m_adm)
+            self.assertIsNotNone(m_gst)
+
+            # GuestUser receives 403 on POST /admin/theme
+            r_gst = guest.post(
+                "/admin/theme",
+                json={"theme": "bloomberg", "style": "dark"},
+                headers={"X-CSRFToken": m_gst.group(1)},
+            )
+            self.assertEqual(r_gst.status_code, 403)
+
+            # Admin updates site-wide theme/style
+            r_adm = admin.post(
+                "/admin/theme",
+                json={"theme": "koyfin", "style": "dark"},
+                headers={"X-CSRFToken": m_adm.group(1)},
+            )
+            self.assertEqual(r_adm.status_code, 200)
+            self.assertEqual(r_adm.get_json(), {"ok": True, "theme": "koyfin", "style": "dark"})
+
+            # Choice propagates to GuestUser login and unauthenticated frontpage /
+            self.assertIn('data-theme="koyfin" data-style="dark"', guest.get("/intro").get_data(as_text=True))
+            self.assertIn('data-theme="koyfin" data-style="dark"', anon.get("/").get_data(as_text=True))
+        finally:
+            save_site_theme(self.app, orig["theme"], orig["style"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,55 +1,579 @@
-/* Shared WebBlog Midnightblue / Steel Theme Primitives (used across unified templates) */
+/* ==========================================================================
+   WebBlog Unified Theme System — 9 Portal Presets (Single Source of Truth)
+   Default: Clean Light Modern Fintech (Cobalt)
+   Switchable live via <html data-theme="..."> (persisted in localStorage)
+   ========================================================================== */
+:root,
+:root[data-theme="fintech"] {
+  /* 1. Cobalt Fintech (Default) */
+  --wb-brand: #1d4ed8;
+  --wb-brand-mid: #1e3a8a;
+  --wb-brand-light: #2563eb;
+  --wb-brand-dark: #0f172a;
+  --wb-brand-soft: #eff6ff;
+  --wb-brand-soft-hover: #dbeafe;
+  --wb-brand-border-soft: #bfdbfe;
+  --wb-brand-ring: rgba(37, 99, 235, 0.18);
+  --wb-brand-shadow: rgba(15, 23, 42, 0.06);
+  --wb-brand-rgb: 29, 78, 216;
 
-/* Legacy Hero Header Typography (migrated from retired study.css) */
-h1.hero-header,
-h3.hero-header {
-  color: #222;
-  text-transform: capitalize;
-  font-weight: 400;
-  font-style: italic;
-  font-size: 28px;
-  font-family: Baskerville, 'Baskerville Old Face', 'Hoefler Text', Garamond, 'Times New Roman', serif;
+  --wb-nav-bg: #0f172a;
+  --wb-nav-accent: #38bdf8;
+  --wb-table-head: #0f172a;
+  --wb-body-bg: #f1f5f9;
+  --wb-body-glow-a: rgba(37, 99, 235, 0.06);
+  --wb-body-glow-b: rgba(16, 185, 129, 0.05);
+
+  --wb-steel: #cbd5e1;
+  --wb-steel-dark: #94a3b8;
+  --wb-surface: #ffffff;
+  --wb-surface-alt: #f8fafc;
+  --wb-surface-muted: #f1f5f9;
+  --wb-surface-foot: #f8fafc;
+  --wb-page-frame: #ffffff;
+
+  --wb-hero-grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #2563eb 100%);
+  --wb-steel-grad: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+  --wb-foot-grad: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+
+  --wb-border-strong: #cbd5e1;
+  --wb-border-mid: #e2e8f0;
+  --wb-border-soft: #e2e8f0;
+  --wb-border-subtle: #f1f5f9;
+
+  --wb-ink: #334155;
+  --wb-ink-strong: #0f172a;
+  --wb-ink-secondary: #334155;
+  --wb-ink-muted: #475569;
+  --wb-ink-subtle: #64748b;
+  --wb-on-brand: #ffffff;
+  --wb-on-brand-muted: #cbd5e1;
+
+  --wb-pos: #059669;
+  --wb-pos-bright: #10b981;
+  --wb-pos-bg: #ecfdf5;
+  --wb-pos-bd: #a7f3d0;
+  --wb-neg: #dc2626;
+  --wb-neg-bright: #ef4444;
+  --wb-neg-bg: #fef2f2;
+  --wb-neg-bd: #fecaca;
+  --wb-warn: #b45309;
+  --wb-warn-bg: #fffbeb;
+  --wb-warn-bd: #fde68a;
+
+  --wb-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --wb-font-serif: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --wb-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --wb-font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
 }
-@media screen and (min-width: 25rem) {
-  h1.hero-header { font-size: 33px; }
-  h3.hero-header { font-size: 23px; }
+
+/* 2. TradeZella Indigo — Crisp Trading Journal Violet/Indigo */
+:root[data-theme="tradezella"] {
+  --wb-brand: #4f46e5;
+  --wb-brand-mid: #3730a3;
+  --wb-brand-light: #6366f1;
+  --wb-brand-dark: #1e1b4b;
+  --wb-brand-soft: #eef2ff;
+  --wb-brand-soft-hover: #e0e7ff;
+  --wb-brand-border-soft: #c7d2fe;
+  --wb-brand-ring: rgba(79, 70, 229, 0.20);
+  --wb-brand-rgb: 79, 70, 229;
+
+  --wb-nav-bg: #1e1b4b;
+  --wb-nav-accent: #a5b4fc;
+  --wb-table-head: #1e1b4b;
+  --wb-body-bg: #f5f3ff;
+  --wb-body-glow-a: rgba(99, 102, 241, 0.08);
+  --wb-body-glow-b: rgba(16, 185, 129, 0.05);
+
+  --wb-hero-grad: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #6366f1 100%);
+  --wb-steel-grad: linear-gradient(180deg, #fafaff 0%, #eef2ff 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
+  --wb-foot-grad: linear-gradient(180deg, #fafaff 0%, #eef2ff 100%);
+}
+
+/* 3. Koyfin Obsidian & Gold — Financial Terminal Navy-Black + Amber Gold */
+:root[data-theme="koyfin"] {
+  --wb-brand: #b45309;
+  --wb-brand-mid: #92400e;
+  --wb-brand-light: #d97706;
+  --wb-brand-dark: #0b1120;
+  --wb-brand-soft: #fffbeb;
+  --wb-brand-soft-hover: #fef3c7;
+  --wb-brand-border-soft: #fde68a;
+  --wb-brand-ring: rgba(217, 119, 6, 0.22);
+  --wb-brand-rgb: 180, 83, 9;
+
+  --wb-nav-bg: #0b1120;
+  --wb-nav-accent: #f59e0b;
+  --wb-table-head: #0b1120;
+  --wb-body-bg: #f3f4f6;
+  --wb-body-glow-a: rgba(245, 158, 11, 0.07);
+  --wb-body-glow-b: rgba(15, 23, 42, 0.06);
+
+  --wb-hero-grad: linear-gradient(135deg, #0b1120 0%, #1e293b 62%, #92400e 100%);
+  --wb-steel-grad: linear-gradient(180deg, #fffdf7 0%, #f8fafc 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #fef3c7 0%, #f1f5f9 100%);
+  --wb-foot-grad: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+/* 4. Interactive Brokers (IBKR) — Institutional Charcoal & Crimson */
+:root[data-theme="ibkr"] {
+  --wb-brand: #b91c1c;
+  --wb-brand-mid: #991b1b;
+  --wb-brand-light: #dc2626;
+  --wb-brand-dark: #111827;
+  --wb-brand-soft: #fef2f2;
+  --wb-brand-soft-hover: #fee2e2;
+  --wb-brand-border-soft: #fecaca;
+  --wb-brand-ring: rgba(185, 28, 28, 0.18);
+  --wb-brand-rgb: 185, 28, 28;
+
+  --wb-nav-bg: #111827;
+  --wb-nav-accent: #ef4444;
+  --wb-table-head: #18181b;
+  --wb-body-bg: #f4f4f5;
+  --wb-body-glow-a: rgba(185, 28, 28, 0.06);
+  --wb-body-glow-b: rgba(24, 24, 27, 0.05);
+
+  --wb-hero-grad: linear-gradient(135deg, #111827 0%, #27272a 58%, #991b1b 100%);
+  --wb-steel-grad: linear-gradient(180deg, #fafafa 0%, #f4f4f5 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #f4f4f5 0%, #e4e4e7 100%);
+  --wb-foot-grad: linear-gradient(180deg, #fafafa 0%, #f4f4f5 100%);
+}
+
+/* 5. Fidelity Forest Wealth — Deep Emerald & Warm White */
+:root[data-theme="fidelity"] {
+  --wb-brand: #15803d;
+  --wb-brand-mid: #166534;
+  --wb-brand-light: #059669;
+  --wb-brand-dark: #052e16;
+  --wb-brand-soft: #ecfdf5;
+  --wb-brand-soft-hover: #d1fae5;
+  --wb-brand-border-soft: #a7f3d0;
+  --wb-brand-ring: rgba(21, 128, 61, 0.18);
+  --wb-brand-rgb: 21, 128, 61;
+
+  --wb-nav-bg: #064e3b;
+  --wb-nav-accent: #34d399;
+  --wb-table-head: #064e3b;
+  --wb-body-bg: #f3f7f4;
+  --wb-body-glow-a: rgba(16, 185, 129, 0.07);
+  --wb-body-glow-b: rgba(6, 78, 59, 0.05);
+
+  --wb-hero-grad: linear-gradient(135deg, #052e16 0%, #065f46 58%, #15803d 100%);
+  --wb-steel-grad: linear-gradient(180deg, #f7fcf9 0%, #ecfdf5 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+  --wb-foot-grad: linear-gradient(180deg, #f7fcf9 0%, #ecfdf5 100%);
+}
+
+/* 6. Charles Schwab — Ocean Sky Blue & Crisp Ice Slate */
+:root[data-theme="schwab"] {
+  --wb-brand: #0077c8;
+  --wb-brand-mid: #0369a1;
+  --wb-brand-light: #0284c7;
+  --wb-brand-dark: #0c4a6e;
+  --wb-brand-soft: #f0f9ff;
+  --wb-brand-soft-hover: #e0f2fe;
+  --wb-brand-border-soft: #bae6fd;
+  --wb-brand-ring: rgba(0, 119, 200, 0.18);
+  --wb-brand-rgb: 0, 119, 200;
+
+  --wb-nav-bg: #0c4a6e;
+  --wb-nav-accent: #38bdf8;
+  --wb-table-head: #0c4a6e;
+  --wb-body-bg: #f0f7fb;
+  --wb-body-glow-a: rgba(0, 119, 200, 0.07);
+  --wb-body-glow-b: rgba(14, 165, 233, 0.05);
+
+  --wb-hero-grad: linear-gradient(135deg, #082f49 0%, #0369a1 58%, #0077c8 100%);
+  --wb-steel-grad: linear-gradient(180deg, #f8fcff 0%, #e0f2fe 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+  --wb-foot-grad: linear-gradient(180deg, #f8fcff 0%, #f0f9ff 100%);
+}
+
+/* 7. Stripe Dashboard — Airy Slate & Electric Blurple */
+:root[data-theme="stripe"] {
+  --wb-brand: #635bff;
+  --wb-brand-mid: #4f46e5;
+  --wb-brand-light: #7a73ff;
+  --wb-brand-dark: #0a2540;
+  --wb-brand-soft: #f5f4ff;
+  --wb-brand-soft-hover: #ebe9ff;
+  --wb-brand-border-soft: #d4d1ff;
+  --wb-brand-ring: rgba(99, 91, 255, 0.20);
+  --wb-brand-rgb: 99, 91, 255;
+
+  --wb-nav-bg: #0a2540;
+  --wb-nav-accent: #80e9ff;
+  --wb-table-head: #0a2540;
+  --wb-body-bg: #f6f9fc;
+  --wb-body-glow-a: rgba(99, 91, 255, 0.07);
+  --wb-body-glow-b: rgba(0, 212, 255, 0.06);
+
+  --wb-hero-grad: linear-gradient(135deg, #0a2540 0%, #2e2a85 58%, #635bff 100%);
+  --wb-steel-grad: linear-gradient(180deg, #ffffff 0%, #f6f9fc 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #f6f9fc 0%, #e6ebf1 100%);
+  --wb-foot-grad: linear-gradient(180deg, #ffffff 0%, #f6f9fc 100%);
+}
+
+/* 8. Bloomberg Desk — Jet Charcoal & Signature Amber-Orange */
+:root[data-theme="bloomberg"] {
+  --wb-brand: #ea580c;
+  --wb-brand-mid: #c2410c;
+  --wb-brand-light: #f97316;
+  --wb-brand-dark: #0a0a0a;
+  --wb-brand-soft: #fff7ed;
+  --wb-brand-soft-hover: #ffedd5;
+  --wb-brand-border-soft: #fed7aa;
+  --wb-brand-ring: rgba(234, 88, 12, 0.22);
+  --wb-brand-rgb: 234, 88, 12;
+
+  --wb-nav-bg: #0a0a0a;
+  --wb-nav-accent: #fb923c;
+  --wb-table-head: #171717;
+  --wb-body-bg: #f5f5f4;
+  --wb-body-glow-a: rgba(234, 88, 12, 0.06);
+  --wb-body-glow-b: rgba(10, 10, 10, 0.05);
+
+  --wb-hero-grad: linear-gradient(135deg, #0a0a0a 0%, #262626 62%, #c2410c 100%);
+  --wb-steel-grad: linear-gradient(180deg, #fafaf9 0%, #f5f5f4 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #ffedd5 0%, #e7e5e4 100%);
+  --wb-foot-grad: linear-gradient(180deg, #fafaf9 0%, #f5f5f4 100%);
+}
+
+/* 9. Classic Midnight Steel — Original WebBlog Midnight-Blue & Steel Look */
+:root[data-theme="classic"] {
+  --wb-brand: #191970;
+  --wb-brand-mid: #2c3e6b;
+  --wb-brand-light: #4a607a;
+  --wb-brand-dark: #243866;
+  --wb-brand-soft: #eef2ff;
+  --wb-brand-soft-hover: #e0e7ff;
+  --wb-brand-border-soft: #9ba6b1;
+  --wb-brand-ring: rgba(25, 25, 112, 0.16);
+  --wb-brand-shadow: rgba(25, 25, 112, 0.12);
+  --wb-brand-rgb: 25, 25, 112;
+
+  --wb-nav-bg: #191970;
+  --wb-nav-accent: #ffffff;
+  --wb-table-head: #191970;
+  --wb-body-bg: #e8edf2;
+  --wb-body-glow-a: rgba(25, 25, 112, 0.06);
+  --wb-body-glow-b: rgba(155, 166, 177, 0.10);
+
+  --wb-steel: #9ba6b1;
+  --wb-steel-dark: #8896a4;
+  --wb-hero-grad: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+  --wb-steel-grad: linear-gradient(-45deg, #9ba6b1, #ffffff);
+  --wb-steel-grad-hover: linear-gradient(-45deg, #8896a4, #f8fafc);
+  --wb-foot-grad: linear-gradient(-45deg, #dce2e8, #f8fafc);
+
+  --wb-border-strong: #000000;
+  --wb-border-mid: #333333;
+  --wb-font-sans: 'Roboto', Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  --wb-font-serif: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
+  --wb-font-display: 'Lobster Two', cursive;
+}
+
+/* ==========================================================================
+   Global Canvas & Top Navbar
+   ========================================================================== */
+body {
+  background-color: var(--wb-body-bg) !important;
+  background-image: radial-gradient(circle at 12% 0%, var(--wb-body-glow-a), transparent 42%),
+                    radial-gradient(circle at 88% 100%, var(--wb-body-glow-b), transparent 42%);
+  background-attachment: fixed;
+  font-family: var(--wb-font-sans);
+  color: var(--wb-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-steel {
+  background-color: var(--wb-nav-bg) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.14);
+}
+
+.wb-brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--wb-font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  line-height: 1;
+}
+.wb-brand-wordmark em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--wb-nav-accent);
+}
+:root[data-theme="classic"] .wb-brand-wordmark {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 /* Active Navbar Highlight */
 .site-header .navbar-nav .nav-link {
   position: relative;
-  transition: color 0.15s ease;
+  font-family: var(--wb-font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #cbd5e1 !important;
+  padding: 8px 12px !important;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.site-header .navbar-nav .nav-link:hover {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 .site-header .navbar-nav .nav-link.active {
   color: #ffffff !important;
-  font-weight: 700;
+  font-weight: 600;
 }
 .site-header .navbar-nav .nav-link.active::after {
   content: "";
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 12px;
+  right: 12px;
   bottom: 2px;
   height: 2px;
-  background: #ffffff;
+  background: var(--wb-nav-accent);
   border-radius: 2px;
 }
 
-/* Unified Page & Card System */
+/* Navbar Live Theme Switcher Dropdown */
+.wb-theme-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
+}
+.wb-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: var(--wb-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.wb-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.40);
+}
+.wb-theme-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--wb-nav-accent);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  display: inline-block;
+}
+.wb-theme-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 274px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+  display: none;
+  z-index: 2000;
+}
+.wb-style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.wb-style-opt {
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: var(--wb-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.wb-style-opt:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+.wb-style-opt.active {
+  background: var(--wb-brand);
+  color: #ffffff;
+  border-color: var(--wb-brand);
+}
+.wb-style-opt.span-2 {
+  grid-column: span 2;
+}
+.wb-theme-menu.open {
+  display: block;
+}
+.wb-theme-menu-hdr {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  padding: 5px 10px 6px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 4px;
+}
+.wb-theme-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 10px;
+  text-align: left;
+  font-family: var(--wb-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.wb-theme-opt:hover {
+  background: #f1f5f9;
+}
+.wb-theme-opt.active {
+  background: var(--wb-brand-soft);
+  color: var(--wb-brand);
+  font-weight: 700;
+}
+.wb-theme-opt-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.wb-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.wb-sw {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  display: inline-block;
+}
+.wb-theme-check {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+}
+.wb-theme-opt.active .wb-theme-check {
+  opacity: 1;
+}
+
+/* Main Framed Container — Elevated Soft Sheet */
+.site-header-border-adjust {
+  margin-top: 5.25rem !important;
+}
+.intro-page {
+  border-radius: 12px !important;
+  border: 1px solid var(--wb-border-mid) !important;
+  background-color: var(--wb-page-frame) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+  padding-right: 14px;
+  padding-left: 14px;
+}
+:root[data-theme="classic"] .intro-page {
+  border-radius: 6px !important;
+  border-color: #000000 !important;
+}
+.intro-inner-div {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+hr {
+  border-top: 1px solid #e2e8f0 !important;
+  margin-top: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+/* Page Title & Subtitle */
+.welcome-caption {
+  font-family: var(--wb-font-display) !important;
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+  color: var(--wb-ink-strong) !important;
+  line-height: 1.15;
+  margin-bottom: 4px;
+}
+:root[data-theme="classic"] .welcome-caption {
+  font-size: 52px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0;
+  color: var(--wb-brand) !important;
+}
+h1.hero-header,
+h3.hero-header {
+  color: var(--wb-ink-subtle) !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  font-size: 15px !important;
+  letter-spacing: -0.005em;
+  font-family: var(--wb-font-sans) !important;
+  margin-top: 2px;
+}
+:root[data-theme="classic"] h1.hero-header,
+:root[data-theme="classic"] h3.hero-header {
+  color: #222222 !important;
+  text-transform: capitalize !important;
+  font-weight: 400 !important;
+  font-style: italic !important;
+  font-size: 30px !important;
+  font-family: var(--wb-font-serif) !important;
+}
+
+/* ==========================================================================
+   Unified Card, Form, Button & Badge System (.wb-*)
+   ========================================================================== */
 .wb-page {
-  font-family: 'Roboto', Arial, 'Helvetica Neue', Helvetica, sans-serif;
-  color: #2b2f36;
+  font-family: var(--wb-font-sans);
+  color: var(--wb-ink);
   font-size: 14.5px;
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 .wb-card {
-  background: #ffffff;
-  border: 1px solid #000000;
-  border-radius: 6px;
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-border-mid);
+  border-radius: 10px;
   margin-bottom: 20px;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(25, 25, 112, 0.10);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.04);
 }
 .wb-card.wb-narrow {
   max-width: 540px;
@@ -61,33 +585,34 @@ h3.hero-header {
 }
 
 .wb-card-head {
-  background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
-  color: #ffffff;
-  padding: 16px 22px;
-  border-bottom: 1px solid #000000;
+  background-image: var(--wb-hero-grad);
+  color: var(--wb-on-brand);
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
 }
 .wb-card-head.steel {
-  background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
-  color: #191970;
-  border-bottom: 1px solid #333333;
+  background-image: var(--wb-steel-grad);
+  color: var(--wb-ink-strong);
+  border-bottom: 1px solid var(--wb-border-mid);
 }
 .wb-card-head h2,
 .wb-card-head h3 {
   margin: 0 0 3px;
   padding: 0;
   background: transparent;
-  font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
-  font-size: 23px;
+  font-family: var(--wb-font-serif);
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 .wb-card-head p {
   margin: 0;
   font-size: 13px;
-  color: #dbe4f0;
+  color: var(--wb-on-brand-muted);
 }
 .wb-card-head.steel p {
-  color: #334155;
+  color: var(--wb-ink-subtle);
 }
 
 .wb-card-body {
@@ -96,50 +621,50 @@ h3.hero-header {
 
 .wb-card-foot {
   padding: 12px 24px;
-  background-image: linear-gradient(-45deg, #dce2e8, #f8fafc);
-  border-top: 1px solid #cbd5e1;
+  background-image: var(--wb-foot-grad);
+  border-top: 1px solid var(--wb-border-soft);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   font-size: 13px;
-  color: #475569;
+  color: var(--wb-ink-muted);
 }
 
 /* Forms */
 .wb-label {
   display: block;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #191970;
-  margin-bottom: 5px;
+  letter-spacing: 0.05em;
+  color: var(--wb-ink-muted);
+  margin-bottom: 6px;
 }
 .wb-input {
   width: 100%;
   padding: 9px 12px;
   font-size: 14px;
-  color: #1e293b;
-  background: #f8fafc;
-  border: 1px solid #9ba6b1;
-  border-radius: 4px;
+  color: var(--wb-ink-strong);
+  background: var(--wb-surface-alt);
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .wb-input:focus {
-  background: #ffffff;
-  border-color: #191970;
+  background: var(--wb-surface);
+  border-color: var(--wb-brand);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(25, 25, 112, 0.16);
+  box-shadow: 0 0 0 3px var(--wb-brand-ring);
 }
 .wb-input.is-invalid {
-  border-color: #b91c1c;
-  background: #fef2f2;
+  border-color: var(--wb-neg);
+  background: var(--wb-neg-bg);
 }
 textarea.wb-input {
   min-height: 160px;
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: var(--wb-font-mono);
   font-size: 12.5px;
 }
 
@@ -149,56 +674,60 @@ textarea.wb-input {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: #191970;
-  color: #ffffff !important;
-  border: 1px solid #000000;
-  border-radius: 4px;
+  background: var(--wb-brand);
+  color: var(--wb-on-brand) !important;
+  border: 1px solid transparent;
+  border-radius: 7px;
   padding: 8px 18px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none !important;
   cursor: pointer;
-  transition: background 0.15s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 .wb-btn:hover {
-  background: #2c3e6b;
+  background: var(--wb-brand-mid);
+  box-shadow: 0 4px 12px var(--wb-brand-ring);
 }
 .wb-btn.wb-btn-block {
   width: 100%;
 }
 .wb-btn.wb-btn-secondary {
-  background: #ffffff;
-  color: #191970 !important;
-  border: 1px solid #191970;
+  background: var(--wb-surface);
+  color: var(--wb-brand) !important;
+  border: 1px solid #cbd5e1;
 }
 .wb-btn.wb-btn-secondary:hover {
-  background: #eef2ff;
+  background: var(--wb-brand-soft);
+  border-color: var(--wb-brand);
+  box-shadow: none;
 }
 
 .wb-link {
-  color: #191970;
+  color: var(--wb-brand);
   font-weight: 600;
   text-decoration: none;
 }
 .wb-link:hover {
-  color: #0f172a;
+  color: var(--wb-brand-mid);
   text-decoration: underline;
 }
 
 /* Badges */
 .wb-badge {
   display: inline-block;
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: var(--wb-font-mono);
   font-size: 11.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 4px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
   white-space: nowrap;
 }
-.wb-badge.pos { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-.wb-badge.neg { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-.wb-badge.navy { background: #191970; color: #ffffff; }
-.wb-badge.slate { background: #e2e8f0; color: #334155; }
+.wb-badge.pos { background: var(--wb-pos-bg); color: var(--wb-pos); border: 1px solid var(--wb-pos-bd); }
+.wb-badge.neg { background: var(--wb-neg-bg); color: var(--wb-neg); border: 1px solid var(--wb-neg-bd); }
+.wb-badge.navy { background: var(--wb-brand-soft); color: var(--wb-brand); border: 1px solid var(--wb-brand-border-soft); }
+.wb-badge.slate { background: var(--wb-surface-muted); color: var(--wb-ink-muted); border: 1px solid #e2e8f0; }
 
 /* Profile Avatar Row */
 .wb-profile-row {
@@ -214,24 +743,557 @@ textarea.wb-input {
   height: 72px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #191970;
-  box-shadow: 0 2px 8px rgba(25, 25, 112, 0.18);
+  border: 2px solid var(--wb-brand);
+  box-shadow: 0 4px 12px var(--wb-brand-ring);
 }
 
 /* Error Code Callout */
 .wb-error-code {
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: var(--wb-font-mono);
   font-size: 42px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--wb-on-brand);
   line-height: 1;
   margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   Unified Modern Polish Across Specialized Page Templates
+   ========================================================================== */
+.intro-v2, .methods-v2, .trades-v2, .post-v2, .pnl-v2, .mnq-v2, .login-v2 {
+  font-family: var(--wb-font-sans) !important;
+  color: var(--wb-ink) !important;
+}
+
+/* Hero Banners */
+.intro-v2 .iv2-summary,
+.methods-v2 .mv2-summary,
+.trades-v2 .tv2-summary,
+.post-v2 .pv2-hero,
+.pnl-v2 .pv2-hero,
+.mnq-v2 .mq-hero {
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10) !important;
+}
+.post-v2 .pv2-hero h1,
+.pnl-v2 .pv2-hero h1,
+.mnq-v2 .mq-hero h1 {
+  font-family: var(--wb-font-serif) !important;
+  letter-spacing: -0.025em;
+}
+
+/* Main Cards & Collapsible Sections */
+.intro-v2 .iv2-section,
+.intro-v2 .iv2-banner,
+.methods-v2 .mv2-section,
+.methods-v2 details.mv2-sec-collapsible,
+.methods-v2 .mv2-anim-card,
+.methods-v2 .mv2-calc,
+.trades-v2 .tv2-card,
+.trades-v2 .tv2-filterbar,
+.post-v2 .pv2-card,
+.post-v2 .pv2-topbar,
+.pnl-v2 .pv2-card,
+.pnl-v2 .pv2-filterbar,
+.mnq-v2 .mq-card,
+.login-v2 .lv2-card {
+  border-color: var(--wb-border-mid) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Card Headers */
+.intro-v2 .iv2-sec-head,
+.methods-v2 .mv2-sec-head,
+.methods-v2 details.mv2-sec-collapsible[open] > summary.mv2-sec-head,
+.trades-v2 .tv2-card-head,
+.post-v2 .pv2-card-head,
+.pnl-v2 .pv2-card-head,
+.mnq-v2 .mq-card-head,
+.mnq-v2 details.mq-collapsible[open] > summary.mq-card-head {
+  border-bottom-color: var(--wb-border-mid) !important;
+}
+.intro-v2 .iv2-sec-head h2,
+.methods-v2 .mv2-sec-head h2,
+.trades-v2 .tv2-card-title,
+.post-v2 .pv2-card-head h2,
+.pnl-v2 .pv2-card-head h3,
+.mnq-v2 .mq-card-title,
+.login-v2 .lv2-card-head h2 {
+  font-family: var(--wb-font-serif) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  color: var(--wb-ink-strong) !important;
+}
+:root[data-theme="classic"] .intro-v2 .iv2-sec-head h2,
+:root[data-theme="classic"] .methods-v2 .mv2-sec-head h2,
+:root[data-theme="classic"] .trades-v2 .tv2-card-title,
+:root[data-theme="classic"] .post-v2 .pv2-card-head h2,
+:root[data-theme="classic"] .pnl-v2 .pv2-card-head h3,
+:root[data-theme="classic"] .mnq-v2 .mq-card-title {
+  color: var(--wb-brand) !important;
+}
+.login-v2 .lv2-card-head h2 {
+  color: #ffffff !important;
+}
+.intro-v2 .iv2-sec-head h2,
+.methods-v2 .mv2-sec-head h2,
+.post-v2 .pv2-card-head h2,
+.mnq-v2 .mq-card-title {
+  font-size: 19px !important;
+}
+
+/* KPI Tiles — preserve colored top accent border while softening side/bottom hairlines */
+.post-v2 .pv2-kpi,
+.pnl-v2 .pv2-kpi-card,
+.pnl-v2 .pv2-streak-card,
+.mnq-v2 .mq-kpi {
+  border-left-color: #e2e8f0 !important;
+  border-right-color: #e2e8f0 !important;
+  border-bottom-color: #e2e8f0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+.pnl-v2 .pv2-kpi-card {
+  border-top-width: 3px !important;
+}
+
+/* Nested Details & Tables */
+.methods-v2 details {
+  border-color: #cbd5e1 !important;
+  border-radius: 8px !important;
+}
+.methods-v2 details[open] summary {
+  border-bottom-color: #e2e8f0 !important;
+}
+.methods-v2 table.mv2-table th,
+.pnl-v2 table.pv2-table th,
+.mnq-v2 table.mq-table th {
+  background: var(--wb-table-head) !important;
+  color: #f8fafc !important;
+}
+
+/* Buttons & Pills */
+.methods-v2 .mv2-collapse-pill,
+.mnq-v2 .mq-collapse-pill {
+  background: var(--wb-brand-soft) !important;
+  color: var(--wb-brand) !important;
+  border: 1px solid var(--wb-brand-border-soft);
+  font-weight: 600 !important;
+}
+:root[data-theme="classic"] .methods-v2 .mv2-collapse-pill,
+:root[data-theme="classic"] .mnq-v2 .mq-collapse-pill {
+  background: var(--wb-brand) !important;
+  color: #ffffff !important;
+  border-color: var(--wb-brand);
+}
+.login-v2 .lv2-submit {
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+}
+.trades-v2 .tv2-card-foot {
+  border-top-color: #e2e8f0 !important;
+}
+
+/* ==========================================================================
+   VISUAL STYLE MODES (<html data-style="framed|open|dark|compact|editorial">)
+   Mix & match independently with any of the 9 Color Schemes!
+   ========================================================================== */
+
+/* --- STYLE 2: OPEN FULL-BLEED (Modern SaaS / Stripe / TradeZella Flow) --- */
+:root[data-style="open"] .intro-page {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  margin-bottom: 36px !important;
+}
+:root[data-style="open"] .intro-inner-div {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 0 4px 28px !important;
+}
+:root[data-style="open"] .wb-card,
+:root[data-style="open"] .intro-v2 .iv2-section,
+:root[data-style="open"] .methods-v2 .mv2-section,
+:root[data-style="open"] .methods-v2 details.mv2-sec-collapsible,
+:root[data-style="open"] .trades-v2 .tv2-card,
+:root[data-style="open"] .post-v2 .pv2-card,
+:root[data-style="open"] .pnl-v2 .pv2-card,
+:root[data-style="open"] .mnq-v2 .mq-card,
+:root[data-style="open"] .login-v2 .lv2-card {
+  border-radius: 14px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 12px 28px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* --- STYLE 3: DARK TERMINAL (TradingView / Koyfin / Bloomberg Dark Mode) --- */
+:root[data-style="dark"] {
+  --wb-surface: #111827;
+  --wb-surface-alt: #0f172a;
+  --wb-surface-muted: #1e293b;
+  --wb-surface-foot: #0f172a;
+  --wb-page-frame: #0c1220;
+  --wb-body-bg: #070b14;
+  --wb-steel-grad: linear-gradient(180deg, #172136 0%, #111827 100%);
+  --wb-steel-grad-hover: linear-gradient(180deg, #1e293b 0%, #172136 100%);
+  --wb-foot-grad: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+  --wb-border-strong: #334155;
+  --wb-border-mid: #1e293b;
+  --wb-border-soft: #1e293b;
+  --wb-border-subtle: #1e293b;
+  --wb-ink: #cbd5e1;
+  --wb-ink-strong: #f8fafc;
+  --wb-ink-secondary: #cbd5e1;
+  --wb-ink-muted: #94a3b8;
+  --wb-ink-subtle: #94a3b8;
+  --wb-pos: #4ade80;
+  --wb-pos-bg: rgba(34, 197, 94, 0.14);
+  --wb-pos-bd: rgba(74, 222, 128, 0.35);
+  --wb-neg: #f87171;
+  --wb-neg-bg: rgba(239, 68, 68, 0.14);
+  --wb-neg-bd: rgba(248, 113, 113, 0.35);
+  --wb-brand-soft: rgba(var(--wb-brand-rgb), 0.22);
+  --wb-brand-soft-hover: rgba(var(--wb-brand-rgb), 0.32);
+  --wb-brand-border-soft: rgba(var(--wb-brand-rgb), 0.50);
+}
+:root[data-style="dark"] body {
+  background-color: #070b14 !important;
+  color: #cbd5e1 !important;
+}
+:root[data-style="dark"] .intro-page {
+  background-color: #0c1220 !important;
+  border-color: #1e293b !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55) !important;
+}
+:root[data-style="dark"] hr {
+  border-top-color: #1e293b !important;
+}
+:root[data-style="dark"] .welcome-caption {
+  color: #f8fafc !important;
+}
+:root[data-style="dark"] h1.hero-header,
+:root[data-style="dark"] h3.hero-header {
+  color: #94a3b8 !important;
+}
+:root[data-style="dark"] .wb-card,
+:root[data-style="dark"] .intro-v2 .iv2-section,
+:root[data-style="dark"] .intro-v2 .iv2-box,
+:root[data-style="dark"] .methods-v2 .mv2-section,
+:root[data-style="dark"] .methods-v2 details.mv2-sec-collapsible,
+:root[data-style="dark"] .methods-v2 details,
+:root[data-style="dark"] .methods-v2 .mv2-box,
+:root[data-style="dark"] .methods-v2 .mv2-anim-card,
+:root[data-style="dark"] .methods-v2 .mv2-calc,
+:root[data-style="dark"] .methods-v2 .mv2-calc-out,
+:root[data-style="dark"] .methods-v2 .mv2-fig,
+:root[data-style="dark"] .trades-v2 .tv2-card,
+:root[data-style="dark"] .trades-v2 .tv2-filterbar,
+:root[data-style="dark"] .post-v2 .pv2-card,
+:root[data-style="dark"] .post-v2 .pv2-kpi,
+:root[data-style="dark"] .pnl-v2 .pv2-card,
+:root[data-style="dark"] .pnl-v2 .pv2-kpi-card,
+:root[data-style="dark"] .pnl-v2 .pv2-streak-card,
+:root[data-style="dark"] .pnl-v2 .pv2-filterbar,
+:root[data-style="dark"] .pnl-v2 .pv2-mini-kpi,
+:root[data-style="dark"] .mnq-v2 .mq-card,
+:root[data-style="dark"] .mnq-v2 .mq-kpi,
+:root[data-style="dark"] .login-v2 .lv2-card {
+  background: #111827 !important;
+  border-color: #1e293b !important;
+  color: #cbd5e1 !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+}
+:root[data-style="dark"] .intro-v2 .iv2-sec-head h2,
+:root[data-style="dark"] .methods-v2 .mv2-sec-head h2,
+:root[data-style="dark"] .methods-v2 h3,
+:root[data-style="dark"] .methods-v2 h4,
+:root[data-style="dark"] .methods-v2 details summary,
+:root[data-style="dark"] .trades-v2 .tv2-card-title,
+:root[data-style="dark"] .post-v2 .pv2-card-head h2,
+:root[data-style="dark"] .pnl-v2 .pv2-card-head h3,
+:root[data-style="dark"] .pnl-v2 .pv2-kpi-val,
+:root[data-style="dark"] .pnl-v2 .pv2-streak-val,
+:root[data-style="dark"] .mnq-v2 .mq-card-title,
+:root[data-style="dark"] .mnq-v2 .mq-kpi-val,
+:root[data-style="dark"] .post-v2 .pv2-kpi-val,
+:root[data-style="dark"] .wb-card-head.steel h2,
+:root[data-style="dark"] .wb-card-head.steel h3 {
+  color: #f8fafc !important;
+}
+:root[data-style="dark"] .val-pos,
+:root[data-style="dark"] .pos-txt,
+:root[data-style="dark"] .num-pos,
+:root[data-style="dark"] .pv2-kpi-val.pos,
+:root[data-style="dark"] .mq-kpi-val.pos {
+  color: #4ade80 !important;
+}
+:root[data-style="dark"] .val-neg,
+:root[data-style="dark"] .neg-txt,
+:root[data-style="dark"] .num-neg,
+:root[data-style="dark"] .pv2-kpi-val.neg,
+:root[data-style="dark"] .mq-kpi-val.neg {
+  color: #f87171 !important;
+}
+:root[data-style="dark"] .wb-link,
+:root[data-style="dark"] .lv2-link {
+  color: var(--wb-nav-accent) !important;
+}
+:root[data-style="dark"] .wb-input,
+:root[data-style="dark"] .lv2-input,
+:root[data-style="dark"] .tv2-filterbar input,
+:root[data-style="dark"] .tv2-filterbar select,
+:root[data-style="dark"] .pnl-v2 select,
+:root[data-style="dark"] .methods-v2 .mv2-calc-field input {
+  background: #0b1120 !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+:root[data-style="dark"] .methods-v2 table.mv2-table td,
+:root[data-style="dark"] .pnl-v2 table.pv2-table td,
+:root[data-style="dark"] .mnq-v2 table.mq-table td,
+:root[data-style="dark"] .intro-v2 table td {
+  background: #111827 !important;
+  color: #e2e8f0 !important;
+  border-color: #1e293b !important;
+}
+:root[data-style="dark"] .methods-v2 table.mv2-table tbody tr:nth-child(even) td,
+:root[data-style="dark"] .pnl-v2 table.pv2-table tbody tr:nth-child(even) td,
+:root[data-style="dark"] .mnq-v2 table.mq-table tbody tr:nth-child(even) td {
+  background: #162033 !important;
+}
+:root[data-style="dark"] .pnl-v2 .pv2-cal-cell {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+:root[data-style="dark"] .pnl-v2 .pv2-cal-cell.win {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+:root[data-style="dark"] .pnl-v2 .pv2-cal-cell.loss {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.38) !important;
+}
+:root[data-style="dark"] .pnl-v2 .pv2-cal-cell.wk-tot {
+  background: #172136 !important;
+  border-color: #334155 !important;
+}
+:root[data-style="dark"] .pnl-v2 .pv2-yr-btn,
+:root[data-style="dark"] .pnl-v2 .pv2-seg-btn,
+:root[data-style="dark"] .pnl-v2 .pv2-link-btn,
+:root[data-style="dark"] .mnq-v2 .mq-btn,
+:root[data-style="dark"] .methods-v2 .mv2-filter-btn,
+:root[data-style="dark"] .methods-v2 .mv2-anim-step,
+:root[data-style="dark"] .post-v2 .pv2-nav-btn,
+:root[data-style="dark"] .post-v2 .pv2-back-btn,
+:root[data-style="dark"] .trades-v2 .tv2-page-btn {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+:root[data-style="dark"] .pnl-v2 .pv2-yr-btn.active,
+:root[data-style="dark"] .pnl-v2 .pv2-seg-btn.active,
+:root[data-style="dark"] .mnq-v2 .mq-btn.active,
+:root[data-style="dark"] .methods-v2 .mv2-filter-btn.active,
+:root[data-style="dark"] .methods-v2 .mv2-anim-step.active,
+:root[data-style="dark"] .trades-v2 .tv2-page-btn.active {
+  background: var(--wb-brand) !important;
+  color: #ffffff !important;
+  border-color: var(--wb-brand) !important;
+}
+:root[data-style="dark"] .methods-v2 .mv2-callout,
+:root[data-style="dark"] .methods-v2 .mv2-quickread,
+:root[data-style="dark"] .intro-v2 .iv2-callout,
+:root[data-style="dark"] .mnq-v2 .mq-foot-note,
+:root[data-style="dark"] .methods-v2 .mv2-fig figcaption,
+:root[data-style="dark"] .methods-v2 .mv2-anim-foot,
+:root[data-style="dark"] .trades-v2 .tv2-card-foot,
+:root[data-style="dark"] .post-v2 .pv2-author-chip {
+  background: #0f172a !important;
+  color: #cbd5e1 !important;
+  border-color: #1e293b !important;
+}
+:root[data-style="dark"] .methods-v2 code,
+:root[data-style="dark"] .intro-v2 code,
+:root[data-style="dark"] .mnq-v2 code {
+  background: #1e293b !important;
+  color: #93c5fd !important;
+}
+:root[data-style="dark"] .wb-theme-menu {
+  background: #111827 !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+:root[data-style="dark"] .wb-theme-opt {
+  color: #e2e8f0 !important;
+}
+:root[data-style="dark"] .wb-theme-opt:hover,
+:root[data-style="dark"] .wb-style-opt {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+  border-color: #334155 !important;
+}
+:root[data-style="dark"] .wb-style-opt.active {
+  background: var(--wb-brand) !important;
+  color: #ffffff !important;
+  border-color: var(--wb-brand) !important;
+}
+/* Keep stored Excel-HTML trade tables in /post/<id> on a clean crisp paper sheet for 100% legibility */
+:root[data-style="dark"] .post-v2 .pv2-content-body {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border-top: 1px solid #334155;
+}
+
+/* --- STYLE 4: COMPACT PRO DESK (High-Density IBKR / Trading Terminal) --- */
+:root[data-style="compact"] {
+  --wb-hero-grad: linear-gradient(180deg, var(--wb-nav-bg) 0%, var(--wb-nav-bg) 100%);
+  --wb-steel-grad: linear-gradient(180deg, #f1f5f9 0%, #f1f5f9 100%);
+  --wb-foot-grad: linear-gradient(180deg, #f8fafc 0%, #f8fafc 100%);
+}
+:root[data-style="compact"] .intro-page {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  border-color: #94a3b8 !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+:root[data-style="compact"] .wb-page,
+:root[data-style="compact"] .intro-v2,
+:root[data-style="compact"] .methods-v2,
+:root[data-style="compact"] .trades-v2,
+:root[data-style="compact"] .post-v2,
+:root[data-style="compact"] .pnl-v2,
+:root[data-style="compact"] .mnq-v2 {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+:root[data-style="compact"] .welcome-caption {
+  font-size: 24px !important;
+}
+:root[data-style="compact"] .wb-card,
+:root[data-style="compact"] .intro-v2 .iv2-section,
+:root[data-style="compact"] .intro-v2 .iv2-summary,
+:root[data-style="compact"] .methods-v2 .mv2-section,
+:root[data-style="compact"] .methods-v2 details.mv2-sec-collapsible,
+:root[data-style="compact"] .methods-v2 .mv2-summary,
+:root[data-style="compact"] .trades-v2 .tv2-card,
+:root[data-style="compact"] .trades-v2 .tv2-summary,
+:root[data-style="compact"] .post-v2 .pv2-card,
+:root[data-style="compact"] .post-v2 .pv2-hero,
+:root[data-style="compact"] .pnl-v2 .pv2-card,
+:root[data-style="compact"] .pnl-v2 .pv2-hero,
+:root[data-style="compact"] .mnq-v2 .mq-card,
+:root[data-style="compact"] .mnq-v2 .mq-hero {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  border-color: #cbd5e1 !important;
+  margin-bottom: 12px !important;
+}
+:root[data-style="compact"] .intro-v2 .iv2-summary,
+:root[data-style="compact"] .methods-v2 .mv2-summary,
+:root[data-style="compact"] .pnl-v2 .pv2-hero,
+:root[data-style="compact"] .mnq-v2 .mq-hero,
+:root[data-style="compact"] .post-v2 .pv2-hero {
+  padding: 12px 16px !important;
+}
+:root[data-style="compact"] .intro-v2 .iv2-sec-head,
+:root[data-style="compact"] .methods-v2 .mv2-sec-head,
+:root[data-style="compact"] .trades-v2 .tv2-card-head,
+:root[data-style="compact"] .post-v2 .pv2-card-head,
+:root[data-style="compact"] .pnl-v2 .pv2-card-head,
+:root[data-style="compact"] .mnq-v2 .mq-card-head {
+  padding: 7px 12px !important;
+}
+:root[data-style="compact"] .intro-v2 .iv2-sec-body,
+:root[data-style="compact"] .methods-v2 .mv2-sec-body,
+:root[data-style="compact"] .wb-card-body {
+  padding: 12px 14px !important;
+}
+:root[data-style="compact"] .pnl-v2 .pv2-kpi-card,
+:root[data-style="compact"] .mnq-v2 .mq-kpi,
+:root[data-style="compact"] .post-v2 .pv2-kpi {
+  border-radius: 3px !important;
+  padding: 7px 10px !important;
+  box-shadow: none !important;
+}
+:root[data-style="compact"] table td,
+:root[data-style="compact"] table th {
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+}
+
+/* --- STYLE 5: EDITORIAL SHARP (Financial Times / Institutional Print Ledger) --- */
+:root[data-style="editorial"] {
+  --wb-body-bg: #f6f2eb;
+  --wb-body-glow-a: transparent;
+  --wb-body-glow-b: transparent;
+  --wb-page-frame: #fffdf9;
+  --wb-surface: #ffffff;
+  --wb-steel-grad: linear-gradient(180deg, #f7f4ee 0%, #f1ece2 100%);
+  --wb-foot-grad: linear-gradient(180deg, #f7f4ee 0%, #f1ece2 100%);
+  --wb-font-serif: Georgia, Baskerville, 'Times New Roman', serif;
+  --wb-font-display: Georgia, Baskerville, 'Times New Roman', serif;
+}
+:root[data-style="editorial"] .intro-page,
+:root[data-style="editorial"] .wb-card,
+:root[data-style="editorial"] .intro-v2 .iv2-section,
+:root[data-style="editorial"] .intro-v2 .iv2-summary,
+:root[data-style="editorial"] .methods-v2 .mv2-section,
+:root[data-style="editorial"] .methods-v2 details.mv2-sec-collapsible,
+:root[data-style="editorial"] .methods-v2 .mv2-summary,
+:root[data-style="editorial"] .trades-v2 .tv2-card,
+:root[data-style="editorial"] .trades-v2 .tv2-summary,
+:root[data-style="editorial"] .post-v2 .pv2-card,
+:root[data-style="editorial"] .post-v2 .pv2-hero,
+:root[data-style="editorial"] .pnl-v2 .pv2-card,
+:root[data-style="editorial"] .pnl-v2 .pv2-hero,
+:root[data-style="editorial"] .pnl-v2 .pv2-kpi-card,
+:root[data-style="editorial"] .mnq-v2 .mq-card,
+:root[data-style="editorial"] .mnq-v2 .mq-hero,
+:root[data-style="editorial"] .mnq-v2 .mq-kpi,
+:root[data-style="editorial"] .login-v2 .lv2-card,
+:root[data-style="editorial"] .wb-btn,
+:root[data-style="editorial"] .wb-input {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-style="editorial"] .intro-page {
+  border: 1px solid #d6cfc2 !important;
+  border-top: 4px solid var(--wb-nav-bg) !important;
+}
+:root[data-style="editorial"] .wb-card,
+:root[data-style="editorial"] .intro-v2 .iv2-section,
+:root[data-style="editorial"] .methods-v2 .mv2-section,
+:root[data-style="editorial"] .methods-v2 details.mv2-sec-collapsible,
+:root[data-style="editorial"] .trades-v2 .tv2-card,
+:root[data-style="editorial"] .post-v2 .pv2-card,
+:root[data-style="editorial"] .pnl-v2 .pv2-card,
+:root[data-style="editorial"] .mnq-v2 .mq-card {
+  border: 1px solid #d6cfc2 !important;
+  border-top: 2px solid #0f172a !important;
+}
+:root[data-style="editorial"] .welcome-caption {
+  font-family: Georgia, Baskerville, serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+:root[data-style="editorial"] h1.hero-header,
+:root[data-style="editorial"] h3.hero-header {
+  font-family: Georgia, Baskerville, serif !important;
+  font-style: italic !important;
+  font-size: 16px !important;
 }
 
 /* Mobile / Tablet / Small-Laptop Single-Scrollbar Layout */
 @media (max-width: 992px) {
   .site-header-border-adjust {
-    margin-top: 4.75rem !important;
+    margin-top: 4.5rem !important;
     padding-left: 8px;
     padding-right: 8px;
   }
@@ -250,6 +1312,13 @@ textarea.wb-input {
     padding-left: 10px;
     padding-right: 10px;
     padding-bottom: 16px;
+  }
+  .wb-theme-wrap {
+    margin: 6px 0;
+  }
+  .wb-theme-menu {
+    left: 0;
+    right: auto;
   }
 }
 

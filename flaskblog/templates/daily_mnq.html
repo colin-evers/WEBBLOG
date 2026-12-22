@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% block content %}
 <style>
-  /* Scoped strictly to .mnq-v2 — matches pnl.html, methods.html & trades.html midnightblue/steel theme */
+  /* Scoped strictly to .mnq-v2 — matches pnl.html, methods.html & trades.html var(--wb-brand)/steel theme */
   .mnq-v2 {
     font-family: 'Roboto', Arial, 'Helvetica Neue', Helvetica, sans-serif;
     color: #2b2f36;
@@ -11,13 +11,13 @@
 
   /* Hero Header */
   .mnq-v2 .mq-hero {
-    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 60%, #4a607a 100%);
+    background-image: var(--wb-hero-grad);
     color: #ffffff;
     border: 1px solid #000000;
     border-radius: 6px;
     padding: 18px 22px;
     margin: 14px 0 16px;
-    box-shadow: 0 6px 18px rgba(25, 25, 112, 0.16);
+    box-shadow: 0 6px 18px rgba(var(--wb-brand-rgb), 0.16);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -111,7 +111,7 @@
   .mnq-v2 .mq-kpi {
     background: #ffffff;
     border: 1px solid #000000;
-    border-top: 3px solid #191970;
+    border-top: 3px solid var(--wb-brand);
     border-radius: 5px;
     padding: 10px 12px;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
@@ -149,10 +149,10 @@
     border-radius: 6px;
     margin-bottom: 18px;
     overflow: hidden;
-    box-shadow: 0 4px 14px rgba(25, 25, 112, 0.08);
+    box-shadow: 0 4px 14px rgba(var(--wb-brand-rgb), 0.08);
   }
   .mnq-v2 .mq-card-head {
-    background-image: linear-gradient(-45deg, #9ba6b1, #ffffff);
+    background-image: var(--wb-steel-grad);
     border-bottom: 1px solid #333333;
     padding: 10px 16px;
     display: flex;
@@ -166,7 +166,7 @@
     font-family: Baskerville, 'Baskerville Old Face', Garamond, 'Times New Roman', serif;
     font-size: 19px;
     font-weight: 700;
-    color: #191970;
+    color: var(--wb-brand);
   }
 
   /* Toolbar Pills */
@@ -189,9 +189,9 @@
     margin: 0 4px;
   }
   .mnq-v2 .mq-btn {
-    border: 1px solid #191970;
+    border: 1px solid var(--wb-brand);
     background: rgba(255, 255, 255, 0.9);
-    color: #191970;
+    color: var(--wb-brand);
     border-radius: 4px;
     padding: 3px 9px;
     font-family: Consolas, 'Courier New', monospace;
@@ -202,7 +202,7 @@
   }
   .mnq-v2 .mq-btn:hover { background: #e0e7ff; }
   .mnq-v2 .mq-btn.active {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
   }
   .mnq-v2 .mq-toggle {
@@ -327,7 +327,7 @@
     margin: 0;
   }
   .mnq-v2 table.mq-table th {
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
     font-size: 11px;
     font-weight: 700;
@@ -389,7 +389,7 @@
     gap: 5px;
     padding: 3px 10px;
     border-radius: 14px;
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
     font-family: 'Roboto', Arial, sans-serif;
     font-size: 11.5px;
@@ -509,8 +509,13 @@
     <!-- Interactive Candlestick Chart Card -->
     <div class="mq-card">
       <div class="mq-card-head">
-        <h2 class="mq-card-title">MNQ=F Daily Candlesticks &amp; Moving Averages</h2>
+        <h2 class="mq-card-title" id="mqChartTitle">MNQ=F Daily Candlesticks &amp; Moving Averages</h2>
         <div class="mq-toolbar">
+          <div class="mq-group" id="mqIntervalGroup">
+            <button type="button" class="mq-btn active" data-interval="1d">Daily</button>
+            <button type="button" class="mq-btn" data-interval="15m">15m</button>
+          </div>
+          <span class="mq-divider"></span>
           <div class="mq-group" id="mqRangeGroup">
             <button type="button" class="mq-btn" data-range="1M">1M</button>
             <button type="button" class="mq-btn" data-range="3M">3M</button>
@@ -518,6 +523,13 @@
             <button type="button" class="mq-btn" data-range="YTD">YTD</button>
             <button type="button" class="mq-btn" data-range="1Y">1Y</button>
             <button type="button" class="mq-btn" data-range="2Y">2Y</button>
+          </div>
+          <div class="mq-group" id="mqRange15mGroup" style="display:none;">
+            <button type="button" class="mq-btn" data-range15="1D">1D</button>
+            <button type="button" class="mq-btn active" data-range15="2D">2D</button>
+            <button type="button" class="mq-btn" data-range15="5D">5D</button>
+            <button type="button" class="mq-btn" data-range15="2W">2W</button>
+            <button type="button" class="mq-btn" data-range15="1M">1M</button>
           </div>
           <span class="mq-divider"></span>
           <div class="mq-group">
@@ -591,7 +603,9 @@
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 (function() {
-  var marketData = {{ market_data | tojson }};
+  var dailyData = {{ market_data | tojson }};
+  var intraday15mData = null;
+  var marketData = dailyData;
   var journalDays = {{ journal_days | tojson }};
 
   var journalMap = {};
@@ -599,7 +613,38 @@
     journalMap[d.date] = d;
   });
 
+  var currentInterval = '1d';
   var currentRange = '6M';
+  var currentRange15m = '2D';
+  var chartResizeObs = null;
+
+  var etDateTimeFmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+  var etIsoDateFmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
+
+  function fmtBarTime(t) {
+    if (typeof t === 'number') {
+      return etDateTimeFmt.format(new Date(t * 1000)) + ' ET';
+    }
+    return String(t);
+  }
+  function barJournalKey(t) {
+    if (typeof t === 'number') {
+      return etIsoDateFmt.format(new Date(t * 1000));
+    }
+    return String(t);
+  }
   var state = {
     ema20: true,
     ema50: true,
@@ -657,7 +702,7 @@
     var e20 = ema20ByDate[bar.time];
     var e50 = ema50ByDate[bar.time];
     var e200 = ema200ByDate[bar.time];
-    var j = journalMap[bar.time];
+    var j = journalMap[barJournalKey(bar.time)];
     var s = marketData.summary || {};
 
     if (el) {
@@ -667,7 +712,7 @@
         jHtml = '<span class="' + jCls + '">' + fmtUsd(j.net) + ' (' + j.trades + 't)</span>';
       }
       var html = ''
-        + '<span class="mq-leg-item"><strong>' + bar.time + '</strong></span>'
+        + '<span class="mq-leg-item"><strong>' + fmtBarTime(bar.time) + '</strong></span>'
         + '<span class="mq-leg-item">O <strong>' + fmtNum(bar.open, 2) + '</strong></span>'
         + '<span class="mq-leg-item">H <strong>' + fmtNum(bar.high, 2) + '</strong></span>'
         + '<span class="mq-leg-item">L <strong>' + fmtNum(bar.low, 2) + '</strong></span>'
@@ -792,33 +837,53 @@
   }
 
   function applyRange(rangeKey) {
-    currentRange = rangeKey;
     var bars = marketData.bars || [];
     if (!chart || !bars.length) return;
     var lastIdx = bars.length - 1;
-    var lastTime = bars[lastIdx].time;
-    var parts = lastTime.split('-');
-    var endDate = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)));
-    var startDate = new Date(endDate.getTime());
-
     var startIdx = 0;
-    if (rangeKey !== '2Y') {
-      if (rangeKey === '1M') {
-        startDate.setUTCMonth(startDate.getUTCMonth() - 1);
-      } else if (rangeKey === '3M') {
-        startDate.setUTCMonth(startDate.getUTCMonth() - 3);
-      } else if (rangeKey === '6M') {
-        startDate.setUTCMonth(startDate.getUTCMonth() - 6);
-      } else if (rangeKey === 'YTD') {
-        startDate = new Date(Date.UTC(endDate.getUTCFullYear(), 0, 1));
-      } else if (rangeKey === '1Y') {
-        startDate.setUTCFullYear(startDate.getUTCFullYear() - 1);
-      }
-      var fromIso = startDate.toISOString().slice(0, 10);
-      for (var i = 0; i < bars.length; i++) {
-        if (bars[i].time >= fromIso) {
-          startIdx = i;
+
+    if (currentInterval === '15m') {
+      currentRange15m = rangeKey;
+      var lastTs = bars[lastIdx].time;
+      var secsBack = 2 * 86400;
+      if (rangeKey === '1D') secsBack = 1 * 86400;
+      else if (rangeKey === '2D') secsBack = 2 * 86400;
+      else if (rangeKey === '5D') secsBack = 5 * 86400;
+      else if (rangeKey === '2W') secsBack = 14 * 86400;
+      else secsBack = 35 * 86400;
+
+      var fromTs = lastTs - secsBack;
+      for (var k = 0; k < bars.length; k++) {
+        if (bars[k].time >= fromTs) {
+          startIdx = k;
           break;
+        }
+      }
+    } else {
+      currentRange = rangeKey;
+      var lastTime = bars[lastIdx].time;
+      var parts = lastTime.split('-');
+      var endDate = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)));
+      var startDate = new Date(endDate.getTime());
+
+      if (rangeKey !== '2Y') {
+        if (rangeKey === '1M') {
+          startDate.setUTCMonth(startDate.getUTCMonth() - 1);
+        } else if (rangeKey === '3M') {
+          startDate.setUTCMonth(startDate.getUTCMonth() - 3);
+        } else if (rangeKey === '6M') {
+          startDate.setUTCMonth(startDate.getUTCMonth() - 6);
+        } else if (rangeKey === 'YTD') {
+          startDate = new Date(Date.UTC(endDate.getUTCFullYear(), 0, 1));
+        } else if (rangeKey === '1Y') {
+          startDate.setUTCFullYear(startDate.getUTCFullYear() - 1);
+        }
+        var fromIso = startDate.toISOString().slice(0, 10);
+        for (var i = 0; i < bars.length; i++) {
+          if (bars[i].time >= fromIso) {
+            startIdx = i;
+            break;
+          }
         }
       }
     }
@@ -856,8 +921,21 @@
   function hydrateChartData(data) {
     marketData = data;
     indexMaps(data);
-    updateKpis(data.summary);
-    renderSessionsTable(data.bars);
+    if (currentInterval === '1d') {
+      updateKpis(data.summary);
+      renderSessionsTable(data.bars);
+    } else if (data.summary) {
+      var tsEl = document.getElementById('mqFeedTimestamp');
+      if (tsEl) {
+        tsEl.innerHTML = 'Source: Yahoo Finance (<code>MNQ=F</code> 15m, ET) &bull; ' + (data.summary.bar_count || 0) + ' bars &bull; Cached ' + (data.summary.fetched_utc || '');
+      }
+      if (data.summary.error) {
+        document.getElementById('mqAlertText').textContent = data.summary.error;
+        document.getElementById('mqAlertBanner').style.display = 'block';
+      } else {
+        document.getElementById('mqAlertBanner').style.display = 'none';
+      }
+    }
 
     if (!chart || !candleSeries) return;
     var bars = data.bars || [];
@@ -875,8 +953,13 @@
     ema50Series.setData(data.ema50 || []);
     ema200Series.setData(data.ema200 || []);
 
+    ema20Series.applyOptions({ visible: state.ema20 });
+    ema50Series.applyOptions({ visible: state.ema50 });
+    ema200Series.applyOptions({ visible: state.ema200 });
+    volSeries.applyOptions({ visible: state.vol });
+
     updateLevelLines();
-    applyRange(currentRange);
+    applyRange(currentInterval === '15m' ? currentRange15m : currentRange);
     if (bars.length) renderLegend(bars[bars.length - 1]);
   }
 
@@ -889,6 +972,20 @@
       return;
     }
 
+    if (chartResizeObs) {
+      try { chartResizeObs.disconnect(); } catch (e) {}
+      chartResizeObs = null;
+    }
+    if (chart) {
+      try { chart.remove(); } catch (e) {}
+      chart = null;
+      candleSeries = volSeries = ema20Series = ema50Series = ema200Series = null;
+      yhodLine = ylodLine = null;
+    }
+
+    var is15m = (currentInterval === '15m');
+    var brand = (getComputedStyle(document.documentElement).getPropertyValue('--wb-brand') || '').trim() || '#1d4ed8';
+
     chart = LightweightCharts.createChart(container, {
       width: container.clientWidth,
       height: container.clientHeight,
@@ -898,14 +995,19 @@
         fontFamily: "Consolas, 'Courier New', monospace",
         fontSize: 11
       },
+      localization: {
+        timeFormatter: function(t) {
+          return fmtBarTime(t);
+        }
+      },
       grid: {
         vertLines: { color: 'rgba(148, 163, 184, 0.10)' },
         horzLines: { color: 'rgba(148, 163, 184, 0.12)' }
       },
       crosshair: {
         mode: LightweightCharts.CrosshairMode.Normal,
-        vertLine: { color: 'rgba(148, 163, 184, 0.5)', labelBackgroundColor: '#191970' },
-        horzLine: { color: 'rgba(148, 163, 184, 0.5)', labelBackgroundColor: '#191970' }
+        vertLine: { color: 'rgba(148, 163, 184, 0.5)', labelBackgroundColor: brand },
+        horzLine: { color: 'rgba(148, 163, 184, 0.5)', labelBackgroundColor: brand }
       },
       rightPriceScale: {
         borderColor: '#334155',
@@ -913,8 +1015,15 @@
       },
       timeScale: {
         borderColor: '#334155',
-        timeVisible: false,
-        rightOffset: 8
+        timeVisible: is15m,
+        secondsVisible: false,
+        rightOffset: 8,
+        tickMarkFormatter: is15m ? function(t) {
+          if (typeof t === 'number') {
+            return etDateTimeFmt.format(new Date(t * 1000));
+          }
+          return String(t);
+        } : undefined
       }
     });
 
@@ -957,37 +1066,98 @@
     chart.subscribeCrosshairMove(function(param) {
       var bars = marketData.bars || [];
       if (!bars.length) return;
-      if (!param || !param.time) {
+      if (!param || param.time === undefined || param.time === null) {
         renderLegend(bars[bars.length - 1]);
         return;
       }
-      var t = typeof param.time === 'string' ? param.time : null;
-      if (t && barByDate[t]) {
+      var t = param.time;
+      if (barByDate[t]) {
         renderLegend(barByDate[t]);
       }
     });
 
     if (typeof ResizeObserver !== 'undefined') {
-      var ro = new ResizeObserver(function(entries) {
+      chartResizeObs = new ResizeObserver(function(entries) {
         for (var i = 0; i < entries.length; i++) {
           var cr = entries[i].contentRect;
-          if (cr.width > 0 && cr.height > 0) {
+          if (cr.width > 0 && cr.height > 0 && chart) {
             chart.applyOptions({ width: Math.floor(cr.width), height: Math.floor(cr.height) });
           }
         }
       });
-      ro.observe(container);
+      chartResizeObs.observe(container);
     }
 
     hydrateChartData(marketData);
   }
 
-  // Range buttons
+  function switchInterval(intervalKey) {
+    if (intervalKey === currentInterval) return;
+    currentInterval = intervalKey;
+    document.querySelectorAll('#mqIntervalGroup .mq-btn').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-interval') === intervalKey);
+    });
+    var dailyGrp = document.getElementById('mqRangeGroup');
+    var m15Grp = document.getElementById('mqRange15mGroup');
+    var titleEl = document.getElementById('mqChartTitle');
+
+    if (intervalKey === '15m') {
+      if (dailyGrp) dailyGrp.style.display = 'none';
+      if (m15Grp) m15Grp.style.display = 'inline-flex';
+      if (titleEl) titleEl.textContent = 'MNQ=F 15-Minute Intraday Candlesticks (ET)';
+      if (intraday15mData && intraday15mData.bars && intraday15mData.bars.length) {
+        marketData = intraday15mData;
+        initChart();
+        return;
+      }
+      var leg = document.getElementById('mqCrosshairLegend');
+      if (leg) leg.innerHTML = '<span class="mq-leg-item">Loading 15-minute MNQ=F bars from Yahoo Finance...</span>';
+      fetch('/daily-mnq/data?interval=15m', { credentials: 'same-origin' })
+        .then(function(r) { return r.json(); })
+        .then(function(d15) {
+          if (d15 && d15.bars && d15.bars.length) {
+            intraday15mData = d15;
+            if (currentInterval === '15m') {
+              marketData = d15;
+              initChart();
+            }
+          } else if (d15 && d15.summary && d15.summary.error) {
+            document.getElementById('mqAlertText').textContent = d15.summary.error;
+            document.getElementById('mqAlertBanner').style.display = 'block';
+          }
+        })
+        .catch(function() {});
+    } else {
+      if (dailyGrp) dailyGrp.style.display = 'inline-flex';
+      if (m15Grp) m15Grp.style.display = 'none';
+      if (titleEl) titleEl.textContent = 'MNQ=F Daily Candlesticks & Moving Averages';
+      marketData = dailyData;
+      initChart();
+    }
+  }
+
+  // Interval buttons (Daily | 15m)
+  document.querySelectorAll('#mqIntervalGroup .mq-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      switchInterval(btn.getAttribute('data-interval'));
+    });
+  });
+
+  // Daily range buttons
   document.querySelectorAll('#mqRangeGroup .mq-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
       document.querySelectorAll('#mqRangeGroup .mq-btn').forEach(function(b) { b.classList.remove('active'); });
       btn.classList.add('active');
       applyRange(btn.getAttribute('data-range'));
+    });
+  });
+
+  // 15m range buttons
+  document.querySelectorAll('#mqRange15mGroup .mq-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#mqRange15mGroup .mq-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      applyRange(btn.getAttribute('data-range15'));
     });
   });
 
@@ -1008,13 +1178,16 @@
   bindToggle('togVol', 'vol', function(on) { if (volSeries) volSeries.applyOptions({ visible: on }); });
   bindToggle('togLevels', 'levels', function() { updateLevelLines(); });
 
-  // Manual Refresh button
+  // Manual Refresh button (refreshes active Daily or 15m feed)
   var refreshBtn = document.getElementById('mqRefreshBtn');
   if (refreshBtn) {
     refreshBtn.addEventListener('click', function() {
       refreshBtn.disabled = true;
       refreshBtn.textContent = 'Refreshing...';
-      fetch('/daily-mnq/data?refresh=1', { credentials: 'same-origin' })
+      var url = currentInterval === '15m'
+        ? '/daily-mnq/data?interval=15m&refresh=1'
+        : '/daily-mnq/data?refresh=1';
+      fetch(url, { credentials: 'same-origin' })
         .then(function(r) { return r.json(); })
         .then(function(fresh) {
           if (fresh && fresh.journal_days) {
@@ -1022,8 +1195,13 @@
             fresh.journal_days.forEach(function(d) { journalMap[d.date] = d; });
           }
           if (fresh && fresh.bars && fresh.bars.length) {
+            if (currentInterval === '15m') {
+              intraday15mData = fresh;
+            } else {
+              dailyData = fresh;
+            }
             hydrateChartData(fresh);
-          } else if (fresh && fresh.summary) {
+          } else if (fresh && fresh.summary && currentInterval === '1d') {
             updateKpis(fresh.summary);
           }
         })
@@ -1036,6 +1214,17 @@
   }
 
   initChart();
+
+  window.addEventListener('wb-theme-changed', function() {
+    if (!chart) return;
+    var brand = (getComputedStyle(document.documentElement).getPropertyValue('--wb-brand') || '').trim() || '#1d4ed8';
+    chart.applyOptions({
+      crosshair: {
+        vertLine: { labelBackgroundColor: brand },
+        horzLine: { labelBackgroundColor: brand }
+      }
+    });
+  });
 })();
 </script>
 {% endblock content %}

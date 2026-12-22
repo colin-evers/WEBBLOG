@@ -16,11 +16,11 @@
     border: 1px solid #000000;
     border-radius: 6px;
     overflow: hidden;
-    box-shadow: 0 8px 24px rgba(25, 25, 112, 0.12);
+    box-shadow: 0 8px 24px rgba(var(--wb-brand-rgb), 0.12);
   }
 
   .login-v2 .lv2-card-head {
-    background-image: linear-gradient(135deg, #191970 0%, #2c3e6b 65%, #4a607a 100%);
+    background-image: var(--wb-hero-grad);
     color: #ffffff;
     padding: 18px 24px;
     border-bottom: 1px solid #000000;
@@ -51,7 +51,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #191970;
+    color: var(--wb-brand);
     margin-bottom: 6px;
   }
 
@@ -61,15 +61,15 @@
     font-size: 14.5px;
     color: #1e293b;
     background: #f8fafc;
-    border: 1px solid #9ba6b1;
+    border: 1px solid var(--wb-steel);
     border-radius: 4px;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   }
   .login-v2 .lv2-input:focus {
     background: #ffffff;
-    border-color: #191970;
+    border-color: var(--wb-brand);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(25, 25, 112, 0.16);
+    box-shadow: 0 0 0 3px rgba(var(--wb-brand-rgb), 0.16);
   }
   .login-v2 .lv2-input.is-invalid {
     border-color: #b91c1c;
@@ -98,11 +98,11 @@
     margin: 0;
     width: 15px;
     height: 15px;
-    accent-color: #191970;
+    accent-color: var(--wb-brand);
     cursor: pointer;
   }
   .login-v2 .lv2-link {
-    color: #191970;
+    color: var(--wb-brand);
     font-weight: 600;
     text-decoration: none;
   }
@@ -113,7 +113,7 @@
 
   .login-v2 .lv2-submit {
     width: 100%;
-    background: #191970;
+    background: var(--wb-brand);
     color: #ffffff;
     border: 1px solid #000000;
     border-radius: 4px;
@@ -125,12 +125,12 @@
     transition: background 0.15s ease, transform 0.1s ease;
   }
   .login-v2 .lv2-submit:hover {
-    background: #2c3e6b;
+    background: var(--wb-brand-mid);
   }
 
   .login-v2 .lv2-card-foot {
     padding: 13px 26px;
-    background-image: linear-gradient(-45deg, #dce2e8, #f8fafc);
+    background-image: var(--wb-foot-grad);
     border-top: 1px solid #cbd5e1;
     display: flex;
     flex-wrap: wrap;

@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" >
+<html data-theme="{{ site_theme }}" data-style="{{ site_style }}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" >
     <head>
       <!-- Required meta tags -->
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=yes">
+      <meta name="csrf-token" content="{{ csrf_token() }}">
       <title>{% if title %}{{ title }} &mdash; EMINI Futures{% else %}EMINI Futures{% endif %}</title>
 
       <!-- Site Fonts (HTTPS) -->
-      <link href="https://fonts.googleapis.com/css2?family=Lobster+Two:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lobster+Two:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
       <!-- Bootstrap CSS -->
       <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
@@ -24,7 +25,7 @@
     <header class="site-header">
           <nav class="navbar navbar-expand-md navbar-dark bg-steel fixed-top">
               <div class="container">
-                <a class="navbar-brand mr-2" href="/"><h2><span style="font-family:'Lobster Two', cursive">EMINI Futures &nbsp; &nbsp; &nbsp;</span></h2></a>
+                <a class="navbar-brand mr-3" href="/"><span class="wb-brand-wordmark">EMINI <em>Futures</em></span></a>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarToggle" aria-controls="navbarToggle" aria-expanded="false" aria-label="Toggle navigation">
                   <span class="navbar-toggler-icon"></span>
                 </button>
@@ -38,6 +39,35 @@
                   </div>
                   <!-- Navbar Right Side -->
                   <div class="navbar-nav align-items-md-center">
+                    {% if current_user.is_authenticated and current_user.username == "Admin" %}
+                    <div class="wb-theme-wrap" id="wbThemeWrap">
+                      <button type="button" class="wb-theme-btn" id="wbThemeBtn" aria-haspopup="true" aria-expanded="false" title="Set site-wide theme &amp; visual style for all users">
+                        <span class="wb-theme-dot"></span>
+                        <span id="wbThemeBtnLabel">Theme</span>
+                        <span style="opacity:0.75; font-size:10px;">&#9662;</span>
+                      </button>
+                      <div class="wb-theme-menu" id="wbThemeMenu" role="menu">
+                        <div class="wb-theme-menu-hdr">Visual Style (Site-Wide)</div>
+                        <div class="wb-style-grid">
+                          <button type="button" class="wb-style-opt" data-wb-style="framed">Framed Light</button>
+                          <button type="button" class="wb-style-opt" data-wb-style="open">Open Full-Bleed</button>
+                          <button type="button" class="wb-style-opt" data-wb-style="dark">Dark Terminal</button>
+                          <button type="button" class="wb-style-opt" data-wb-style="compact">Compact Pro</button>
+                          <button type="button" class="wb-style-opt span-2" data-wb-style="editorial">Editorial Sharp (Print Ledger)</button>
+                        </div>
+                        <div class="wb-theme-menu-hdr">Portal Color Schemes</div>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="fintech"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#0f172a;"></span><span class="wb-sw" style="background:#1d4ed8;"></span></span>Cobalt Fintech</span><span class="wb-theme-check">&#10003;</span></button>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="tradezella"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#1e1b4b;"></span><span class="wb-sw" style="background:#4f46e5;"></span></span>TradeZella Indigo</span><span class="wb-theme-check">&#10003;</span></button>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="koyfin"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#0b1120;"></span><span class="wb-sw" style="background:#d97706;"></span></span>Koyfin Obsidian &amp; Gold</span><span class="wb-theme-check">&#10003;</span></button>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="ibkr"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#111827;"></span><span class="wb-sw" style="background:#b91c1c;"></span></span>IBKR Charcoal &amp; Crimson</span><span class="wb-theme-check">&#10003;</span></button>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="fidelity"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#064e3b;"></span><span class="wb-sw" style="background:#15803d;"></span></span>Fidelity Forest Wealth</span><span class="wb-theme-check">&#10003;</span></button>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="schwab"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#0c4a6e;"></span><span class="wb-sw" style="background:#0077c8;"></span></span>Schwab Ocean Blue</span><span class="wb-theme-check">&#10003;</span></button>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="stripe"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#0a2540;"></span><span class="wb-sw" style="background:#635bff;"></span></span>Stripe Slate-Indigo</span><span class="wb-theme-check">&#10003;</span></button>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="bloomberg"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#0a0a0a;"></span><span class="wb-sw" style="background:#ea580c;"></span></span>Bloomberg Desk Amber</span><span class="wb-theme-check">&#10003;</span></button>
+                        <button type="button" class="wb-theme-opt" data-wb-theme="classic"><span class="wb-theme-opt-left"><span class="wb-swatches"><span class="wb-sw" style="background:#1b237a;"></span><span class="wb-sw" style="background:#94a3b8;"></span></span>Classic Midnight Steel</span><span class="wb-theme-check">&#10003;</span></button>
+                      </div>
+                    </div>
+                    {% endif %}
                     {% if current_user.is_authenticated and current_user.username == "GuestUser" %}
                       <a class="nav-item nav-link{% if request.endpoint == 'users.login' %} active{% endif %}" href="{{ url_for('users.login') }}">Members Login</a>
                       <a class="nav-item nav-link" href="{{ url_for('users.logout') }}">Logout</a>
@@ -88,6 +118,98 @@
 
             <!-- Modal chart image viewer -->
             <script src="{{ url_for('static', filename='js/modalpics.js') }}"></script>
+
+            {% if current_user.is_authenticated and current_user.username == "Admin" %}
+            <!-- Admin Site-Wide Theme & Visual Style Controller (Persisted Server-Side) -->
+            <script>
+              (function() {
+                var btn = document.getElementById('wbThemeBtn');
+                var menu = document.getElementById('wbThemeMenu');
+                var opts = document.querySelectorAll('.wb-theme-opt[data-wb-theme]');
+                var styleOpts = document.querySelectorAll('.wb-style-opt[data-wb-style]');
+                if (!btn || !menu || !opts.length) return;
+
+                var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+                function syncActive(themeName, styleName) {
+                  var curT = themeName || 'fintech';
+                  var curS = styleName || 'compact';
+                  opts.forEach(function(el) {
+                    el.classList.toggle('active', el.getAttribute('data-wb-theme') === curT);
+                  });
+                  styleOpts.forEach(function(el) {
+                    el.classList.toggle('active', el.getAttribute('data-wb-style') === curS);
+                  });
+                }
+
+                function persistServerTheme(themeName, styleName) {
+                  fetch('/admin/theme', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ theme: themeName, style: styleName })
+                  }).catch(function() {});
+                }
+
+                function updateAndSave(themeName, styleName) {
+                  document.documentElement.setAttribute('data-theme', themeName);
+                  document.documentElement.setAttribute('data-style', styleName);
+                  syncActive(themeName, styleName);
+                  persistServerTheme(themeName, styleName);
+                  window.dispatchEvent(new CustomEvent('wb-theme-changed', {
+                    detail: { theme: themeName, style: styleName }
+                  }));
+                }
+
+                syncActive(
+                  document.documentElement.getAttribute('data-theme') || 'fintech',
+                  document.documentElement.getAttribute('data-style') || 'compact'
+                );
+
+                btn.addEventListener('click', function(e) {
+                  e.stopPropagation();
+                  var opening = !menu.classList.contains('open');
+                  menu.classList.toggle('open', opening);
+                  btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+                });
+
+                opts.forEach(function(opt) {
+                  opt.addEventListener('click', function() {
+                    var curStyle = document.documentElement.getAttribute('data-style') || 'compact';
+                    updateAndSave(opt.getAttribute('data-wb-theme'), curStyle);
+                    menu.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                  });
+                });
+
+                styleOpts.forEach(function(opt) {
+                  opt.addEventListener('click', function() {
+                    var curTheme = document.documentElement.getAttribute('data-theme') || 'fintech';
+                    updateAndSave(curTheme, opt.getAttribute('data-wb-style'));
+                    menu.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                  });
+                });
+
+                document.addEventListener('click', function(e) {
+                  if (!menu.contains(e.target) && e.target !== btn) {
+                    menu.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                  }
+                });
+                document.addEventListener('keydown', function(e) {
+                  if (e.key === 'Escape') {
+                    menu.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                  }
+                });
+              })();
+            </script>
+            {% endif %}
     </div>
     </div>
     </body>

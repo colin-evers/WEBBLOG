@@ -137,6 +137,31 @@ class TestRoutesAndAnalytics(unittest.TestCase):
         self.assertEqual(len(payload["bars"]), 2)
         self.assertIn("journal_days", payload)
 
+    @patch("flaskblog.main.routes.get_mnq_daily_data", return_value=_MOCK_MNQ_PAYLOAD)
+    @patch(
+        "flaskblog.main.routes.get_mnq_15m_data",
+        return_value={
+            "interval": "15m",
+            "summary": {"symbol": "MNQ=F", "interval": "15m", "bar_count": 2, "fetched_utc": "2026-12-22 11:45 UTC"},
+            "bars": [
+                {"time": 1797938100, "open": 27820.0, "high": 27850.0, "low": 27810.0, "close": 27840.0, "volume": 12000},
+                {"time": 1797939000, "open": 27840.0, "high": 27860.0, "low": 27830.0, "close": 27855.0, "volume": 15000},
+            ],
+            "ema20": [{"time": 1797939000, "value": 27835.0}],
+            "ema50": [],
+            "ema200": [],
+        },
+    )
+    def test_daily_mnq_15m_endpoint(self, _mock_15m, _mock_daily):
+        client = self._admin_client()
+        r = client.get("/daily-mnq/data?interval=15m")
+        self.assertEqual(r.status_code, 200)
+        data = r.get_json()
+        self.assertEqual(data["interval"], "15m")
+        self.assertEqual(len(data["bars"]), 2)
+        self.assertEqual(data["summary"]["yhod"], 27382.25)
+        self.assertEqual(data["summary"]["ylod"], 27092.5)
+
     def test_viewers_reference_authenticated_pdf_route(self):
         client = self._admin_client()
         r_det = client.get("/detach_viewer/121426")
@@ -145,6 +170,32 @@ class TestRoutesAndAnalytics(unittest.TestCase):
         self.assertEqual(r_emb.status_code, 200)
         self.assertIn("/pdf/121426", r_det.get_data(as_text=True))
         self.assertIn("/pdf/121426", r_emb.get_data(as_text=True))
+
+    def test_all_templates_inherit_theme_css_without_hardcoded_palette(self):
+        tpl_root = os.path.join(self.app.root_path, "templates")
+        palette_re = re.compile(
+            r"#191970|midnightblue|#2c3e6b|#4a607a|#9ba6b1|#8896a4|#243866|#3b5375|rgba\(\s*25\s*,\s*25\s*,\s*112",
+            re.I,
+        )
+        script_re = re.compile(r"<script\b[^>]*>.*?</script>", re.I | re.S)
+        checked = 0
+        for root, _, files in os.walk(tpl_root):
+            for fname in files:
+                if not fname.endswith(".html"):
+                    continue
+                checked += 1
+                path = os.path.join(root, fname)
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                inherits = (
+                    "theme.css" in text
+                    or 'extends "layout.html"' in text
+                    or "extends 'layout.html'" in text
+                )
+                self.assertTrue(inherits, f"{fname} does not inherit theme.css")
+                css_only = script_re.sub("", text)
+                self.assertEqual(palette_re.findall(css_only), [], f"Hardcoded palette color in {fname}")
+        self.assertEqual(checked, 21)
 
 
 if __name__ == "__main__":
