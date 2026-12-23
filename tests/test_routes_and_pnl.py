@@ -101,8 +101,9 @@ class TestRoutesAndAnalytics(unittest.TestCase):
         self.assertIn("sec-traffic-light", html)
         self.assertIn("traffic_light_3pane_live.png", html)
         self.assertIn("traffic_light_amber_vs_green.png", html)
+        self.assertIn("setup5_climax_capitulation_20u.png", html)
         lazy_imgs = re.findall(r'loading="lazy"\s+decoding="async"', html)
-        self.assertEqual(len(lazy_imgs), 22)
+        self.assertEqual(len(lazy_imgs), 23)
 
     def test_pnl_dashboard_data_and_disk_cache(self):
         client = self._admin_client()

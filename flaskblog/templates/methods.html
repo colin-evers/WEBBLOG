@@ -1516,7 +1516,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
       <summary class="mv2-sec-head">
         <h2><span class="mv2-sec-num">03</span>Trade Setup Archetypes &amp; Execution Mechanics</h2>
         <span class="mv2-sec-head-right">
-          <span class="mv2-badge b-green">4 Core Setups + 6-Lot ATM Bracket</span>
+          <span class="mv2-badge b-green">5 Core Setups + 6-Lot ATM Bracket</span>
           <span class="mv2-collapse-pill">
             <span class="mv2-lbl-expand">&#9656; Expand</span>
             <span class="mv2-lbl-collapse">&#9662; Collapse</span>
@@ -1524,7 +1524,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
         </span>
       </summary>
       <div class="mv2-sec-body">
-        <p>Every entry across all 16 trades in <code>weekly121426.pdf</code> maps cleanly to one of <strong>four repeating setup archetypes</strong>:</p>
+        <p>Every entry across <code>weekly121426.pdf</code> and live execution maps cleanly to one of <strong>five repeating setup archetypes</strong> (four primary entry setups plus the critical <strong>Climax / Capitulation Trap</strong> filter):</p>
 
         <h3>Setup 1: Higher-Timeframe Divergence + Absorption Reversal Breakout</h3>
         <p>
@@ -1634,6 +1634,21 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
             80U multi-swing bearish divergence off <code>27725.25</code> flips delta negative (<code>-140</code>);
             40U breaks EMA200 on a massive red Volume Surge oval (<code>-599</code> delta);
             20U breaks down out of its white congestion box on a simultaneous red Volume Surge oval (<code>-92</code> delta) straight into T2.
+          </figcaption>
+        </figure>
+
+        <h3>Setup 5: Parabolic Buying / Selling Climax &mdash; Capitulation Exhaustion (Not Continuation)</h3>
+        <p>
+          <strong>Context:</strong> An extended parabolic run (<code>10&ndash;16+</code> straight UniRenko bricks stretched far beyond <code>EMA 21</code>) drives into a major overhead <strong>red S/R resistance zone / HOD</strong> (or lower green S/R / LOD on a selloff). Even though the macro Traffic Light still reads <code>GREEN - CLEAN FLOW | LONG</code> (wide fanned EMA ribbon), a tall green climax bar at the very top of the screen does <strong>not</strong> signal breakout continuation &mdash; it signals <strong>late-buyer capitulation (blow-off exhaustion)</strong> being absorbed by passive institutional limit orders.<br>
+          <strong>Warning &amp; Reversal Clues:</strong> (1) <strong>Yellow-outlined climax bar</strong> wrapped in a <strong>pale-gold Cause-and-Effect absorption oval</strong> directly at HOD / red S/R; (2) <strong>3&times;+ volume spike</strong> in Panel 3 (~<code>18K</code> vs. <code>VOLMA(9) ~5.9K</code>) followed immediately by a matching heavy red volume bar; (3) <strong>Delta exhaustion / sharp negative flip</strong> in Panel 2 as aggressive buyers get trapped at the extreme.<br>
+          <strong>Execution Rule:</strong> <em>Do not chase continuation longs into the climax oval.</em> Stand aside from late-stage trend entries, tighten runner stops, or watch for a confirmed <strong>V-Top reversal / fast red reversal brick</strong> with negative delta back toward the EMA ribbon (mean reversion).
+        </p>
+        <figure class="mv2-fig">
+          <img loading="lazy" decoding="async" src="{{ url_for('static', filename='img/MethodsV2/setup5_climax_capitulation_20u.png') }}" alt="Setup 5 — 20U Parabolic Buying Climax Capitulation Top at 28029.50 HOD">
+          <figcaption>
+            <span class="mv2-zoom-hint">[Click to Zoom]</span>
+            <strong>Live <code>20U</code> Capitulation Top (Wed Dec 23, 12:58 ET):</strong>
+            After a 16-brick vertical surge off the <code>27914&ndash;27921</code> <code>POC+200+PP</code> base (+110 pts, stretched <code>~55 pts</code> above <code>EMA 21</code>), the top green bar prints a yellow outline + pale-gold absorption oval directly into the <code>28029.50</code> HOD / red S/R ceiling on an <code>~18K</code> volume climax (<code>3&times; VOLMA</code>). Rather than continuing higher, OrderFlow Delta flips sharply negative and price immediately reverses <code>-34.5 pts</code> (<code>28029.50 &rarr; 27995.00</code>) in three fast red bricks &mdash; demonstrating why an extreme-top green climax bar marks <strong>capitulation, not continuation</strong>.
           </figcaption>
         </figure>
 
@@ -2089,9 +2104,9 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
                 <td><strong><code>Glue</code> (Magnet Cluster)</strong></td>
                 <td class="mono"><code>Glue: 2/4 (200+PP)</code><br><code>Glue: 4/4 (VWAP+200/POC+PP)</code><br><code>Glue: 4/4 (VWAP+POC+200+PP)</code></td>
                 <td>
-                  Tracks four institutional magnets &mdash; <strong>Session VWAP</strong>, exact live <strong><code>OrderFlowVolumeProfile</code> POC</strong> (read directly via read-only reflection from active <code>mp</code> / <code>mpRoll</code> / <code>profiles</code>; Session on <code>20U/40U</code>, Weekly on <code>80U</code>, with native distributed fallback), <strong>EMA 200</strong>, and <strong>Daily Pivot Point (<code>PP</code>)</strong> (read directly from chart's <code>NTSvePivots.pp</code> with native prior-session <code>(H+L+C)/3</code> fallback) &mdash; using sub-linear per-chart tick thresholds: <strong><code>140 ticks</code> (<code>35 pts</code>) on 20U</strong>, <strong><code>180 ticks</code> (<code>45 pts</code>) on 40U</strong>, and <strong><code>200 ticks</code> (<code>50 pts</code>) on 80U</strong>.<br>
-                  &bull; <strong>Stacked, Dual-Pair, or Boxed Clusters:</strong> Evaluates all subsets of size 2&ndash;4; displays single stacked clusters (<code>2/4</code>, <code>3/4</code>, <code>4/4</code>), simultaneous disjoint pairs separated by a slash (e.g., <code>4/4 (VWAP+200/POC+PP)</code>), or boxed/sandwiched 3&ndash;4 magnet traps (within <code>min(2&times; band, 40% chart range)</code>).<br>
-                  &bull; <strong>HUD vs. Score Proximity:</strong> HUD displays congregated magnets within <code>3.5&times;</code> band on <code>20U/40U</code> (<code>122.5 / 157.5 pts</code>) and <code>2.5&times;</code> on <code>80U</code> (<code>125 pts</code>) so clusters left far behind by a breakout clear automatically, while chop weight (<code>+10</code> for <code>2/4</code>, <code>+20</code> for <code>3/4</code> or <code>4/4</code>) applies inside <code>1.35&times; band</code> (or when boxed / 80U tight 3+-stack). On <strong><code>80U</code> only</strong>, if any <code>3+</code> magnets sit within <strong><code>120 ticks</code> (<code>30 pts</code>)</strong>, the indicator forces <strong>RED LIGHT</strong> regardless of a clean swing.
+                  Tracks four institutional magnets &mdash; <strong>Session VWAP</strong>, exact live <strong><code>OrderFlowVolumeProfile</code> POC</strong> (read directly via read-only reflection from active <code>mp</code> / <code>mpRoll</code> / <code>profiles</code>; Session on <code>20U/40U</code>, Weekly on <code>80U</code>, with native distributed fallback), <strong>EMA 200</strong>, and <strong>Daily Pivot Point (<code>PP</code>)</strong> (read directly from chart's <code>NTSvePivots.pp</code> with native prior-session <code>(H+L+C)/3</code> fallback) &mdash; using sub-linear per-chart tick thresholds: <strong><code>140 ticks</code> (<code>35 pts</code>) on 20U</strong>, <strong><code>180 ticks</code> (<code>45 pts</code>) on 40U</strong>, and <strong><code>280 ticks</code> (<code>70 pts</code>) on 80U</strong>.<br>
+                  &bull; <strong>Stacked, Dual-Pair, or Boxed Clusters:</strong> Evaluates all subsets of size 2&ndash;4; displays single stacked clusters (<code>2/4</code>, <code>3/4</code>, <code>4/4</code>), simultaneous disjoint pairs separated by a slash (e.g., <code>4/4 (POC+200/VWAP+PP)</code> or <code>4/4 (VWAP+200/POC+PP)</code>), or boxed/sandwiched 3&ndash;4 magnet traps (within <code>min(2&times; band, 40% chart range)</code>).<br>
+                  &bull; <strong>HUD Map vs. Score Proximity:</strong> HUD always shows active congregated magnet groups regardless of how far price has moved away, while chop weight (<code>+10</code> for <code>2/4</code>, <code>+20</code> for <code>3/4</code> or <code>4/4</code>) only applies when price is inside <code>1.35&times; band</code> (or boxed / 80U tight 3+-stack). On <strong><code>80U</code> only</strong>, if any <code>3+</code> magnets sit within <strong><code>120 ticks</code> (<code>30 pts</code>)</strong> near price, the indicator forces <strong>RED LIGHT</strong> regardless of a clean swing.
                 </td>
               </tr>
               <tr>
@@ -2147,7 +2162,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
                   <tr><td><code>Magnet Cluster Range (% of Chart)</code></td><td class="mono"><code>9.0</code></td><td>Adaptive fallback spread as % of rolling 60-bar chart range during extreme volatility (<code>2/3 = +10</code>, <code>3/3 = +20</code>).</td></tr>
                   <tr><td><code>Glue Max Spread 20U (Ticks)</code></td><td class="mono"><code>140</code></td><td>Max price-tick gap between congregated magnets on <code>20U</code> charts (<code>140 ticks = 35.0 pts</code>).</td></tr>
                   <tr><td><code>Glue Max Spread 40U (Ticks)</code></td><td class="mono"><code>180</code></td><td>Max price-tick gap between congregated magnets on <code>40U</code> charts (<code>180 ticks = 45.0 pts</code>).</td></tr>
-                  <tr><td><code>Glue Max Spread 80U (Ticks)</code></td><td class="mono"><code>200</code></td><td>Max price-tick gap between congregated magnets on <code>80U</code> charts (<code>200 ticks = 50.0 pts</code>).</td></tr>
+                  <tr><td><code>Glue Max Spread 80U (Ticks)</code></td><td class="mono"><code>280</code></td><td>Max price-tick gap between congregated magnets on <code>80U</code> charts (<code>280 ticks = 70.0 pts</code>).</td></tr>
                   <tr><td><code>80U Tight 3-Stack Force-RED (Ticks)</code></td><td class="mono"><code>120</code></td><td><strong>80U-only:</strong> if <code>3+</code> magnets (<code>VWAP</code>, <code>Weekly POC</code>, <code>EMA 200</code>, <code>Daily PP</code>) sit within this tight band (<code>120 ticks = 30.0 pts</code>), forces <strong>RED LIGHT</strong> even during a clean swing.</td></tr>
                   <tr><td><code>Red Light Score ON</code></td><td class="mono"><code>65</code></td><td>Chop score <code>&ge; 65</code> turns on <strong>RED LIGHT &mdash; NO ENTRY</strong>.</td></tr>
                   <tr><td><code>Red Light Score OFF (Hysteresis)</code></td><td class="mono"><code>55</code></td><td>Score must fall below <code>55</code> (or hit a clean breakout) to clear RED, preventing flickering.</td></tr>
