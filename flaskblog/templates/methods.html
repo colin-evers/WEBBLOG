@@ -943,6 +943,7 @@
                   <span class="ind-name">dayofweek</span>
                   <span class="ind-name">BzvVerticalLineAtTimeV1</span><span class="ind-count">(&times;5, 20U/40U)</span>
                   <span class="ind-name">AlignStopsToFurthest</span><span class="ind-count">(20U)</span>
+                  <span class="ind-name">UniRenkoTrafficLightVTurn</span><span class="ind-count">(20U/40U/80U)</span>
                 </td>
                 <td>
                   UniRenko bars, Cause-and-Effect pale-gold ovals, green/red S/R zones, Fib EMA clouds, purple EMA200, cream VWAP8, pivots, Volume Profile, and weekday watermark &mdash; plus overlays <em>projected from Panels 1, 3 &amp; 4</em> (divergence lines, Absorption ovals, green/red backdrop gradient, and white congestion boxes).
@@ -1984,6 +1985,194 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
             </tbody>
           </table>
         </div>
+      </div>
+    </details>
+
+    <!-- ================================================================
+         SECTION 6: TRAFFIC LIGHT CONGESTION & V-TURN INDICATOR
+         ================================================================ -->
+    <details id="sec-traffic-light" class="mv2-card mv2-section-toggle">
+      <summary class="mv2-card-head">
+        <h2><span class="mv2-sec-num">06</span> Congestion Traffic Light &amp; V-Turn Filter (<code>UniRenkoTrafficLightVTurn</code>)</h2>
+        <span class="mv2-head-right">
+          <span class="mv2-tag">Custom NinjaScript &bull; 20U / 40U / 80U</span>
+          <span class="mv2-toggle-pill">
+            <span class="mv2-lbl-expand">&#9656; Expand</span>
+            <span class="mv2-lbl-collapse">&#9662; Collapse</span>
+          </span>
+        </span>
+      </summary>
+      <div class="mv2-card-body">
+        <p style="margin-top:0;">
+          <strong><code>UniRenkoTrafficLightVTurn</code></strong> is a custom, zero-dependency NinjaTrader 8 indicator loaded across all three UniRenko windows
+          (<code>20U T20R96O48</code>, <code>40U T40R192O96</code>, and <code>80U T80R384O192</code>). It solves two real-time execution problems:
+          (1) flagging <strong>sticky congestion &amp; fair-value equilibrium ("gravity glue")</strong> 3&ndash;5 swings earlier than <code>TrainingWheels</code>'
+          6-swing FIFO white box, and (2) confirming high-velocity <strong>V-shape reversal triggers</strong> while suppressing counter-trend diamond clutter by default.
+          Every distance threshold auto-detects the host chart's UniRenko trend brick step (<code>5 pts</code> on 20U, <code>10 pts</code> on 40U, <code>20 pts</code> on 80U)
+          so the exact same settings work seamlessly across all three panes and across <code>MNQ</code>, <code>MES</code>, and <code>MYM</code>.
+        </p>
+
+        <figure class="mv2-fig">
+          <img loading="lazy" decoding="async" src="{{ url_for('static', filename='img/MethodsV2/traffic_light_3pane_live.png') }}" alt="Live 3-Pane NinjaTrader Capture showing UniRenkoTrafficLightVTurn across 20U, 40U, and 80U">
+          <figcaption>
+            <span class="mv2-zoom-hint">[Click to Zoom]</span>
+            <strong>Live 3-Pane Multi-Timeframe Capture (Dec 22, 2026 &mdash; All 3 Windows Active):</strong>
+            Left <code>20U</code> detects micro tightening (<code>AMBER (45)</code>, <code>ER: 1%</code>, <code>EMA Fan: 29.4 pts</code>);
+            Middle <code>40U</code> keeps the macro downswing intact through a single deep pullback to EMA 34 (<code>GREEN (25)</code>, <code>EMA Fan: 84.0 pts</code>);
+            Right <code>80U</code> confirms macro clean flow (<code>GREEN (7)</code>, <code>ER: 77%</code>, <code>EMA Fan: 125.0 pts</code>).
+          </figcaption>
+        </figure>
+
+        <figure class="mv2-fig">
+          <img loading="lazy" decoding="async" src="{{ url_for('static', filename='img/MethodsV2/traffic_light_amber_vs_green.png') }}" alt="20U Transition from GREEN Clean Flow (0) to AMBER Tight Caution (45)">
+          <figcaption>
+            <span class="mv2-zoom-hint">[Click to Zoom]</span>
+            <strong>Live <code>20U</code> Regime Transition (21:53 &rarr; 22:13):</strong>
+            Left shows clean directional flow off the <code>27585.25</code> V-bottom (<code>GREEN (0)</code>, <code>ER: 100%</code>, <code>Flips: 0</code>, <code>EMA Fan: 38.6 pts</code>);
+            Right shows 20 minutes later as price stalls between <code>27627&ndash;27696</code>, pinching the 5-EMA ribbon below <code>30 pts</code> (<code>29.4 pts</code>) and dropping <code>ER</code> to <code>1%</code> &rarr; flipping the HUD to <code>AMBER (45)</code>.
+          </figcaption>
+        </figure>
+
+        <h3>1. Decoding Every Value Displayed Inside the HUD Status Box</h3>
+        <div class="mv2-table-wrap">
+          <table class="mv2-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">HUD Field</th>
+                <th style="width: 22%;">Example Output</th>
+                <th style="width: 54%;">Exact Meaning &amp; Trading Interpretation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Traffic Light &amp; Chop Score <code>(0&ndash;100)</code></strong></td>
+                <td class="mono">
+                  <span class="mv2-badge b-green">GREEN (0&ndash;39)</span><br>
+                  <span class="mv2-badge b-amber">AMBER (40&ndash;64)</span><br>
+                  <span class="mv2-badge b-red">RED (65&ndash;100)</span>
+                </td>
+                <td>
+                  Composite congestion score across 5 chop factors minus a strong-trend credit:<br>
+                  &bull; <strong>GREEN (<code>&lt; 40</code>):</strong> Clean flow &mdash; permission to execute normal setups (not a blind entry button).<br>
+                  &bull; <strong>AMBER (<code>40&ndash;64</code>):</strong> Flow is tightening or mid-pullback &mdash; be selective or reference the <code>40U</code> middle pane.<br>
+                  &bull; <strong>RED LIGHT (<code>&ge; 65</code>):</strong> Sticky sideways chop / glue &mdash; <strong>no entries</strong>. Uses hysteresis (clears below <code>55</code> or immediately on a <code>4+</code> straight-brick breakout with <code>ER &ge; 45%</code>).
+                </td>
+              </tr>
+              <tr>
+                <td><strong><code>ER</code> (Efficiency Ratio)</strong></td>
+                <td class="mono"><code>ER: 100%</code> vs <code>ER: 1%</code></td>
+                <td>
+                  <strong>Brick-Normalized Kaufman Efficiency Ratio</strong> over the last 14 bars: <code>|Close[0] &minus; Close[14]| &divide; Normalized Path</code>.
+                  Each reversal brick's path weight is capped at <code>1.5&times;</code> the trend brick so a single healthy pullback does not distort <code>ER</code>.
+                  High (<code>&gt; 50%</code>) = straight directional flow; low (<code>&lt; 28%</code>) = heavy back-and-forth with minimal net progress (<code>+30</code> chop pts).
+                </td>
+              </tr>
+              <tr>
+                <td><strong><code>Flips</code> (Direction Reversals)</strong></td>
+                <td class="mono"><code>Flips: 0&ndash;2</code> vs <code>Flips: 3+</code></td>
+                <td>
+                  Count of green&harr;red UniRenko bar color changes in the last 14 bars.
+                  <strong><code>0&ndash;2</code> flips</strong> score <code>0</code> chop points (a single healthy trend pullback always produces 2 flips: trend &rarr; pullback &rarr; continuation).
+                  <strong><code>&ge; 3</code> flips</strong> indicate ping-pong whipsaw and add <code>+25</code> chop points.
+                </td>
+              </tr>
+              <tr>
+                <td><strong><code>EMA Fan</code> (Points)</strong></td>
+                <td class="mono"><code>EMA Fan: 55.5 pts</code></td>
+                <td>
+                  Vertical spread in actual index points between the highest and lowest of the five Fibonacci EMAs:
+                  <code>Max(EMA 13, 21, 34, 55, 89) &minus; Min(EMA 13, 21, 34, 55, 89)</code>.
+                  On <code>20U</code>, <code>&le; 30 pts</code> (<code>6</code> bricks) signals a braided/flat ribbon (<code>+15</code> pts); <code>&ge; 40 pts</code> (<code>8+</code> bricks) with strictly ordered EMAs earns the <code>&minus;20</code> Strong-Trend Alignment Credit. Auto-scales to <code>&le; 60 / &ge; 80 pts</code> on <code>40U</code> and <code>&le; 120 / &ge; 160 pts</code> on <code>80U</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><strong><code>Glue</code> (Magnet Cluster)</strong></td>
+                <td class="mono"><code>Glue: 2/3 (VWAP+POC)</code><br><code>Glue: 3/3 (VWAP+POC+200)</code></td>
+                <td>
+                  Appears dynamically whenever 2 or all 3 native institutional magnets &mdash; <strong>Session VWAP</strong>, <strong>Session Volume-Profile POC</strong> (1-pt volume bins), and <strong>EMA 200</strong> &mdash; congregate within <code>5</code> trend bricks (<code>25 pts</code> on 20U, <code>50 pts</code> on 40U) of price.
+                  Adds <code>+10</code> pts (2/3 stacked) or <code>+20</code> pts (3/3 stacked) to warn of fair-value gravity glue <em>before</em> whipsaws begin.
+                </td>
+              </tr>
+              <tr>
+                <td><strong><code>SIGNAL</code> (Line 3, Optional)</strong></td>
+                <td class="mono"><code>SIGNAL: V-LONG @ 27610.00 (NOW)</code></td>
+                <td>
+                  Displayed for <code>6</code> bars directly inside the status box when Stage 2 fires a confirmed <strong>V-LONG</strong> or <strong>V-SHORT</strong> arrow (fast reversal bar with opposing Bar Delta confirmation while not in RED congestion). Stage 1 yellow precursor diamonds are <strong>off by default</strong> to avoid counter-trend noise on strong trends.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Multi-Timeframe Decision Matrix (<code>20U</code> + <code>40U</code> + <code>80U</code>)</h3>
+        <div class="mv2-callout">
+          <strong>Direction-Neutral Flow vs. Macro Structure:</strong> Each HUD measures flow cleanliness on its <em>own</em> chart's last 14 bars.
+          Combine all three windows to separate high-conviction setups from counter-trend traps:
+          <ul class="mv2-list" style="margin-bottom:0;">
+            <li><strong><code>20U</code> GREEN + <code>40U</code> GREEN:</strong> Cleanest A+ execution conditions &mdash; execute normally off the left <code>20U</code> window.</li>
+            <li><strong><code>20U</code> AMBER/RED + <code>40U</code> GREEN (as captured above):</strong> Micro pullback/tightening inside an intact larger swing &mdash; wait for <code>20U</code> to clear back to GREEN or execute from the middle <code>40U</code> window with wider stops.</li>
+            <li><strong><code>20U</code> GREEN + <code>40U</code> AMBER/RED:</strong> Fast micro burst occurring inside a larger <code>40U</code> retracement or consolidation box &mdash; watch overhead <code>40U</code> Fib/EMA resistance closely and do not overstay.</li>
+            <li><strong><code>20U</code> RED + <code>40U</code> RED:</strong> Full multi-timeframe sticky chop &mdash; stand down completely until a clean breakout clears the red light.</li>
+          </ul>
+        </div>
+
+        <details style="margin-top: 14px;">
+          <summary>Expand Complete Indicator Parameter Reference (All 3 NinjaTrader Property Groups &amp; Exposed Plots)</summary>
+          <div class="mv2-details-body">
+            <p style="margin-top:0;">
+              File location: <code>Documents\NinjaTrader 8\bin\Custom\Indicators\UniRenkoTrafficLightVTurn.cs</code>.
+              All brick-based distances scale automatically to each chart's detected UniRenko trend step (<code>20U = 5 pts</code>, <code>40U = 10 pts</code>, <code>80U = 20 pts</code>).
+            </p>
+            <div class="mv2-table-wrap" style="margin: 0;">
+              <table class="mv2-table mv2-ind-table">
+                <thead>
+                  <tr>
+                    <th style="width: 19%;">Property Group</th>
+                    <th style="width: 24%;">Parameter Name</th>
+                    <th style="width: 13%;">Default</th>
+                    <th style="width: 44%;">Exact Role &amp; Tuning Guidance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td rowspan="13"><strong>1. Congestion Red Light</strong></td><td><code>Lookback Bars</code></td><td class="mono"><code>14</code></td><td>Rolling window for <code>ER</code>, <code>Flips</code>, and <code>EMA 21</code> cross counts.</td></tr>
+                  <tr><td><code>Efficiency Red Threshold</code></td><td class="mono"><code>0.28</code></td><td>Normalized <code>ER &lt; 28%</code> adds <code>+30</code> chop pts (<code>&lt; 38%</code> adds <code>+15</code> pts).</td></tr>
+                  <tr><td><code>Min Flips For Chop</code></td><td class="mono"><code>3</code></td><td><code>Flips &ge; 3</code> adds <code>+25</code> pts; <code>&le; 2</code> flips (single trend pullback) scores <code>0</code>.</td></tr>
+                  <tr><td><code>EMA Ribbon Compress (Bricks)</code></td><td class="mono"><code>6.0</code></td><td><code>EMA(13..89)</code> spread <code>&le; 6</code> trend bricks (<code>30 pts</code> on 20U / <code>60 pts</code> on 40U) adds <code>+15</code> pts.</td></tr>
+                  <tr><td><code>EMA21 Crosses For Chop</code></td><td class="mono"><code>3</code></td><td><code>&ge; 3</code> crosses of <code>EMA 21</code> within lookback adds <code>+10</code> pts.</td></tr>
+                  <tr><td><code>Swing Overlap Threshold</code></td><td class="mono"><code>0.65</code></td><td>Last 2 completed swings overlapping <code>&ge; 65%</code> vertically inside a narrow band adds <code>+20</code> pts.</td></tr>
+                  <tr><td><code>Slow Bar Multiplier</code></td><td class="mono"><code>2.0</code></td><td>Last 3 bars averaging <code>&ge; 2.0&times;</code> rolling 30-bar median duration while <code>ER &lt; 42%</code> adds <code>+15</code> pts (capped at <code>+20</code> with overlap).</td></tr>
+                  <tr><td><code>Enable VWAP+POC+200 Glue Filter</code></td><td class="mono"><code>true</code></td><td>Tracks native Session VWAP, Session Volume-Profile POC, and <code>EMA 200</code> convergence.</td></tr>
+                  <tr><td><code>Magnet Cluster Radius (Bricks)</code></td><td class="mono"><code>5.0</code></td><td>Distance (<code>25 pts</code> on 20U / <code>50 pts</code> on 40U) within which magnets count as stacked glue (<code>2/3 = +10</code>, <code>3/3 = +20</code>).</td></tr>
+                  <tr><td><code>Red Light Score ON</code></td><td class="mono"><code>65</code></td><td>Chop score <code>&ge; 65</code> turns on <strong>RED LIGHT &mdash; NO ENTRY</strong>.</td></tr>
+                  <tr><td><code>Red Light Score OFF (Hysteresis)</code></td><td class="mono"><code>55</code></td><td>Score must fall below <code>55</code> (or hit a clean breakout) to clear RED, preventing flickering.</td></tr>
+                  <tr><td><code>Amber Score ON</code></td><td class="mono"><code>40</code></td><td>Chop score <code>40&ndash;64</code> displays <strong>AMBER &mdash; CAUTION</strong>.</td></tr>
+                  <tr><td><code>Breakout Bricks To Clear Red</code></td><td class="mono"><code>4</code></td><td><code>4</code> consecutive same-color bricks with <code>ER &ge; 45%</code> immediately override RED LIGHT.</td></tr>
+
+                  <tr><td rowspan="8"><strong>2. Clean V-Shape Precursor</strong></td><td><code>Enable V-Turn Precursor</code></td><td class="mono"><code>true</code></td><td>Enables Stage 2 <code>V-LONG</code> / <code>V-SHORT</code> arrows &amp; HUD signal line (uncheck to run Traffic Light only).</td></tr>
+                  <tr><td><code>Min Impulse Bricks</code></td><td class="mono"><code>6</code></td><td>Minimum consecutive same-color trend bricks required before arming a V-reversal.</td></tr>
+                  <tr><td><code>Stretch From EMA21 (Bricks)</code></td><td class="mono"><code>4.0</code></td><td>Minimum distance from <code>EMA 21</code> (<code>20 pts</code> on 20U / <code>40 pts</code> on 40U) to arm.</td></tr>
+                  <tr><td><code>Climax Volume Multiplier</code></td><td class="mono"><code>1.8</code></td><td>Volume <code>&ge; 1.8&times; VOLMA</code> counts as a Volume Climax clue.</td></tr>
+                  <tr><td><code>Volume Average Period</code></td><td class="mono"><code>9</code></td><td>SMA period for volume climax check (matches Panel 3 <code>VOLMA(9)</code>).</td></tr>
+                  <tr><td><code>Arm Window (Bars)</code></td><td class="mono"><code>3</code></td><td>Bars after internal arming in which Reversal Bar #1 can trigger <code>V-LONG</code> / <code>V-SHORT</code>.</td></tr>
+                  <tr><td><code>Max Turn Bar Speed Mult</code></td><td class="mono"><code>3.0</code></td><td>Reversal brick must close within <code>3.0&times;</code> rolling median bar time (filters sluggish dead-cat stalls).</td></tr>
+                  <tr><td><code>Min Precursors Required (1&ndash;3)</code></td><td class="mono"><code>2</code></td><td>How many of Volume Climax, Delta Absorption, and Zero-Lag MACD <code>(7,28,7)</code> hook/divergence must align.</td></tr>
+
+                  <tr><td rowspan="9"><strong>3. Visuals &amp; Alerts</strong></td><td><code>Show HUD Badge</code></td><td class="mono"><code>true</code></td><td>Toggles the on-chart Traffic Light status box.</td></tr>
+                  <tr><td><code>HUD Corner Position</code></td><td class="mono"><code>UpperRight</code></td><td>Placement dropdown: <code>UpperRight</code>, <code>UpperLeft</code>, <code>LowerLeft</code>, or <code>LowerRight</code>.</td></tr>
+                  <tr><td><code>Show V-Armed Diamonds</code></td><td class="mono"><code>false</code></td><td>Off by default &mdash; hides yellow Stage 1 precursor diamonds &amp; <code>PRECURSOR:</code> HUD line while keeping Stage 2 arrows active.</td></tr>
+                  <tr><td><code>Show V-LONG/V-SHORT Text On Candles</code></td><td class="mono"><code>false</code></td><td>Off by default &mdash; keeps signal text cleanly inside the HUD box with only compact arrows on trigger bars.</td></tr>
+                  <tr><td><code>Show Red Congestion Tint</code></td><td class="mono"><code>true</code></td><td>Paints a translucent crimson background wash across RED congestion bars.</td></tr>
+                  <tr><td><code>Show Amber Caution Tint</code></td><td class="mono"><code>false</code></td><td>Optional translucent amber wash on AMBER bars.</td></tr>
+                  <tr><td><code>Background Tint Opacity (%)</code></td><td class="mono"><code>18</code></td><td>Opacity (<code>5&ndash;45%</code>) of the background congestion wash.</td></tr>
+                  <tr><td><code>Enable Audio Alerts</code> / <code>Alert Sound File</code></td><td class="mono"><code>false</code> / <code>Alert1.wav</code></td><td>Optional NinjaTrader sound alert when Stage 2 <code>V-LONG</code> / <code>V-SHORT</code> triggers in real time.</td></tr>
+                  <tr><td><code>Color Pickers (6 Brushes)</code></td><td class="mono"><code>Customizable</code></td><td>Independent color pickers for Red Light, Amber Light, Green Light, V-Armed Diamond, V-Long Arrow, and V-Short Arrow.</td></tr>
+
+                  <tr><td><strong>Exposed Plots</strong></td><td><code>Regime</code> / <code>ChopScore</code> / <code>VSignal</code></td><td class="mono"><code>Transparent</code></td><td>Exposed series readable by Market Analyzer or NinjaScript strategies: <code>Regime (0/1/2)</code>, <code>ChopScore (0&ndash;100)</code>, and <code>VSignal (&plusmn;1 Armed, &plusmn;2 Triggered)</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
       </div>
     </details>
 
