@@ -118,12 +118,36 @@ class TestRoutesAndAnalytics(unittest.TestCase):
             self.assertTrue(all(isinstance(k, int) for k in cached["post_stats"].keys()))
             cache_path = os.path.join(self.app.instance_path, "pnl_cache.json")
             self.assertTrue(os.path.isfile(cache_path))
-            # Multi-session same-day reports inside a single post must sum independently (Post 396: 1703.30 + 1734.70 + 1694.40)
+            # Multi-session reports inside Post 396 follow CME Globex 18:00 EST trading-day rollover:
+            # 2026-12-21 00:20..02:15 -> Mon 2026-12-21 ($1,703.30)
+            # 2026-12-21..22 22:54..00:24 -> Tue 2026-12-22 ($1,734.70)
+            # 2026-12-22 20:07..20:33 -> Wed 2026-12-23 ($1,694.40)
             p396 = cached["post_stats"].get(396)
             self.assertIsNotNone(p396)
             self.assertAlmostEqual(p396["net"], 5132.40, places=2)
+            self.assertEqual(p396["days"], 3)
             self.assertEqual(p396["trades"], 16)
             self.assertEqual(p396["contracts"], 282)
+
+            by_date = {d["date"]: d for d in cached["days"]}
+            self.assertAlmostEqual(by_date["2026-12-21"]["net"], 1703.30, places=2)
+            self.assertAlmostEqual(by_date["2026-12-22"]["net"], 1734.70, places=2)
+            self.assertAlmostEqual(by_date["2026-12-23"]["net"], 1694.40, places=2)
+            # Post 395 (Dec 14-18) has all 5 Mon-Fri trading days separated cleanly
+            for iso_d in ("2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"):
+                self.assertIn(iso_d, by_date)
+                self.assertEqual(by_date[iso_d]["post_id"], 395)
+            # Zero Sunday/Saturday dates after CME Globex rollover (2026-10-25 18:09 -> Mon 2026-10-26)
+            self.assertEqual([d["date"] for d in cached["days"] if d["dow"] >= 5], [])
+            self.assertIn("2026-10-26", by_date)
+            self.assertEqual(by_date["2026-10-26"]["post_id"], 388)
+            # Post 249 2-digit slash date ('2/15/24') separates Wed Feb 14 and Thu Feb 15 cleanly
+            self.assertAlmostEqual(by_date["2024-02-14"]["net"], 213.04, places=2)
+            self.assertAlmostEqual(by_date["2024-02-15"]["net"], 132.72, places=2)
+            # Post 354 (030226) aligned cleanly to Mar 2-6, 2026
+            for iso_d in ("2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06"):
+                self.assertIn(iso_d, by_date)
+                self.assertEqual(by_date[iso_d]["post_id"], 354)
 
         pnl_html = client.get("/pnl").get_data(as_text=True)
         self.assertIn("?day=", pnl_html)

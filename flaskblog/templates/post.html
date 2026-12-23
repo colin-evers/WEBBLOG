@@ -430,9 +430,10 @@
   var fullMo = FULL_MONTHS[mo - 1];
   var shortMo = SHORT_MONTHS[mo - 1];
 
-  // Match all date formats used across 2023-2026 posts (ISO, Long Month, Short Month, Slash)
+  // Match all date formats used across 2023-2026 posts (ISO, Long Month, Short Month, 2/4-digit Slash)
+  var yr2 = String(yr).slice(-2);
   var longRe = new RegExp('\\b(?:' + fullMo + '|' + shortMo + ')\\.?\\s+0?' + dy + ',\\s*' + yr + '\\b', 'i');
-  var slashRe = new RegExp('\\b0?' + mo + '\\/0?' + dy + '\\/' + yr + '\\b');
+  var slashRe = new RegExp('\\b0?' + mo + '\\/0?' + dy + '\\/(?:' + yr + '|' + yr2 + ')\\b');
 
   function matchesTargetDate(txt) {
     if (!txt) return false;
@@ -441,15 +442,83 @@
     return norm.indexOf(targetIso) !== -1 || longRe.test(norm) || slashRe.test(norm);
   }
 
+  function addOneDayIso(iso) {
+    var p = iso.split('-');
+    var dt = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + 1));
+    var y = dt.getUTCFullYear();
+    var m = dt.getUTCMonth() + 1;
+    var d = dt.getUTCDate();
+    return y + '-' + (m < 10 ? '0' + m : '' + m) + '-' + (d < 10 ? '0' + d : '' + d);
+  }
+
+  function getSessionTradingIso(titleEl) {
+    var txt = (titleEl.textContent || '').replace(/\s+/g, ' ').trim();
+    var dates = txt.match(/\b\d{4}-\d{2}-\d{2}\b/g);
+    if (!dates || !dates.length) return null;
+    if (dates.length >= 2 && dates[dates.length - 1] !== dates[0]) {
+      return dates[dates.length - 1];
+    }
+    var baseIso = dates[0];
+    // Find the first table following this session-title to check its first trade's open time
+    var sib = titleEl.nextElementSibling;
+    var tbl = null;
+    while (sib) {
+      if (sib.classList && sib.classList.contains('session-title')) break;
+      if (sib.tagName === 'TABLE') { tbl = sib; break; }
+      var inner = sib.querySelector ? sib.querySelector('table') : null;
+      if (inner) { tbl = inner; break; }
+      sib = sib.nextElementSibling;
+    }
+    var firstHour = null;
+    if (tbl) {
+      var rows = tbl.querySelectorAll('tr');
+      var timeIdx = -1, entryIdx = -1;
+      for (var r = 0; r < rows.length; r++) {
+        var cells = rows[r].querySelectorAll('th, td');
+        if (!cells.length) continue;
+        if (timeIdx < 0) {
+          for (var c = 0; c < cells.length; c++) {
+            var h = (cells[c].textContent || '').trim().toUpperCase();
+            if (h === 'OPEN TIME' || h === 'TIME' || h === 'ENTRY TIME') timeIdx = c;
+            if (h === 'ENTRY') entryIdx = c;
+          }
+          if (timeIdx >= 0) continue;
+        }
+        if (timeIdx >= 0 && cells.length > timeIdx) {
+          var ev = entryIdx >= 0 && cells.length > entryIdx ? (cells[entryIdx].textContent || '').trim().toUpperCase() : 'L';
+          if (ev === 'L' || ev === 'S') {
+            var tm = (cells[timeIdx].textContent || '').trim().match(/^(\d{1,2}):\d{2}/);
+            if (tm) {
+              firstHour = parseInt(tm[1], 10);
+              break;
+            }
+          }
+        }
+      }
+    }
+    var p = baseIso.split('-');
+    var dow = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10))).getUTCDay();
+    if ((firstHour !== null && firstHour >= 18) || dow === 0) {
+      return addOneDayIso(baseIso);
+    }
+    return baseIso;
+  }
+
   function findDayAnchor() {
     var body = document.querySelector('.pv2-content-body');
     if (!body) return null;
 
-    // 1. Modern report headers (<div class="session-title">2026-12-16 ...</div>)
+    // 1. Modern report headers (<div class="session-title">...) matched by CME Globex trading day
     var titles = body.querySelectorAll('.session-title');
     for (var i = 0; i < titles.length; i++) {
-      if (matchesTargetDate(titles[i].textContent)) {
+      var tradeIso = getSessionTradingIso(titles[i]);
+      if (tradeIso === targetIso) {
         return titles[i];
+      }
+    }
+    for (var i2 = 0; i2 < titles.length; i2++) {
+      if (matchesTargetDate(titles[i2].textContent)) {
+        return titles[i2];
       }
     }
 

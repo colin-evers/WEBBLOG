@@ -21,10 +21,11 @@ _STYLE_RE = re.compile(r"<style\b[^>]*>.*?</style>", re.IGNORECASE | re.DOTALL)
 _COMMA_DEC_RE = re.compile(r"^\d+,\d{1,2}$")
 _ISO_DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 _LONG_DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})")
-_SLASH_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
+_SLASH_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{2,4})\b")
+_TIME_HOUR_RE = re.compile(r"^(\d{1,2}):\d{2}(?::\d{2})?$")
 
 # Bump whenever analytics payload structure or parsing rules change
-_CACHE_VERSION = 4
+_CACHE_VERSION = 6
 
 # In-memory cache invalidated automatically whenever posts are added, edited, or deleted
 _CACHE_KEY = None
@@ -110,30 +111,81 @@ def _parse_money(val):
         return None
 
 
-def _parse_date_str(s):
+def _parse_date_info(s):
+    """Return (last_date, is_range) parsed from a session title or table date cell."""
     s = " ".join(s.split()).strip()
     m = _ISO_DATE_RE.findall(s)
     if m:
-        try:
-            return datetime.strptime(m[-1], "%Y-%m-%d").date()
-        except ValueError:
-            pass
+        parsed = []
+        for tok in m:
+            try:
+                parsed.append(datetime.strptime(tok, "%Y-%m-%d").date())
+            except ValueError:
+                pass
+        if parsed:
+            return parsed[-1], (len(parsed) >= 2 and parsed[-1] != parsed[0])
     m2 = _LONG_DATE_RE.search(s)
     if m2:
         for fmt in ("%B %d, %Y", "%b %d, %Y"):
             try:
-                return datetime.strptime(
-                    f"{m2.group(1)} {m2.group(2)}, {m2.group(3)}", fmt
-                ).date()
+                return (
+                    datetime.strptime(
+                        f"{m2.group(1)} {m2.group(2)}, {m2.group(3)}", fmt
+                    ).date(),
+                    False,
+                )
             except ValueError:
                 pass
     m3 = _SLASH_DATE_RE.search(s)
     if m3:
         try:
-            return date(int(m3.group(3)), int(m3.group(1)), int(m3.group(2)))
+            yr = int(m3.group(3))
+            if yr < 100:
+                yr += 2000
+            return date(yr, int(m3.group(1)), int(m3.group(2))), False
         except ValueError:
             pass
-    return None
+    return None, False
+
+
+def _parse_date_str(s):
+    d, _ = _parse_date_info(s)
+    return d
+
+
+def _parse_time_hour(s):
+    if not s:
+        return None
+    m = _TIME_HOUR_RE.match(s.strip())
+    if not m:
+        return None
+    hr = int(m.group(1))
+    return hr if 0 <= hr <= 23 else None
+
+
+def _resolve_globex_trade_date(raw_date, is_date_range, trades):
+    """Map a session's calendar date + trade open times to its CME Globex trading day.
+
+    CME Globex sessions begin at 18:00 EST (6:00 PM) the prior evening for the
+    following trading day:
+      - Range titles ('YYYY-MM-DD to YYYY-MM-DD') already crossed midnight, so
+        the end date is the trading day.
+      - Single-date evening sessions whose trades start at >= 18:00 EST (or any
+        Sunday session) belong to the following calendar trading day (+1 day).
+      - Single-date premarket/RTH sessions starting before 18:00 EST stay on raw_date.
+    """
+    if raw_date is None:
+        return None
+    if is_date_range:
+        return raw_date
+    first_hr = None
+    for t in trades:
+        if t.get("open_hour") is not None:
+            first_hr = t["open_hour"]
+            break
+    if (first_hr is not None and first_hr >= 18) or raw_date.weekday() == 6:
+        return raw_date + timedelta(days=1)
+    return raw_date
 
 
 def _parse_wkid(wkid):
@@ -221,20 +273,20 @@ def _parse_all_days():
         parser = _PostTableParser()
         parser.feed(cleaned)
 
-        ordered_days = []  # list of [date_obj, [ [session_trades], ... ]]
+        # Collect each independent session with its raw header date before applying
+        # CME Globex 18:00 EST trading-day assignment once trade open times are parsed.
+        ordered_sessions = []  # list of [raw_date, is_date_range, [trades]]
         cur_date = None
+        cur_is_range = False
         col_map = None
 
         for ev_type, payload in parser.events:
             if ev_type == "session_title":
-                d = _parse_date_str(payload)
+                d, is_rng = _parse_date_info(payload)
                 if d:
                     cur_date = d
-                    if not ordered_days or ordered_days[-1][0] != cur_date:
-                        ordered_days.append([cur_date, [[]]])
-                    elif ordered_days[-1][1][-1]:
-                        # Independent same-day session report whose NET column resets to $0
-                        ordered_days[-1][1].append([])
+                    cur_is_range = is_rng
+                    ordered_sessions.append([cur_date, cur_is_range, []])
                 continue
 
             row = payload
@@ -244,6 +296,8 @@ def _parse_all_days():
                 for idx, h in enumerate(upper):
                     if h in ("NO#", "QTY", "CONTRACTS"):
                         col_map["qty"] = idx
+                    elif h in ("OPEN TIME", "TIME", "ENTRY TIME"):
+                        col_map["time"] = idx
                     elif h == "ENTRY":
                         col_map["entry"] = idx
                     elif h == "NET":
@@ -255,17 +309,18 @@ def _parse_all_days():
                     elif h in ("DRAW DWN", "DRAWDOWN"):
                         col_map["dd"] = idx
                 # If a new table header starts after trades were already recorded for the
-                # current date (e.g. a second session or omitted date row), start a new sub-session
-                if ordered_days and ordered_days[-1][1][-1]:
-                    ordered_days[-1][1].append([])
+                # current session (e.g. a second session or omitted date row), start a new session
+                if ordered_sessions and ordered_sessions[-1][2]:
+                    ordered_sessions.append([cur_date, cur_is_range, []])
                 continue
 
             if row and row[0]:
-                d = _parse_date_str(row[0])
+                d, is_rng = _parse_date_info(row[0])
                 if d:
                     cur_date = d
-                    if not ordered_days or ordered_days[-1][0] != cur_date:
-                        ordered_days.append([cur_date, [[]]])
+                    cur_is_range = is_rng
+                    if not ordered_sessions or ordered_sessions[-1][0] != cur_date or ordered_sessions[-1][2]:
+                        ordered_sessions.append([cur_date, cur_is_range, []])
                     if len(row) <= 3:
                         continue
 
@@ -277,12 +332,19 @@ def _parse_all_days():
             entry_val = row[col_map["entry"]].strip().upper()
             net_val = _parse_money(row[col_map["net"]])
             if entry_val in ("L", "S") and net_val is not None and cur_date is not None:
+                if not ordered_sessions:
+                    ordered_sessions.append([cur_date, cur_is_range, []])
                 qty = 0
                 if "qty" in col_map and col_map["qty"] < len(row):
                     try:
                         qty = int(float(row[col_map["qty"]].replace(",", "")))
                     except ValueError:
                         qty = 0
+                open_hour = (
+                    _parse_time_hour(row[col_map["time"]])
+                    if ("time" in col_map and col_map["time"] < len(row))
+                    else None
+                )
                 ratio = None
                 if "ratio" in col_map and col_map["ratio"] < len(row):
                     try:
@@ -299,9 +361,10 @@ def _parse_all_days():
                     if ("dd" in col_map and col_map["dd"] < len(row))
                     else None
                 )
-                ordered_days[-1][1][-1].append(
+                ordered_sessions[-1][2].append(
                     {
                         "qty": qty,
+                        "open_hour": open_hour,
                         "entry": entry_val,
                         "cum_net": net_val,
                         "ratio": ratio,
@@ -309,6 +372,17 @@ def _parse_all_days():
                         "dd": dd,
                     }
                 )
+
+        # Convert each non-empty session to its CME Globex trading day and group adjacent entries
+        ordered_days = []  # list of [trade_date, [ [session_trades], ... ]]
+        for raw_d, is_rng, trades in ordered_sessions:
+            if not trades or raw_d is None:
+                continue
+            trade_d = _resolve_globex_trade_date(raw_d, is_rng, trades)
+            if not ordered_days or ordered_days[-1][0] != trade_d:
+                ordered_days.append([trade_d, [trades]])
+            else:
+                ordered_days[-1][1].append(trades)
 
         # Repair isolated single-day date typos inside a post (e.g. Oct 13 -> Aug 12 -> Oct 15 => Oct 14)
         for i in range(len(ordered_days)):
