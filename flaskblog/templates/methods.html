@@ -2055,7 +2055,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
                   Composite congestion score across 5 chop factors minus a strong-trend credit:<br>
                   &bull; <strong>GREEN (<code>&lt; 40</code>):</strong> Clean flow &mdash; permission to execute normal setups (not a blind entry button).<br>
                   &bull; <strong>AMBER (<code>40&ndash;64</code>):</strong> Flow is tightening or mid-pullback &mdash; be selective or reference the <code>40U</code> middle pane.<br>
-                  &bull; <strong>RED LIGHT (<code>&ge; 65</code>):</strong> Sticky sideways chop / glue &mdash; <strong>no entries</strong>. Uses hysteresis (clears below <code>55</code> or immediately on a <code>4+</code> straight-brick breakout with <code>ER &ge; 45%</code>).
+                  &bull; <strong>RED LIGHT (<code>&ge; 65</code>):</strong> Sticky sideways chop / glue &mdash; <strong>no entries</strong>. Uses hysteresis (clears below <code>55</code> or immediately on a <code>4+</code> straight-brick breakout with <code>ER &ge; 45%</code>). <strong>80U-only hard override:</strong> when <code>VWAP + Weekly POC + EMA 200</code> sit stacked within <code>120 ticks</code> (<code>30 pts</code>), <code>80U</code> locks <strong>RED</strong> even during a clean swing.
                 </td>
               </tr>
               <tr>
@@ -2087,10 +2087,11 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
               </tr>
               <tr>
                 <td><strong><code>Glue</code> (Magnet Cluster)</strong></td>
-                <td class="mono"><code>Glue: 2/3 (VWAP+POC)</code><br><code>Glue: 3/3 (VWAP+POC+200)</code></td>
+                <td class="mono"><code>Glue: 2/3 (VWAP+200)</code><br><code>Glue: 2/3 (POC+200)</code><br><code>Glue: 3/3 (VWAP+POC+200)</code></td>
                 <td>
-                  Appears dynamically whenever 2 or all 3 native institutional magnets &mdash; <strong>Session VWAP</strong>, <strong>Session Volume-Profile POC</strong> (1-pt volume bins), and <strong>EMA 200</strong> &mdash; congregate within <code>5</code> trend bricks (<code>25 pts</code> on 20U, <code>50 pts</code> on 40U) of price.
-                  Adds <code>+10</code> pts (2/3 stacked) or <code>+20</code> pts (3/3 stacked) to warn of fair-value gravity glue <em>before</em> whipsaws begin.
+                  Tracks three institutional magnets &mdash; <strong>Session VWAP</strong>, exact live <strong><code>OrderFlowVolumeProfile</code> POC</strong> (read directly via read-only reflection from active <code>mp</code> / <code>mpRoll</code> / <code>profiles</code>; Session on <code>20U/40U</code>, Weekly on <code>80U</code>, with native distributed fallback), and <strong>EMA 200</strong> &mdash; using sub-linear per-chart tick thresholds: <strong><code>140 ticks</code> (<code>35 pts</code>) on 20U</strong>, <strong><code>180 ticks</code> (<code>45 pts</code>) on 40U</strong>, and <strong><code>280 ticks</code> (<code>70 pts</code>) on 80U</strong> (with <code>9.0%</code> of 60-bar range as an extreme-volatility fallback).<br>
+                  &bull; <strong>Stacked or Boxed <code>3/3</code>:</strong> Fires when all 3 stack within the chart's tick band <em>or</em> when price is trapped/sandwiched between a tight pair on one side and the 3rd magnet on the other (within <code>min(2&times; band, 40% chart range)</code>).<br>
+                  &bull; <strong>HUD vs. Score Proximity:</strong> HUD displays congregated magnets visibly near price (<code>max(2.5&times; band, 40% chart range)</code>), while chop weight (<code>+10</code> for <code>2/3</code>, <code>+20</code> for <code>3/3</code>) applies inside <code>1.35&times; band</code> (or when boxed / 80U triple-stacked). On <strong><code>80U</code> only</strong>, if all 3 sit within <strong><code>120 ticks</code> (<code>30 pts</code>)</strong>, the indicator forces <strong>RED LIGHT</strong> regardless of a clean swing.
                 </td>
               </tr>
               <tr>
@@ -2113,6 +2114,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
             <li><strong><code>20U</code> AMBER/RED + <code>40U</code> GREEN (as captured above):</strong> Micro pullback/tightening inside an intact larger swing &mdash; wait for <code>20U</code> to clear back to GREEN or execute from the middle <code>40U</code> window with wider stops.</li>
             <li><strong><code>20U</code> GREEN + <code>40U</code> AMBER/RED:</strong> Fast micro burst occurring inside a larger <code>40U</code> retracement or consolidation box &mdash; watch overhead <code>40U</code> Fib/EMA resistance closely and do not overstay.</li>
             <li><strong><code>20U</code> RED + <code>40U</code> RED:</strong> Full multi-timeframe sticky chop &mdash; stand down completely until a clean breakout clears the red light.</li>
+            <li><strong><code>80U</code> RED via Tight <code>3/3 (VWAP+POC+200)</code> Stack:</strong> Macro triple-magnet equilibrium (all 3 within <code>30 pts</code>) forces <code>80U</code> RED even during a clean swing &mdash; treat directional thrusts around that cluster as high-risk mean-reversion traps until the magnets separate.</li>
           </ul>
         </div>
 
@@ -2134,19 +2136,23 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td rowspan="13"><strong>1. Congestion Red Light</strong></td><td><code>Lookback Bars</code></td><td class="mono"><code>14</code></td><td>Rolling window for <code>ER</code>, <code>Flips</code>, and <code>EMA 21</code> cross counts.</td></tr>
+                  <tr><td rowspan="17"><strong>1. Congestion Red Light</strong></td><td><code>Lookback Bars</code></td><td class="mono"><code>14</code></td><td>Rolling window for <code>ER</code>, <code>Flips</code>, and <code>EMA 21</code> cross counts.</td></tr>
                   <tr><td><code>Efficiency Red Threshold</code></td><td class="mono"><code>0.28</code></td><td>Normalized <code>ER &lt; 28%</code> adds <code>+30</code> chop pts (<code>&lt; 38%</code> adds <code>+15</code> pts).</td></tr>
                   <tr><td><code>Min Flips For Chop</code></td><td class="mono"><code>3</code></td><td><code>Flips &ge; 3</code> adds <code>+25</code> pts; <code>&le; 2</code> flips (single trend pullback) scores <code>0</code>.</td></tr>
                   <tr><td><code>EMA Ribbon Compress (Bricks)</code></td><td class="mono"><code>6.0</code></td><td><code>EMA(13..89)</code> spread <code>&le; 6</code> trend bricks (<code>30 pts</code> on 20U / <code>60 pts</code> on 40U) adds <code>+15</code> pts.</td></tr>
                   <tr><td><code>EMA21 Crosses For Chop</code></td><td class="mono"><code>3</code></td><td><code>&ge; 3</code> crosses of <code>EMA 21</code> within lookback adds <code>+10</code> pts.</td></tr>
                   <tr><td><code>Swing Overlap Threshold</code></td><td class="mono"><code>0.65</code></td><td>Last 2 completed swings overlapping <code>&ge; 65%</code> vertically inside a narrow band adds <code>+20</code> pts.</td></tr>
                   <tr><td><code>Slow Bar Multiplier</code></td><td class="mono"><code>2.0</code></td><td>Last 3 bars averaging <code>&ge; 2.0&times;</code> rolling 30-bar median duration while <code>ER &lt; 42%</code> adds <code>+15</code> pts (capped at <code>+20</code> with overlap).</td></tr>
-                  <tr><td><code>Enable VWAP+POC+200 Glue Filter</code></td><td class="mono"><code>true</code></td><td>Tracks native Session VWAP, Session Volume-Profile POC, and <code>EMA 200</code> convergence.</td></tr>
-                  <tr><td><code>Magnet Cluster Radius (Bricks)</code></td><td class="mono"><code>5.0</code></td><td>Distance (<code>25 pts</code> on 20U / <code>50 pts</code> on 40U) within which magnets count as stacked glue (<code>2/3 = +10</code>, <code>3/3 = +20</code>).</td></tr>
+                  <tr><td><code>Enable VWAP+POC+200 Glue Filter</code></td><td class="mono"><code>true</code></td><td>Tracks Session VWAP, exact live <code>OrderFlowVolumeProfile</code> POC (Session on <code>20U/40U</code>, Weekly on <code>80U</code>; native distributed fallback), and <code>EMA 200</code> stacked &amp; boxed convergence.</td></tr>
+                  <tr><td><code>Magnet Cluster Range (% of Chart)</code></td><td class="mono"><code>9.0</code></td><td>Adaptive fallback spread as % of rolling 60-bar chart range during extreme volatility (<code>2/3 = +10</code>, <code>3/3 = +20</code>).</td></tr>
+                  <tr><td><code>Glue Max Spread 20U (Ticks)</code></td><td class="mono"><code>140</code></td><td>Max price-tick gap between congregated magnets on <code>20U</code> charts (<code>140 ticks = 35.0 pts</code>).</td></tr>
+                  <tr><td><code>Glue Max Spread 40U (Ticks)</code></td><td class="mono"><code>180</code></td><td>Max price-tick gap between congregated magnets on <code>40U</code> charts (<code>180 ticks = 45.0 pts</code>).</td></tr>
+                  <tr><td><code>Glue Max Spread 80U (Ticks)</code></td><td class="mono"><code>280</code></td><td>Max price-tick gap between congregated magnets on <code>80U</code> charts (<code>280 ticks = 70.0 pts</code>).</td></tr>
+                  <tr><td><code>80U Tight 3-Stack Force-RED (Ticks)</code></td><td class="mono"><code>120</code></td><td><strong>80U-only:</strong> if <code>VWAP + Weekly POC + EMA 200</code> sit within this tight band (<code>120 ticks = 30.0 pts</code>), forces <strong>RED LIGHT</strong> even during a clean swing.</td></tr>
                   <tr><td><code>Red Light Score ON</code></td><td class="mono"><code>65</code></td><td>Chop score <code>&ge; 65</code> turns on <strong>RED LIGHT &mdash; NO ENTRY</strong>.</td></tr>
                   <tr><td><code>Red Light Score OFF (Hysteresis)</code></td><td class="mono"><code>55</code></td><td>Score must fall below <code>55</code> (or hit a clean breakout) to clear RED, preventing flickering.</td></tr>
                   <tr><td><code>Amber Score ON</code></td><td class="mono"><code>40</code></td><td>Chop score <code>40&ndash;64</code> displays <strong>AMBER &mdash; CAUTION</strong>.</td></tr>
-                  <tr><td><code>Breakout Bricks To Clear Red</code></td><td class="mono"><code>4</code></td><td><code>4</code> consecutive same-color bricks with <code>ER &ge; 45%</code> immediately override RED LIGHT.</td></tr>
+                  <tr><td><code>Breakout Bricks To Clear Red</code></td><td class="mono"><code>4</code></td><td><code>4</code> consecutive same-color bricks with <code>ER &ge; 45%</code> immediately override RED LIGHT (except when the <code>80U</code> tight 3-stack Force-RED override is active).</td></tr>
 
                   <tr><td rowspan="8"><strong>2. Clean V-Shape Precursor</strong></td><td><code>Enable V-Turn Precursor</code></td><td class="mono"><code>true</code></td><td>Enables Stage 2 <code>V-LONG</code> / <code>V-SHORT</code> arrows &amp; HUD signal line (uncheck to run Traffic Light only).</td></tr>
                   <tr><td><code>Min Impulse Bricks</code></td><td class="mono"><code>6</code></td><td>Minimum consecutive same-color trend bricks required before arming a V-reversal.</td></tr>
@@ -2157,17 +2163,18 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
                   <tr><td><code>Max Turn Bar Speed Mult</code></td><td class="mono"><code>3.0</code></td><td>Reversal brick must close within <code>3.0&times;</code> rolling median bar time (filters sluggish dead-cat stalls).</td></tr>
                   <tr><td><code>Min Precursors Required (1&ndash;3)</code></td><td class="mono"><code>2</code></td><td>How many of Volume Climax, Delta Absorption, and Zero-Lag MACD <code>(7,28,7)</code> hook/divergence must align.</td></tr>
 
-                  <tr><td rowspan="9"><strong>3. Visuals &amp; Alerts</strong></td><td><code>Show HUD Badge</code></td><td class="mono"><code>true</code></td><td>Toggles the on-chart Traffic Light status box.</td></tr>
+                  <tr><td rowspan="10"><strong>3. Visuals &amp; Alerts</strong></td><td><code>Show HUD Badge</code></td><td class="mono"><code>true</code></td><td>Toggles the on-chart Traffic Light status box.</td></tr>
                   <tr><td><code>HUD Corner Position</code></td><td class="mono"><code>UpperRight</code></td><td>Placement dropdown: <code>UpperRight</code>, <code>UpperLeft</code>, <code>LowerLeft</code>, or <code>LowerRight</code>.</td></tr>
                   <tr><td><code>Show V-Armed Diamonds</code></td><td class="mono"><code>false</code></td><td>Off by default &mdash; hides yellow Stage 1 precursor diamonds &amp; <code>PRECURSOR:</code> HUD line while keeping Stage 2 arrows active.</td></tr>
                   <tr><td><code>Show V-LONG/V-SHORT Text On Candles</code></td><td class="mono"><code>false</code></td><td>Off by default &mdash; keeps signal text cleanly inside the HUD box with only compact arrows on trigger bars.</td></tr>
                   <tr><td><code>Show Red Congestion Tint</code></td><td class="mono"><code>true</code></td><td>Paints a translucent crimson background wash across RED congestion bars.</td></tr>
                   <tr><td><code>Show Amber Caution Tint</code></td><td class="mono"><code>false</code></td><td>Optional translucent amber wash on AMBER bars.</td></tr>
                   <tr><td><code>Background Tint Opacity (%)</code></td><td class="mono"><code>18</code></td><td>Opacity (<code>5&ndash;45%</code>) of the background congestion wash.</td></tr>
-                  <tr><td><code>Enable Audio Alerts</code> / <code>Alert Sound File</code></td><td class="mono"><code>false</code> / <code>Alert1.wav</code></td><td>Optional NinjaTrader sound alert when Stage 2 <code>V-LONG</code> / <code>V-SHORT</code> triggers in real time.</td></tr>
+                  <tr><td><code>Enable Red-&gt;Green Siren Alert</code> / <code>20U Only</code></td><td class="mono"><code>true</code> / <code>true</code></td><td>Fires a momentary 1.2s siren (<code>RedToGreenSiren.wav</code>) + green Alerts Log row once when <code>20U</code> initially clears RED congestion into GREEN (catches both <code>RED&rarr;GREEN</code> and <code>RED&rarr;AMBER&rarr;GREEN</code>; silent on 40U/80U).</td></tr>
+                  <tr><td><code>Enable V-Turn Audio Alerts</code> / <code>Sound File</code></td><td class="mono"><code>false</code> / <code>Alert1.wav</code></td><td>Optional NinjaTrader sound alert when Stage 2 <code>V-LONG</code> / <code>V-SHORT</code> triggers in real time.</td></tr>
                   <tr><td><code>Color Pickers (6 Brushes)</code></td><td class="mono"><code>Customizable</code></td><td>Independent color pickers for Red Light, Amber Light, Green Light, V-Armed Diamond, V-Long Arrow, and V-Short Arrow.</td></tr>
 
-                  <tr><td><strong>Exposed Plots</strong></td><td><code>Regime</code> / <code>ChopScore</code> / <code>VSignal</code></td><td class="mono"><code>Transparent</code></td><td>Exposed series readable by Market Analyzer or NinjaScript strategies: <code>Regime (0/1/2)</code>, <code>ChopScore (0&ndash;100)</code>, and <code>VSignal (&plusmn;1 Armed, &plusmn;2 Triggered)</code>.</td></tr>
+                  <tr><td><strong>Exposed Plots</strong></td><td><code>Regime</code> / <code>ChopScore</code> / <code>VSignal</code> / <code>ProfilePoc</code></td><td class="mono"><code>Transparent</code></td><td>Exposed series readable by Data Box, Market Analyzer, or NinjaScript strategies: <code>Regime (0/1/2)</code>, <code>ChopScore (0&ndash;100)</code>, <code>VSignal (&plusmn;1 Armed, &plusmn;2 Triggered)</code>, and <code>ProfilePoc</code> (live Session/Weekly POC).</td></tr>
                 </tbody>
               </table>
             </div>
