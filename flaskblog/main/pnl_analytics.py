@@ -24,7 +24,7 @@ _LONG_DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})")
 _SLASH_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 
 # Bump whenever analytics payload structure or parsing rules change
-_CACHE_VERSION = 2
+_CACHE_VERSION = 4
 
 # In-memory cache invalidated automatically whenever posts are added, edited, or deleted
 _CACHE_KEY = None
@@ -221,7 +221,7 @@ def _parse_all_days():
         parser = _PostTableParser()
         parser.feed(cleaned)
 
-        ordered_days = []  # list of [date_obj, [trades]]
+        ordered_days = []  # list of [date_obj, [ [session_trades], ... ]]
         cur_date = None
         col_map = None
 
@@ -231,7 +231,10 @@ def _parse_all_days():
                 if d:
                     cur_date = d
                     if not ordered_days or ordered_days[-1][0] != cur_date:
-                        ordered_days.append([cur_date, []])
+                        ordered_days.append([cur_date, [[]]])
+                    elif ordered_days[-1][1][-1]:
+                        # Independent same-day session report whose NET column resets to $0
+                        ordered_days[-1][1].append([])
                 continue
 
             row = payload
@@ -251,6 +254,10 @@ def _parse_all_days():
                         col_map["peak"] = idx
                     elif h in ("DRAW DWN", "DRAWDOWN"):
                         col_map["dd"] = idx
+                # If a new table header starts after trades were already recorded for the
+                # current date (e.g. a second session or omitted date row), start a new sub-session
+                if ordered_days and ordered_days[-1][1][-1]:
+                    ordered_days[-1][1].append([])
                 continue
 
             if row and row[0]:
@@ -258,7 +265,7 @@ def _parse_all_days():
                 if d:
                     cur_date = d
                     if not ordered_days or ordered_days[-1][0] != cur_date:
-                        ordered_days.append([cur_date, []])
+                        ordered_days.append([cur_date, [[]]])
                     if len(row) <= 3:
                         continue
 
@@ -292,7 +299,7 @@ def _parse_all_days():
                     if ("dd" in col_map and col_map["dd"] < len(row))
                     else None
                 )
-                ordered_days[-1][1].append(
+                ordered_days[-1][1][-1].append(
                     {
                         "qty": qty,
                         "entry": entry_val,
@@ -316,15 +323,21 @@ def _parse_all_days():
                     if (ordered_days[i + 1][0] - ordered_days[i - 1][0]).days == 2:
                         ordered_days[i][0] = ordered_days[i - 1][0] + timedelta(days=1)
 
-        for d_obj, tlist in ordered_days:
-            if not tlist:
+        # Merge any non-adjacent sessions on the same date within the SAME post
+        post_sessions_by_date = {}
+        for d_obj, sessions in ordered_days:
+            non_empty = [s for s in sessions if s]
+            if not non_empty:
                 continue
-            raw_days.append((d_obj, pid, title or "", wkid or "", wk_dt, tlist))
+            post_sessions_by_date.setdefault(d_obj, []).extend(non_empty)
 
-    # Deduplicate by date, preferring the post whose teaser_wkid matches the date
+        for d_obj, sessions in post_sessions_by_date.items():
+            raw_days.append((d_obj, pid, title or "", wkid or "", wk_dt, sessions))
+
+    # Deduplicate by date across different posts, preferring the post whose teaser_wkid matches the date
     by_date = {}
     for item in raw_days:
-        d_obj, pid, title, wkid, wk_dt, tlist = item
+        d_obj, pid, title, wkid, wk_dt, sessions = item
         dist = abs((d_obj - wk_dt).days) if wk_dt else 999
         if d_obj not in by_date or dist < by_date[d_obj][0]:
             by_date[d_obj] = (dist, item)
@@ -333,14 +346,26 @@ def _parse_all_days():
     running_equity = 0.0
     peak_running = 0.0
     for d_obj in sorted(by_date.keys()):
-        _, (_, pid, title, wkid, _, tlist) = by_date[d_obj]
-        day_net = round(tlist[-1]["cum_net"], 2)
+        _, (_, pid, title, wkid, _, sessions) = by_date[d_obj]
+        day_net = round(sum(s[-1]["cum_net"] for s in sessions), 2)
         running_equity = round(running_equity + day_net, 2)
         if running_equity > peak_running:
             peak_running = running_equity
         equity_dd = round(running_equity - peak_running, 2)
 
-        peaks = [t["peak"] for t in tlist if t["peak"] is not None]
+        tlist = [t for s in sessions for t in s]
+        # Compute combined intraday peak across sequential same-day sessions
+        day_peak = 0.0
+        sess_offset = 0.0
+        for s in sessions:
+            s_peaks = [t["peak"] for t in s if t["peak"] is not None]
+            s_best = max(s_peaks) if s_peaks else max(0.0, s[-1]["cum_net"])
+            if sess_offset + s_best > day_peak:
+                day_peak = sess_offset + s_best
+            sess_offset += s[-1]["cum_net"]
+        if day_net > day_peak:
+            day_peak = day_net
+
         dds = [t["dd"] for t in tlist if t["dd"] is not None]
         ratios = [t["ratio"] for t in tlist if t["ratio"] is not None]
         longs = sum(1 for t in tlist if t["entry"] == "L")
@@ -365,7 +390,7 @@ def _parse_all_days():
                 "net": day_net,
                 "cum_equity": running_equity,
                 "equity_dd": equity_dd,
-                "peak_equity": round(max(peaks), 2) if peaks else round(max(0.0, day_net), 2),
+                "peak_equity": round(day_peak, 2),
                 "intraday_dd": round(min(dds), 2) if dds else 0.0,
                 "ratio": round(ratios[-1], 4) if ratios else None,
             }

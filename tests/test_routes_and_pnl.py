@@ -115,6 +115,12 @@ class TestRoutesAndAnalytics(unittest.TestCase):
             self.assertTrue(all(isinstance(k, int) for k in cached["post_stats"].keys()))
             cache_path = os.path.join(self.app.instance_path, "pnl_cache.json")
             self.assertTrue(os.path.isfile(cache_path))
+            # Multi-session same-day reports inside a single post must sum independently (Post 396: 1703.30 + 1734.70 + 1694.40)
+            p396 = cached["post_stats"].get(396)
+            self.assertIsNotNone(p396)
+            self.assertAlmostEqual(p396["net"], 5132.40, places=2)
+            self.assertEqual(p396["trades"], 16)
+            self.assertEqual(p396["contracts"], 282)
 
         pnl_html = client.get("/pnl").get_data(as_text=True)
         self.assertIn("?day=", pnl_html)
