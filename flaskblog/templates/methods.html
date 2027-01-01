@@ -1516,7 +1516,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
       <summary class="mv2-sec-head">
         <h2><span class="mv2-sec-num">03</span>Trade Setup Archetypes &amp; Execution Mechanics</h2>
         <span class="mv2-sec-head-right">
-          <span class="mv2-badge b-green">5 Core Setups + 6-Lot ATM Bracket</span>
+          <span class="mv2-badge b-green">6 Core Setups + 6-Lot ATM Bracket</span>
           <span class="mv2-collapse-pill">
             <span class="mv2-lbl-expand">&#9656; Expand</span>
             <span class="mv2-lbl-collapse">&#9662; Collapse</span>
@@ -1524,7 +1524,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
         </span>
       </summary>
       <div class="mv2-sec-body">
-        <p>Every entry across <code>weekly121426.pdf</code> and live execution maps cleanly to one of <strong>five repeating setup archetypes</strong> (four primary entry setups plus the critical <strong>Climax / Capitulation Trap</strong> filter):</p>
+        <p>Every entry across <code>weekly121426.pdf</code> and live execution maps cleanly to one of <strong>six repeating setup archetypes</strong> (four primary entry setups, the <strong>Climax / Capitulation Trap</strong> filter, and the high-conviction <strong>Counter Signal Event</strong> failed double TV-bar trap):</p>
 
         <h3>Setup 1: Higher-Timeframe Divergence + Absorption Reversal Breakout</h3>
         <p>
@@ -1649,6 +1649,24 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
             <span class="mv2-zoom-hint">[Click to Zoom]</span>
             <strong>Live <code>20U</code> Capitulation Top (Wed Dec 23, 12:58 ET):</strong>
             After a 16-brick vertical surge off the <code>27914&ndash;27921</code> <code>POC+200+PP</code> base (+110 pts, stretched <code>~55 pts</code> above <code>EMA 21</code>), the top green bar prints a yellow outline + pale-gold absorption oval directly into the <code>28029.50</code> HOD / red S/R ceiling on an <code>~18K</code> volume climax (<code>3&times; VOLMA</code>). Rather than continuing higher, OrderFlow Delta flips sharply negative and price immediately reverses <code>-34.5 pts</code> (<code>28029.50 &rarr; 27995.00</code>) in three fast red bricks &mdash; demonstrating why an extreme-top green climax bar marks <strong>capitulation, not continuation</strong>.
+          </figcaption>
+        </figure>
+
+        <h3>Setup 6: Counter Signal Event &mdash; Failed Double Dark-Green / Dark-Red TV-Bar Trap</h3>
+        <p>
+          <strong>Context:</strong> After a sustained push into a major resistance ceiling (HOD, green resistance rail, or red <code>stwMarkersSR</code> supply zone &mdash; or the bullish mirror into LOD / green demand support), price prints an initial pullback brick and then attempts a <strong>retest push</strong> using <strong>two consecutive dark-green yellow-outlined <code>TimeMarker</code> TV-bars</strong> (<code>SeaGreen</code> fill = Excess Time + Excess Volume; or two consecutive dark-red <code>IndianRed</code> TV-bars at a bottom).<br>
+          <strong>Trap Mechanics (Why It Fails Explosively):</strong> To breakout traders, double dark-green high-volume TV-bars look like a high-conviction continuation trigger. However, when those back-to-back volume surges (<code>~7.5K</code> &rarr; <code>~9.5K</code>) <strong>fail to clear the prior swing high</strong> (printing a <strong>lower high</strong> with weak/stalled OrderFlow Delta on the second bar), passive institutional offers have absorbed every aggressive buyer. The instant the very next brick flips <strong>red</strong> out of the double dark-green cluster, every breakout long from both TV-bars is simultaneously trapped underwater &mdash; fueling a rapid, clean <strong>counter-trend liquidation</strong>.<br>
+          <strong>Execution &amp; Automation Rule:</strong> Arm on the forming reversal brick immediately following a double dark-green TV-bar cluster at resistance / lower-high (<strong>Bearish Counter Signal &rarr; SHORT</strong>) or a double dark-red TV-bar cluster at support / higher-low (<strong>Bullish Counter Signal &rarr; LONG</strong>). Automated in <code>UniRenkoTrafficLightVTurn.cs</code> (<code>EnableCounterSignalEvents = true</code>), which tracks consecutive <code>TimeMarker</code> TV-bars, arms pre-close in the Action HUD (<code>A+ SHORT &mdash; CTR SIGNAL CLOSING</code>), and plots an unmistakable <strong>magenta <code>CTR</code> down-arrow</strong> (short) or <strong>cyan <code>CTR</code> up-arrow</strong> (long) synchronized with the <code>MIN/RESTORE</code> toggle.
+        </p>
+        <div class="mv2-callout warn">
+          <strong>Distinction vs. Setup 5 (Climax Exhaustion):</strong> Setup 5 catches a <em>single-wave vertical blow-off</em> directly at the absolute peak; <strong>Setup 6 (Counter Signal Event)</strong> catches the <em>failed retest trap</em> &mdash; two consecutive heavy dark-green (or dark-red) TV-bars firing right back into resistance/support, failing to break out, and reversing immediately to squeeze trapped breakout entries.
+        </div>
+        <figure class="mv2-fig">
+          <img loading="lazy" decoding="async" src="{{ url_for('static', filename='img/MethodsV2/setup6_counter_signal_event_20u.png') }}" alt="Setup 6 — 20U Counter Signal Event: Failed Double Dark-Green TV-Bars at 28160 Below 28169 Resistance">
+          <figcaption>
+            <span class="mv2-zoom-hint">[Click to Zoom]</span>
+            <strong>Live <code>20U</code> Counter Signal Event (<code>00:55</code>, <code>28150&ndash;28160</code>):</strong>
+            Following a 140-pt rally into the <code>28169.00</code> green resistance line and red supply zone (<code>28135&ndash;28165</code>), price prints <strong>two consecutive dark-green yellow-outlined TV-bars</strong> inside the white oval backed by heavy volume spikes (<code>~7.5K</code> &rarr; <code>~9.5K</code> in Panel 3) yet weak/flat delta on the second bar and a <strong>lower high (~28160 &lt; 28169)</strong>. The immediate red reversal brick traps both high-volume long bars and launches a clean <strong>~90+ pt flush</strong> straight down to <code>28048</code>.
           </figcaption>
         </figure>
 
