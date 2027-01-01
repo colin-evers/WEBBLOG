@@ -294,7 +294,7 @@
   }
   .methods-v2 .num-pos { color: #166534 !important; font-weight: 700; font-family: Consolas, monospace !important; white-space: nowrap !important; }
 
-  /* Dedicated 22-Indicator Reference Table formatting */
+  /* Dedicated 23-Indicator Reference Table formatting */
   .methods-v2 table.mv2-ind-table {
     width: 100%;
     table-layout: fixed;
@@ -835,7 +835,7 @@
         </div>
         <div class="mv2-kpi">
           <div class="mv2-kpi-label">Workspace Stack</div>
-          <div class="mv2-kpi-val">22 Indicators</div>
+          <div class="mv2-kpi-val">23 Indicators</div>
           <div class="mv2-kpi-sub">Custom NinjaScript + OrderFlow+</div>
         </div>
       </div>
@@ -1005,7 +1005,7 @@
         </figure>
 
         <details>
-          <summary>Expand Complete 22-Indicator Reference Table (Decoded from Workspace XML &amp; C# Source)</summary>
+          <summary>Expand Complete 23-Indicator Reference Table (Decoded from Workspace XML &amp; C# Source)</summary>
           <div class="mv2-details-body">
             <div class="mv2-table-wrap" style="margin: 0;">
               <table class="mv2-table mv2-ind-table">
@@ -1037,6 +1037,33 @@
                       <span class="ind-param">GradMACD=7/28/7</span>
                     </td>
                     <td>4-in-1 engine: (1) yellow outline on slow bars, (2) dashed pale-gold <strong>Absorption oval</strong> on slow+high-vol bars, (3) white/yellow <strong>Volume Surge oval</strong> + dashed yellow line on bottom pane, (4) green/red <code>AggregateM</code> backdrop gradient.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="ind-name">UniRenkoTrafficLightVTurn</span><span class="ind-count">(20U/40U/80U)</span>
+                      <span class="ind-role-tag">Decision HUD &bull; Filter &bull; Grader &bull; Panel 0</span>
+                    </td>
+                    <td class="mono-wrap">
+                      <span class="ind-param">Lookback=14</span>
+                      <span class="ind-param">ER&lt;28%</span>
+                      <span class="ind-param">Flips&ge;3</span>
+                      <span class="ind-param">Fan&le;6b</span>
+                      <span class="ind-param">Glue=140/180/280t</span>
+                      <span class="ind-param">80U 3-Stack=120t</span>
+                      <span class="ind-param">EOM&lt;45</span>
+                      <span class="ind-param">PreClose=6t</span>
+                      <span class="ind-param">Runway=15p/7.5p</span>
+                      <span class="ind-param">MagZone=8p</span>
+                      <span class="ind-param">CTR=true</span>
+                      <span class="ind-param">ExitGuard=true</span>
+                      <span class="ind-param">Siren=20U</span>
+                    </td>
+                    <td>
+                      Master execution HUD &amp; trade-quality gate loaded on all 3 panes (synchronized <code>MIN</code>/<code>RESTORE</code> button on <code>20U</code>):<br>
+                      &bull; <strong>Traffic Light &amp; EOM Gauge:</strong> <code>GREEN</code> (<code>0&ndash;39</code>) / <code>AMBER</code> (<code>40&ndash;64</code>) / <code>RED</code> (<code>65&ndash;100</code>) chop score + right-side <code>EOM (0&ndash;100)</code> fluidity meter (<code>STUCK</code> &rarr; <code>TRENDING</code>), <code>&middot; OVAL GLIDE</code> vacuum-continuation tag, and <code>20U</code> <code>RED&rarr;GREEN</code> Free-Flow siren.<br>
+                      &bull; <strong>TV-Bar Setup Grader &amp; Counter Signal:</strong> Grades forming/closed triggers <code>A+</code>/<code>A</code>/<code>B</code>/<code>SKIP</code> across Context, Pattern (<code>CTR SIGNAL</code>, <code>V-TURN</code>, <code>SWING BRK</code>, <code>TREND CONT</code>), TV-Trigger, S/R <code>Room</code>, and live <code>40U</code>/<code>80U</code> confluence (<code>&check;</code> aligned, <code>~</code> amber, <code>&times;</code> opposing, <code>!</code> RED). Projects dashed pre-close trigger line (<code>CLOSING (Nt)</code>), plots <strong>semidark black-outlined ovals</strong> + <code>CTR</code> arrows on failed double TV-bar traps, and warns on Target-to-Magnet front-run/pull (<code>TGT PAST</code> / <code>MAGNET PULL</code>).<br>
+                      &bull; <strong>Priority Bottom Banner:</strong> When <em>flat</em>, prints <code>NO ENTRY:</code> (hard block) or <code>WAIT:</code> (soft caution) reasons (auto-suppressed on <code>A+</code>/<code>A</code> setups &amp; <code>OVAL GLIDE</code>). When <em>in a trade</em>, switches to the visual-only <strong>Exit &amp; Stall/Scratch Guard</strong> (<code>EXIT NOW</code> / <code>WARN</code> / <code>STALL / SCRATCH</code> / <code>T1 PAST</code>). <em>Full message-by-message nuances decoded in <a href="#mv2-vturn-messages">Section 06</a>.</em>
+                    </td>
                   </tr>
                   <tr>
                     <td>
@@ -2066,72 +2093,142 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
           </figcaption>
         </figure>
 
-        <h3>1. Decoding Every Value Displayed Inside the HUD Status Box</h3>
+        <h3 id="mv2-vturn-messages">1. Decoding Every HUD Text Message, Symbol, Gauge &amp; Banner (All Nuances)</h3>
+        <p style="margin-top:0;">
+          The Direct2D HUD is built as a <strong>priority-managed, zero-overlap cockpit</strong> (positioned in the upper-left corner on <code>20U/40U/80U</code>):
+          a synchronized <code>MIN</code>/<code>RESTORE</code> toggle on the far left (<code>20U</code> only), the main <strong>Status / Setup Verdict</strong> box in the center,
+          the <strong><code>EOM</code> Ease-of-Movement Gauge</strong> on the right, and a single <strong>Context-Aware Bottom Banner</strong> that switches automatically between
+          <em>Flat Stand-Down Reasons</em> and <em>Live Position Exit Guard</em>. Every text string carries specific logic and suppression rules:
+        </p>
+
         <div class="mv2-table-wrap">
           <table class="mv2-table">
             <thead>
               <tr>
-                <th style="width: 24%;">HUD Field</th>
-                <th style="width: 22%;">Example Output</th>
-                <th style="width: 54%;">Exact Meaning &amp; Trading Interpretation</th>
+                <th style="width: 24%;">HUD Element / Zone</th>
+                <th style="width: 24%;">Exact Text Messages</th>
+                <th style="width: 52%;">Nuances, Trigger Thresholds &amp; Suppression Rules</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Traffic Light &amp; Chop Score <code>(0&ndash;100)</code></strong></td>
+                <td><strong>Left Control Button<br><span class="ind-role-tag">20U Only &bull; Cross-Chart Sync</span></strong></td>
                 <td class="mono">
-                  <span class="mv2-badge b-green">GREEN (0&ndash;39)</span><br>
-                  <span class="mv2-badge b-amber">AMBER (40&ndash;64)</span><br>
-                  <span class="mv2-badge b-red">RED (65&ndash;100)</span>
+                  <span class="mv2-badge b-slate">MIN</span> &harr; <span class="mv2-badge b-navy">RESTORE</span>
                 </td>
                 <td>
-                  Composite congestion score across 5 chop factors minus a strong-trend credit:<br>
-                  &bull; <strong>GREEN (<code>&lt; 40</code>):</strong> Clean flow &mdash; appends directional bias (<code>| LONG</code> or <code>| SHORT</code>) based on EMA(13..89) ribbon alignment and net 14-bar flow; permission to execute normal setups (not a blind entry button).<br>
-                  &bull; <strong>AMBER (<code>40&ndash;64</code>):</strong> Flow is tightening or mid-pullback &mdash; be selective or reference the <code>40U</code> middle pane.<br>
-                  &bull; <strong>RED LIGHT (<code>&ge; 65</code>):</strong> Sticky sideways chop / glue &mdash; <strong>no entries</strong>. Uses hysteresis (clears below <code>55</code> or immediately on a <code>4+</code> straight-brick breakout with <code>ER &ge; 45%</code>). <strong>80U-only hard override:</strong> when <code>3+</code> magnets (<code>VWAP</code>, <code>Weekly POC</code>, <code>EMA 200</code>, <code>Daily PP</code>) sit stacked within <code>120 ticks</code> (<code>30 pts</code>), <code>80U</code> locks <strong>RED</strong> even during a clean swing.
+                  Clicking <strong><code>MIN</code></strong> on <code>20U</code> simultaneously collapses the HUD, EOM box, banners, projected trigger line, and all <code>VTurn_*</code> markers/ovals across <strong><code>20U</code>, <code>40U</code>, and <code>80U</code></strong> (leaving only the compact <code>RESTORE</code> button on <code>20U</code>). <strong>Important nuance:</strong> minimizing never alters the underlying chart's vertical <code>TimeMarker</code> shading or horizontal <code>stwMarkersSR</code> resistance/support zones.
                 </td>
               </tr>
               <tr>
-                <td><strong><code>ER</code> (Efficiency Ratio)</strong></td>
-                <td class="mono"><code>ER: 100%</code> vs <code>ER: 1%</code></td>
+                <td><strong>Line 1 &mdash; Normal Regime Mode<br><span class="ind-role-tag">Traffic Light &amp; Chop Score (0&ndash;100)</span></strong></td>
+                <td class="mono">
+                  <span class="mv2-badge b-green">GREEN - CLEAN FLOW (12) | LONG</span><br>
+                  <span class="mv2-badge b-green">GREEN - CLEAN FLOW (8) | SHORT &middot; OVAL GLIDE</span><br>
+                  <span class="mv2-badge b-amber">AMBER - TIGHT / CAUTION (45)</span><br>
+                  <span class="mv2-badge b-red">RED LIGHT - CONGESTION (72) | NO ENTRY</span>
+                </td>
                 <td>
-                  <strong>Brick-Normalized Kaufman Efficiency Ratio</strong> over the last 14 bars: <code>|Close[0] &minus; Close[14]| &divide; Normalized Path</code>.
-                  Each reversal brick's path weight is capped at <code>1.5&times;</code> the trend brick so a single healthy pullback does not distort <code>ER</code>.
-                  High (<code>&gt; 50%</code>) = straight directional flow; low (<code>&lt; 28%</code>) = heavy back-and-forth with minimal net progress (<code>+30</code> chop pts).
+                  Shown whenever no graded setup overrides the header (or when a live Exit Guard / hard <code>NO ENTRY</code> is active):<br>
+                  &bull; <strong><code>GREEN (0&ndash;39)</code>:</strong> Clean directional flow; appends <code>| LONG</code> or <code>| SHORT</code> when EMA(13..89) and 14-bar net flow align (omitted when neutral). Permission to trade &mdash; not a blind entry.<br>
+                  &bull; <strong><code>&middot; OVAL GLIDE</code> nuance:</strong> Appended when <code>1&ndash;5</code> continuation bricks break out on low volume (<code>VolRatio &lt; 0.65</code>) immediately after a heavy <code>TimeMarker</code> oval/TV-bar. Signals a <strong>post-absorption liquidity vacuum</strong> (opposition was already exhausted inside the oval bar), <em>not</em> dead-tape exhaustion &mdash; automatically suppresses false <code>THIN VOL</code> / <code>DEAD VOL</code> / <code>FLAT DELTA</code> banners and prevents premature V-Turn arming.<br>
+                  &bull; <strong><code>AMBER (40&ndash;64)</code>:</strong> Tightening / pullback; be selective or check <code>40U</code>.<br>
+                  &bull; <strong><code>RED LIGHT (65&ndash;100)</code>:</strong> Sticky chop / glue. Uses hysteresis (clears below <code>55</code> or immediately on <code>4+</code> straight bricks with <code>ER &ge; 45%</code>). <strong>80U Hard Override:</strong> <code>3+</code> magnets stacked within <code>120 ticks</code> (<code>30 pts</code>) locks <code>80U</code> RED even during a clean swing. When <code>20U</code> clears RED &rarr; GREEN (directly or via AMBER), the momentary <strong>Free-Flow Siren</strong> (<code>RedToGreenSiren.wav</code>) fires once.
                 </td>
               </tr>
               <tr>
-                <td><strong><code>Flips</code> (Direction Reversals)</strong></td>
-                <td class="mono"><code>Flips: 0&ndash;2</code> vs <code>Flips: 3+</code></td>
+                <td><strong>Line 1 &mdash; Action Setup Verdict<br><span class="ind-role-tag">Overrides Regime Header on Active TV-Bar / V-Turn / CTR</span></strong></td>
+                <td class="mono">
+                  <span class="mv2-badge b-green">A+ LONG (88) &mdash; SWING BRK CLOSING (4t)</span><br>
+                  <span class="mv2-badge b-green">A SHORT (76) &mdash; CTR SIGNAL CONFIRMED</span><br>
+                  <span class="mv2-badge b-amber">B LONG (62) &mdash; TREND CONT 2b ago</span><br>
+                  <span class="mv2-badge b-red">TV-BAR SKIP (54) | WALL +4.2p (SR 28169.00)</span>
+                </td>
                 <td>
-                  Count of green&harr;red UniRenko bar color changes in the last 14 bars.
-                  <strong><code>0&ndash;2</code> flips</strong> score <code>0</code> chop points (a single healthy trend pullback always produces 2 flips: trend &rarr; pullback &rarr; continuation).
-                  <strong><code>&ge; 3</code> flips</strong> indicate ping-pong whipsaw and add <code>+25</code> chop points.
+                  Replaces Line 1 when a TV-Bar, V-Turn, or Counter Signal fires (provided no Exit Guard or hard <code>NO ENTRY</code> block is active on a closed bar). Scored <code>0&ndash;100</code> across four 25-pt pillars (Context + Pattern + Trigger/Delta/Proximity + Runway/MTF):<br>
+                  &bull; <strong>Grades:</strong> <code>A+</code> (<code>&ge; 82</code>, not RED, no HTF RED conflict), <code>A</code> (<code>70&ndash;81</code>), <code>B</code> (<code>58&ndash;69</code>), or <strong><code>TV-BAR SKIP</code></strong> with exact disqualifier: <code>RED GLUE (&lt;magnets&gt;)</code>, <code>RED CHOP</code>, <code>WALL +Xp (&lt;Label&gt; &lt;Price&gt;)</code> (wall closer than <code>7.5p</code> on 20U / <code>15p</code> on 40U / <code>30p</code> on 80U), <code>STUCK TAPE</code> (<code>EOM &lt; 25</code>), <code>GLUE / WEAK CONTEXT</code>, or <code>LOW SCORE</code>.<br>
+                  &bull; <strong>Pattern Labels:</strong> <code>CTR SIGNAL</code> (failed double dark-green/dark-red TV-bar trap; also plots a <strong>semidark black-outlined oval</strong> + cyan/magenta <code>CTR</code> arrow and measures runway past its own trap neckline so wick micro-SR never falsely blocks it), <code>V-TURN</code> (exhaustion V-reversal), <code>SWING BRK</code> (breakout past last 2 swings), <code>TREND CONT</code> (aligned continuation), or <code>TV-BAR</code>.<br>
+                  &bull; <strong>State Suffixes &amp; Auto-Expiry:</strong> <code>CLOSING (Nt)</code> means a live forming TV-bar is within <code>6t</code> (20U) / <code>12t</code> (40U) / <code>24t</code> (80U) of closing and also projects a <strong>dashed Direct2D trigger line</strong> (<code>A+ LONG @ Price (Nt)</code>) on the chart's right edge; <code>CONFIRMED</code> = just closed; <code>1b&ndash;3b ago</code> = age. Stale setups auto-clear after <strong>3 bars</strong>, on entering RED chop, OR <strong>immediately</strong> if price breaches the trigger bar's opposite extreme (invalidation).
                 </td>
               </tr>
               <tr>
-                <td><strong><code>EMA Fan</code> (Points)</strong></td>
-                <td class="mono"><code>EMA Fan: 55.5 pts</code></td>
+                <td><strong>Line 2 &mdash; S/R Runway &amp; MTF Confluence<br><span class="ind-role-tag">Action-First Default (Debug toggles ER/Flips/Fan)</span></strong></td>
+                <td class="mono">
+                  <code>Room &uarr;24.5p(R1) &darr;11.0p(VWAP) | 40U&check; 80U&check;</code><br>
+                  <code>Room: +19.5p -&gt; HOD 28185.00 | 40U~ 80U!</code><br>
+                  <code>Room: OPEN AIR | 40U&check; 80U&times;</code>
+                </td>
                 <td>
-                  Vertical spread in actual index points between the highest and lowest of the five Fibonacci EMAs:
-                  <code>Max(EMA 13, 21, 34, 55, 89) &minus; Min(EMA 13, 21, 34, 55, 89)</code>.
-                  On <code>20U</code>, <code>&le; 30 pts</code> (<code>6</code> bricks) signals a braided/flat ribbon (<code>+15</code> pts); <code>&ge; 40 pts</code> (<code>8+</code> bricks) with strictly ordered EMAs earns the <code>&minus;20</code> Strong-Trend Alignment Credit. Auto-scales to <code>&le; 60 / &ge; 80 pts</code> on <code>40U</code> and <code>&le; 120 / &ge; 160 pts</code> on <code>80U</code>.
+                  Shows exact distance in points to the nearest unbroken overhead/underfoot barrier (<code>SR</code> = <code>stwMarkersSR</code> zone, <code>SWG</code> = swing pivot, <code>VWAP</code>, <code>POC</code>, <code>200</code> = EMA 200, <code>PP/R1&ndash;R3/S1&ndash;S3</code>, <code>HOD/LOD</code>, <code>yHOD/yLOD</code>; shows <code>OPEN</code> / <code>OPEN AIR</code> when clear &gt;500 pts).<br>
+                  &bull; <strong>Higher-Timeframe Symbols (<code>40U</code> / <code>80U</code> live cross-chart link):</strong><br>
+                  &nbsp;&nbsp;&ndash; <strong><code>&check;</code></strong> = Higher pane is <strong>aligned</strong> with the setup/flow direction (or clean GREEN when neutral); awards MTF score bonus.<br>
+                  &nbsp;&nbsp;&ndash; <strong><code>~</code></strong> = Higher pane is <strong>AMBER / tightening</strong> (neutral caution).<br>
+                  &nbsp;&nbsp;&ndash; <strong><code>&times;</code></strong> = Higher pane flow is <strong>opposing</strong> the setup direction (counter-trend risk).<br>
+                  &nbsp;&nbsp;&ndash; <strong><code>!</code></strong> = Higher pane is in <strong>RED LIGHT congestion</strong> (hard HTF conflict &mdash; caps grade at <code>A</code>, blocking <code>A+</code>).<br>
+                  &bull; <em>Debug mode nuance:</em> Setting <code>Show Debug Metrics = true</code> swaps Line 2 back to legacy <code>ER: % | Flips: N | EMA Fan: X pts</code> and moves <code>Room</code> to Line 3.
                 </td>
               </tr>
               <tr>
-                <td><strong><code>Glue</code> (Magnet Cluster)</strong></td>
-                <td class="mono"><code>Glue: 2/4 (200+PP)</code><br><code>Glue: 4/4 (VWAP+200/POC+PP)</code><br><code>Glue: 4/4 (VWAP+POC+200+PP)</code></td>
+                <td><strong>Line 3 &mdash; Target Magnet, TV Telemetry, Glue or V-Turn<br><span class="ind-role-tag">Dynamic Context Line</span></strong></td>
+                <td class="mono">
+                  <code>TGT PAST HOD (28169.00 | -3.5p)</code><br>
+                  <code>MAGNET PULL: yHOD +4.0p (28192.00)</code><br>
+                  <code>TV-Bar: 94s / 2.6x Vol @ 28140.00</code><br>
+                  <code>Glue: 4/4 (VWAP+200/POC+PP)</code><br>
+                  <code>SIGNAL: V-LONG @ 27610.00 (NOW)</code>
+                </td>
                 <td>
-                  Tracks four institutional magnets &mdash; <strong>Session VWAP</strong>, exact live <strong><code>OrderFlowVolumeProfile</code> POC</strong> (read directly via read-only reflection from active <code>mp</code> / <code>mpRoll</code> / <code>profiles</code>; Session on <code>20U/40U</code>, Weekly on <code>80U</code>, with native distributed fallback), <strong>EMA 200</strong>, and <strong>Daily Pivot Point (<code>PP</code>)</strong> (read directly from chart's <code>NTSvePivots.pp</code> with native prior-session <code>(H+L+C)/3</code> fallback) &mdash; using sub-linear per-chart tick thresholds: <strong><code>140 ticks</code> (<code>35 pts</code>) on 20U</strong>, <strong><code>180 ticks</code> (<code>45 pts</code>) on 40U</strong>, and <strong><code>280 ticks</code> (<code>70 pts</code>) on 80U</strong>.<br>
-                  &bull; <strong>Stacked, Dual-Pair, or Boxed Clusters:</strong> Evaluates all subsets of size 2&ndash;4; displays single stacked clusters (<code>2/4</code>, <code>3/4</code>, <code>4/4</code>), simultaneous disjoint pairs separated by a slash (e.g., <code>4/4 (POC+200/VWAP+PP)</code> or <code>4/4 (VWAP+200/POC+PP)</code>), or boxed/sandwiched 3&ndash;4 magnet traps (within <code>min(2&times; band, 40% chart range)</code>).<br>
-                  &bull; <strong>HUD Map vs. Score Proximity:</strong> HUD always shows active congregated magnet groups regardless of how far price has moved away, while chop weight (<code>+10</code> for <code>2/4</code>, <code>+20</code> for <code>3/4</code> or <code>4/4</code>) only applies when price is inside <code>1.35&times; band</code> (or boxed / 80U tight 3+-stack). On <strong><code>80U</code> only</strong>, if any <code>3+</code> magnets sit within <strong><code>120 ticks</code> (<code>30 pts</code>)</strong> near price, the indicator forces <strong>RED LIGHT</strong> regardless of a clean swing.
+                  Adapts automatically to the active state:<br>
+                  &bull; <strong>Active Setup &mdash; Target-to-Magnet Proximity:</strong> Checks projected target (<code>12p</code> on 20U / <code>24p</code> on 40U / <code>48p</code> on 80U) against major magnets (<code>HOD</code>, <code>yHOD</code>, <code>LOD</code>, <code>yLOD</code>, <code>PP</code>, <code>VWAP</code>, <code>POC</code>, <code>EMA 200</code>) within <code>&plusmn;8p</code> (20U). <code>TGT PAST ... (-Xp)</code> warns of <strong>front-run risk</strong> (target sits past a magnet); <code>MAGNET PULL: ... (+Xp)</code> flags favorable gravitational pull just beyond target. If no magnet is nearby, displays <code>TV-Bar: {Sec}s / {Mult}x Vol @ {Price}</code>.<br>
+                  &bull; <strong>Normal Mode &mdash; <code>Glue: X/4 (...)</code>:</strong> Displays congregated magnet groups (slash separates simultaneous disjoint pairs like <code>VWAP+200/POC+PP</code>). <em>Session-open nuance:</em> suppressed during the first 10 bars of a new session so newborn <code>VWAP+POC</code> never create bogus glue.<br>
+                  &bull; <strong>Normal Mode &mdash; <code>SIGNAL:</code> / <code>PRECURSOR:</code>:</strong> Shows confirmed <code>V-LONG</code> / <code>V-SHORT</code> for 6 bars (suppressed if Exit/No-Trade banner is active). <code>PRECURSOR: V-BOTTOM/V-TOP ARMED</code> only appears if <code>Show V-Armed Diamonds = true</code>, and auto-resets across the <strong>6:00 PM ET Globex open</strong> so thin premarket ticks never trigger false exhaustion.
                 </td>
               </tr>
               <tr>
-                <td><strong><code>SIGNAL</code> (Line 3, Optional)</strong></td>
-                <td class="mono"><code>SIGNAL: V-LONG @ 27610.00 (NOW)</code></td>
+                <td><strong>Right Connected Box &mdash; <code>EOM</code> Gauge<br><span class="ind-role-tag">Ease of Movement (0&ndash;100)</span></strong></td>
+                <td class="mono">
+                  <span class="mv2-badge b-red">EOM 0&ndash;24 STUCK</span><br>
+                  <span class="mv2-badge b-amber">EOM 25&ndash;44 STACCATO</span><br>
+                  <span class="mv2-badge b-amber">EOM 45&ndash;64 BUILDING</span><br>
+                  <span class="mv2-badge b-green">EOM 65&ndash;82 FLOWING</span><br>
+                  <span class="mv2-badge b-green">EOM 83&ndash;100 TRENDING</span>
+                </td>
                 <td>
-                  Displayed for <code>6</code> bars directly inside the status box when Stage 2 fires a confirmed <strong>V-LONG</strong> or <strong>V-SHORT</strong> arrow (fast reversal bar with opposing Bar Delta confirmation while not in RED congestion). Stage 1 yellow precursor diamonds are <strong>off by default</strong> to avoid counter-trend noise on strong trends.
+                  Measures real-time tape fluidity across tick speed, path straightness, flip rate, and recent brick velocity on a <code>0&ndash;100</code> scale with a miniature horizontal progress bar. <code>STUCK (&lt; 25)</code> triggers a hard <code>NO ENTRY</code> / <code>SKIP</code> block (exempted only on <code>CTR SIGNAL</code> traps where absorption briefly pauses the tape); <code>STACCATO (25&ndash;44)</code> triggers a soft <code>WAIT:</code> caution; <code>FLOWING</code> / <code>TRENDING</code> confirm smooth, low-friction movement.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Bottom Banner (When FLAT)<br><span class="ind-role-tag">Stand-Down / Why-Not-To-Open</span></strong></td>
+                <td class="mono">
+                  <span class="mv2-badge b-red">NO ENTRY: STUCK TAPE | CHOP BOX | DEAD VOL</span><br>
+                  <span class="mv2-badge b-amber">WAIT: STACCATO | THIN VOL | BRAIDED EMAs</span>
+                </td>
+                <td>
+                  Only displayed when <strong>FLAT</strong> (never clutters an active trade). Lists up to 4 active reasons separated by <code>|</code>:<br>
+                  &bull; <strong>Hard Blockers (Crimson <code>NO ENTRY:</code>):</strong> <code>STUCK TAPE</code> (<code>EOM &lt; 25</code>), <code>CHOP BOX</code> (RED + swing overlap &ge;65% or flips &ge;3) / <code>CONGESTION</code> (RED), <code>DEAD VOL</code> (<code>VolRatio &lt; 0.45</code>). Banner escalates from <code>WAIT:</code> to <code>NO ENTRY:</code> when RED, <code>EOM &lt; 25</code>, &ge;2 hard blockers, or 1 hard blocker + &ge;3 total flags.<br>
+                  &bull; <strong>Soft Cautions (Amber <code>WAIT:</code>):</strong> <code>STACCATO</code> (<code>EOM 25&ndash;44</code>), <code>THIN VOL</code> (<code>&lt; 0.65&times;</code>), <code>FLAT DELTA</code> (<code>|Delta| &lt; 0.35&times;</code>), <code>GLUE</code> (magnet cluster on price), <code>BRAIDED EMAs</code> (fan &le;6 bricks), <code>EMA21 CHOP</code> (&ge;3 EMA21 crosses), <code>STALLING</code> (bar duration &ge;2&times; median), <code>LOW ER</code> (<code>ER &lt; 28%</code>), <code>TIGHT / CAUTION</code> (AMBER), <code>NO TREND ALIGN</code> (neutral GREEN).<br>
+                  &bull; <strong>Smart Suppression Nuances:</strong> (1) Soft <code>WAIT:</code> is <strong>automatically hidden</strong> when an <code>A+</code>/<code>A</code> setup or fresh <code>V-Turn</code> is active so the verdict stays crystal clear. (2) During <code>&middot; OVAL GLIDE</code> post-oval vacuum breakouts, <code>DEAD VOL</code>, <code>THIN VOL</code>, and <code>FLAT DELTA</code> are suppressed so valid low-volume continuation glides aren't falsely flagged.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Bottom Banner (When IN A TRADE)<br><span class="ind-role-tag">Active-Position Exit &amp; Stall Guard</span></strong></td>
+                <td class="mono">
+                  <span class="mv2-badge b-red">EXIT NOW: EMA21 BREAK (28142.50)</span><br>
+                  <span class="mv2-badge b-red">EXIT NOW: 2ND OPP BRICK + DELTA</span><br>
+                  <span class="mv2-badge b-red">EXIT NOW: BROKE OPP BAR (28148.00)</span><br>
+                  <span class="mv2-badge b-amber">WARN: OPP BRICK+DELTA | CUT &gt; 28148.50</span><br>
+                  <span class="mv2-badge b-amber">STALL / SCRATCH (02:00 | 2b EOM 29)</span><br>
+                  <span class="mv2-badge b-amber">T1 PAST HOD 28169.00 (-2.5p) &mdash; PULL IN FRONT?</span><br>
+                  <span class="mv2-badge b-slate">STALL TIMER 00:45 (1/2b | EOM 31)</span><br>
+                  <span class="mv2-badge b-navy">MAGNET PULL: T1 3.5p BEFORE yHOD (28192.00)</span>
+                </td>
+                <td>
+                  <strong>Visual-only</strong> (zero audio alarms over fills) and bound strictly to <strong>Chart Trader's active account</strong> (never leaks Sim101 fills onto Playback101). Strict 5-tier priority:<br>
+                  1. <strong><code>EXIT NOW</code> (Critical Red):</strong> Completed bar closes beyond <code>EMA 21</code> with opposing delta (<em>nuance:</em> only armed once entry was or reclaimed &ge;1 brick on the trend side of EMA 21, so intentional counter-trend V-Turns never false-alarm on fill), OR 2nd consecutive opposite brick, OR live break past a prior opposing brick+delta extreme (<code>+2t</code> buffer).<br>
+                  2. <strong><code>WARN: OPP BRICK+DELTA | CUT &gt;/&lt; Price</code> (Amber-Orange):</strong> First opposing brick + opposing delta prints the exact invalidation cut price.<br>
+                  3. <strong><code>STALL / SCRATCH</code> (Amber-Orange):</strong> Pre-T1 (<code>&lt; 8 pts</code> peak favorable excursion) and <code>EOM &lt; 35</code> for <code>&ge; 2</code> bars or <code>&ge; 120s</code> on 20U (scales 2&times; on 40U, 4&times; on 80U; clock uses playback/chart time so Market Replay speed scales accurately).<br>
+                  4. <strong><code>T{n} PAST &lt;Magnet&gt; &mdash; PULL IN FRONT?</code> (Amber-Orange):</strong> Live working target order sits past a major price magnet (front-run risk; overrides mild Stall Timer).<br>
+                  5. <strong><code>STALL TIMER</code> (Slate) &amp; <code>MAGNET PULL: T{n} ... BEFORE &lt;Magnet&gt;</code> (Teal):</strong> Early pre-T1 stall countdown (&ge;1 bar or &ge;15s) or favorable live target sitting just ahead of a major magnet when Exit Guard is clear.
                 </td>
               </tr>
             </tbody>
@@ -2152,7 +2249,7 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
         </div>
 
         <details style="margin-top: 14px;">
-          <summary>Expand Complete Indicator Parameter Reference (All 3 NinjaTrader Property Groups &amp; Exposed Plots)</summary>
+          <summary>Expand Complete Indicator Parameter Reference (All 5 NinjaTrader Property Groups &amp; Exposed Plots)</summary>
           <div class="mv2-details-body">
             <p style="margin-top:0;">
               File location: <code>Documents\NinjaTrader 8\bin\Custom\Indicators\UniRenkoTrafficLightVTurn.cs</code>.
@@ -2196,16 +2293,33 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
                   <tr><td><code>Max Turn Bar Speed Mult</code></td><td class="mono"><code>3.0</code></td><td>Reversal brick must close within <code>3.0&times;</code> rolling median bar time (filters sluggish dead-cat stalls).</td></tr>
                   <tr><td><code>Min Precursors Required (1&ndash;3)</code></td><td class="mono"><code>2</code></td><td>How many of Volume Climax, Delta Absorption, and Zero-Lag MACD <code>(7,28,7)</code> hook/divergence must align.</td></tr>
 
-                  <tr><td rowspan="10"><strong>3. Visuals &amp; Alerts</strong></td><td><code>Show HUD Badge</code></td><td class="mono"><code>true</code></td><td>Toggles the on-chart Traffic Light status box.</td></tr>
-                  <tr><td><code>HUD Corner Position</code></td><td class="mono"><code>UpperRight</code></td><td>Placement dropdown: <code>UpperRight</code>, <code>UpperLeft</code>, <code>LowerLeft</code>, or <code>LowerRight</code>.</td></tr>
+                  <tr><td rowspan="13"><strong>3. Visuals &amp; Alerts</strong></td><td><code>Show HUD Badge</code> / <code>Show EOM Box</code></td><td class="mono"><code>true</code> / <code>true</code></td><td>Toggles the Direct2D Traffic Light status box and connected right-side <code>EOM (0&ndash;100)</code> fluidity gauge.</td></tr>
+                  <tr><td><code>Show No-Entry Stand-Down Banner</code></td><td class="mono"><code>true</code></td><td>Displays the flat-only <code>NO ENTRY:</code> / <code>WAIT:</code> bottom strip explaining why not to enter.</td></tr>
+                  <tr><td><code>Min Entry EOM / Vol / Delta Ratios</code></td><td class="mono"><code>45</code> / <code>0.65</code> / <code>0.35</code></td><td>Thresholds flagging <code>STACCATO</code> (&lt;45), <code>THIN VOL</code> (&lt;0.65; <code>DEAD VOL</code> &lt;0.45), and <code>FLAT DELTA</code> (&lt;0.35).</td></tr>
+                  <tr><td><code>HUD Corner Position</code></td><td class="mono"><code>UpperLeft</code></td><td>Placement dropdown: <code>UpperLeft</code>, <code>UpperRight</code>, <code>LowerLeft</code>, or <code>LowerRight</code>.</td></tr>
                   <tr><td><code>Show V-Armed Diamonds</code></td><td class="mono"><code>false</code></td><td>Off by default &mdash; hides yellow Stage 1 precursor diamonds &amp; <code>PRECURSOR:</code> HUD line while keeping Stage 2 arrows active.</td></tr>
                   <tr><td><code>Show V-LONG/V-SHORT Text On Candles</code></td><td class="mono"><code>false</code></td><td>Off by default &mdash; keeps signal text cleanly inside the HUD box with only compact arrows on trigger bars.</td></tr>
-                  <tr><td><code>Show Red Congestion Tint</code></td><td class="mono"><code>true</code></td><td>Paints a translucent crimson background wash across RED congestion bars.</td></tr>
+                  <tr><td><code>Show Red Congestion Tint</code></td><td class="mono"><code>false</code></td><td>Optional translucent crimson background wash across RED congestion bars (off by default to preserve <code>TimeMarker</code> backdrop).</td></tr>
                   <tr><td><code>Show Amber Caution Tint</code></td><td class="mono"><code>false</code></td><td>Optional translucent amber wash on AMBER bars.</td></tr>
-                  <tr><td><code>Background Tint Opacity (%)</code></td><td class="mono"><code>18</code></td><td>Opacity (<code>5&ndash;45%</code>) of the background congestion wash.</td></tr>
+                  <tr><td><code>Background Tint Opacity (%)</code></td><td class="mono"><code>18</code></td><td>Opacity (<code>5&ndash;45%</code>) of the optional background congestion wash.</td></tr>
                   <tr><td><code>Enable Red-&gt;Green Siren Alert</code> / <code>20U Only</code></td><td class="mono"><code>true</code> / <code>true</code></td><td>Fires a momentary 1.2s siren (<code>RedToGreenSiren.wav</code>) + green Alerts Log row once when <code>20U</code> initially clears RED congestion into GREEN (catches both <code>RED&rarr;GREEN</code> and <code>RED&rarr;AMBER&rarr;GREEN</code>; silent on 40U/80U).</td></tr>
                   <tr><td><code>Enable V-Turn Audio Alerts</code> / <code>Sound File</code></td><td class="mono"><code>false</code> / <code>Alert1.wav</code></td><td>Optional NinjaTrader sound alert when Stage 2 <code>V-LONG</code> / <code>V-SHORT</code> triggers in real time.</td></tr>
+                  <tr><td><code>EOM Lookback Bars</code></td><td class="mono"><code>8</code></td><td>Rolling window for Ease-of-Movement fluidity scoring.</td></tr>
                   <tr><td><code>Color Pickers (6 Brushes)</code></td><td class="mono"><code>Customizable</code></td><td>Independent color pickers for Red Light, Amber Light, Green Light, V-Armed Diamond, V-Long Arrow, and V-Short Arrow.</td></tr>
+
+                  <tr><td rowspan="5"><strong>4. Trade Exit &amp; Stall Guard</strong></td><td><code>Enable Trade Exit Guard</code></td><td class="mono"><code>true</code></td><td>Visual-only active-position guard bound to Chart Trader's selected account (<code>EXIT NOW</code> / <code>WARN</code> / <code>STALL / SCRATCH</code>).</td></tr>
+                  <tr><td><code>Stall EOM Threshold</code></td><td class="mono"><code>35</code></td><td><code>EOM &lt; 35</code> while pre-T1 starts the Stall/Scratch bar &amp; time counters.</td></tr>
+                  <tr><td><code>Stall Bars / Seconds (20U)</code></td><td class="mono"><code>2b</code> / <code>120s</code></td><td>Triggers <code>STALL / SCRATCH</code> once either limit hits before T1 (seconds auto-scale 2&times; on 40U, 4&times; on 80U).</td></tr>
+                  <tr><td><code>Stall Pre-T1 Excursion Cap (Pts)</code></td><td class="mono"><code>8.0</code></td><td>Once trade moves &ge;8 pts favorably (T1 reached), Stall/Scratch timer disarms automatically.</td></tr>
+                  <tr><td><code>Exit Break Buffer (Ticks)</code></td><td class="mono"><code>2</code></td><td>Tick buffer beyond an opposing brick+delta extreme before escalating from <code>WARN</code> to <code>EXIT NOW: BROKE OPP BAR</code>.</td></tr>
+
+                  <tr><td rowspan="7"><strong>5. TV-Bar Setup Grader</strong></td><td><code>Enable TV-Bar Setup Grader</code></td><td class="mono"><code>true</code></td><td>Grades forming/closed TV-bars, V-Turns &amp; Counter Signals (<code>A+</code>/<code>A</code>/<code>B</code>/<code>SKIP</code>) with S/R runway &amp; <code>40U</code>/<code>80U</code> MTF tags.</td></tr>
+                  <tr><td><code>Pre-Close Trigger Window 20U (Ticks)</code></td><td class="mono"><code>6</code></td><td>Remaining ticks before bar close to arm <code>CLOSING (Nt)</code> and project the dashed Direct2D trigger line (2&times; on 40U, 4&times; on 80U).</td></tr>
+                  <tr><td><code>Clear Runway / Wall Block 20U (Pts)</code></td><td class="mono"><code>15.0</code> / <code>7.5</code></td><td>Full runway credit at &ge;15 pts; walls &lt;7.5 pts trigger <code>SKIP (WALL)</code> (auto-scales 2&times; on 40U, 4&times; on 80U).</td></tr>
+                  <tr><td><code>Show Projected Trigger Line</code> / <code>Debug Metrics</code></td><td class="mono"><code>true</code> / <code>false</code></td><td>Draws dashed pre-close price rail; <code>Debug Metrics</code> optionally restores legacy <code>ER / Flips / EMA Fan</code> on Line 2.</td></tr>
+                  <tr><td><code>Enable Target-Magnet Check</code></td><td class="mono"><code>true</code></td><td>Monitors projected &amp; live working targets against <code>HOD/yHOD/LOD/yLOD/PP/VWAP/POC/EMA200</code> (<code>TGT PAST</code> / <code>MAGNET PULL</code>).</td></tr>
+                  <tr><td><code>Target Magnet Zone / Proj Target 20U (Pts)</code></td><td class="mono"><code>8.0</code> / <code>12.0</code></td><td>Proximity zone (&plusmn;8 pts) and projected T1 distance (12 pts) on 20U (auto-scales on 40U/80U).</td></tr>
+                  <tr><td><code>Enable Counter Signal Events</code></td><td class="mono"><code>true</code></td><td>Reads <code>TimeMarker.BarBrushes</code> directly to catch failed double dark-green/dark-red TV-bars, drawing a <strong>semidark black-outlined oval</strong> + <code>CTR</code> arrow/label.</td></tr>
 
                   <tr><td><strong>Exposed Plots</strong></td><td><code>Regime</code> / <code>ChopScore</code> / <code>VSignal</code> / <code>ProfilePoc</code></td><td class="mono"><code>Transparent</code></td><td>Exposed series readable by Data Box, Market Analyzer, or NinjaScript strategies: <code>Regime (0/1/2)</code>, <code>ChopScore (0&ndash;100)</code>, <code>VSignal (&plusmn;1 Armed, &plusmn;2 Triggered)</code>, and <code>ProfilePoc</code> (live Session/Weekly POC).</td></tr>
                 </tbody>
@@ -2462,6 +2576,20 @@ Volume[1] &gt; <span class="num">1.15</span> * ActiveSurgeVolume  (<span class="
       });
       updateCalc();
     }
+
+    // Auto-open collapsed <details> sections when jumping to an internal #mv2- anchor
+    document.querySelectorAll('a[href^="#mv2-"]').forEach(function(link) {
+      link.addEventListener('click', function() {
+        var target = document.getElementById(link.getAttribute('href').slice(1));
+        if (!target) return;
+        var el = target;
+        while (el) {
+          if (el.tagName === 'DETAILS') el.open = true;
+          el = el.parentElement;
+        }
+        setTimeout(function() { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+      });
+    });
   })();
 </script>
 {% endblock content %}
