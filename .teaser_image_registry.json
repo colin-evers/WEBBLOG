@@ -117,5 +117,12 @@
     "target_filename": "weekly122826cap.jpg",
     "original_filename": "0c58d8dc-6c1a-48fa-98d8-dc6c1a58fa21.webp",
     "blogpics_dir": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics"
+  },
+  "010427": {
+    "source_path": "C:\\Users\\colin\\Videos\\temp\\UPDATESITEDB\\option3_lit_fuse_chart.jpg",
+    "target_filepath": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics\\weekly010427cap.jpg",
+    "target_filename": "weekly010427cap.jpg",
+    "original_filename": "option3_lit_fuse_chart.jpg",
+    "blogpics_dir": "C:\\Users\\colin\\Documents\\GitHub\\WEBBLOG\\flaskblog\\static\\img\\BlogPics"
   }
 }
